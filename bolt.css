@@ -14,6 +14,11 @@
   --muted: #515b70;
   --paper: #faf9f5;
   --rule: #d8dbe1;
+  --lit-rule: color-mix(in srgb, var(--paper) 28%, transparent);
+  --bolt-surface:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--red) 49%, var(--ink)), transparent 59%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--blue) 84%, var(--ink)), transparent 65%),
+    var(--ink);
   --type: "JA Jayagiri Sans", Arial, sans-serif;
   --edge: clamp(17px, 4vw, 64px);
   --blue-glow: color-mix(in srgb, var(--blue) 21%, var(--paper));
@@ -80,7 +85,7 @@ button, a { text-underline-offset: .22em; }
 }
 .cart-button {
   display: inline-flex; align-items: center; gap: 9px;
-  padding: 4px 5px 4px 12px; border-radius: 999px;
+  padding: 4px 5px 4px 12px; border-radius: 0;
   color: var(--paper);
   border: 1px solid color-mix(in srgb, var(--paper) 48%, transparent);
   background: color-mix(in srgb, var(--ink) 74%, transparent);
@@ -91,7 +96,7 @@ button, a { text-underline-offset: .22em; }
 .cart-button:focus-visible, .item:focus-visible { outline-color: var(--paper); }
 .cart-button b {
   display: grid; place-items: center; min-width: 29px; height: 29px;
-  padding-inline: 6px; border-radius: 999px; background: var(--paper); color: var(--ink);
+  padding-inline: 6px; border-radius: 0; background: var(--paper); color: var(--ink);
 }
 .bag-mark {
   position: relative; width: 14px; height: 12px;
@@ -139,15 +144,25 @@ dialog.is-themed {
 }
 .product-wash.is-active { opacity: 1; }
 dialog.is-themed .media-well {
-  background: color-mix(in srgb, var(--ink) 42%, transparent);
-  border-color: color-mix(in srgb, var(--paper) 27%, transparent);
-  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--theme-accent) 54%, var(--ink)), var(--ink) 76%);
+  border-color: var(--lit-rule);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--paper) 6%, transparent);
 }
 dialog.is-themed :is(#back, .info h1, figcaption, .size-label, .price-pending, .drop-label, .piece-nav button, .fit-guide summary, .dialog-foot a) { color: var(--paper); }
 dialog.is-themed :focus-visible { outline-color: var(--paper); }
 dialog.is-themed :is(.order, .sizes button, .gallery-tabs button) { border-color: color-mix(in srgb, var(--paper) 35%, transparent); }
 dialog.is-themed .sizes [aria-pressed="true"], dialog.is-themed .buy { background: var(--paper); color: var(--ink); }
+dialog.is-themed .buy { min-width: min(100%, 246px); box-shadow: 4px 4px 0 var(--theme-accent); }
 dialog.is-themed .buy:hover { background: var(--theme-glow); }
+dialog.is-themed .info {
+  border-top: 3px solid var(--theme-accent);
+  padding: clamp(15px, 3vw, 30px);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+dialog.is-themed .hero.illustration { width: 67%; height: 78%; filter: drop-shadow(6px 7px 0 #0d112966); }
+dialog.is-themed .gallery-tabs button[aria-pressed="true"] { border-color: var(--paper); }
 dialog.is-themed .piece-nav button:hover { background: color-mix(in srgb, var(--paper) 13%, transparent); }
 dialog.is-themed .dialog-foot::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
 @media (prefers-reduced-motion: reduce) {
@@ -252,10 +267,7 @@ dialog::backdrop { background: var(--paper); }
 .fit-guide td, .fit-guide th { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--rule); }
 dialog:has(.cart) {
   color: var(--paper);
-  background:
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--red) 49%, var(--ink)), transparent 59%),
-    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--blue) 84%, var(--ink)), transparent 65%),
-    var(--ink);
+  background: var(--bolt-surface);
 }
 dialog:has(.cart) #back, dialog:has(.cart) .dialog-foot a { color: var(--paper); }
 dialog:has(.cart) .dialog-foot::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
@@ -268,19 +280,20 @@ dialog:has(.cart) :focus-visible { outline-color: var(--paper); }
 .cart h1 { margin: 0; text-transform: lowercase; color: var(--paper); }
 .cart h2 { margin: 0; font-size: 17px; line-height: 1.3; }
 .cart-count { white-space: nowrap; color: var(--paper); font: 400 12px/1.4 var(--type); }
-.cart-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(225px, 1fr); align-items: start; gap: 14px; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(225px, 1fr); align-items: start; gap: 18px; }
 .cart-items, .cart-summary, .cart-empty {
-  border: 1px solid color-mix(in srgb, var(--paper) 24%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--paper) 8%, transparent);
+  border: 1px solid var(--lit-rule);
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--blue) 66%, transparent);
 }
 .cart-items { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.cart-summary { border-top: 3px solid var(--red); }
 .cart-summary, .cart-empty { padding: clamp(15px, 3vw, 26px); }
 .cart-empty p { margin: 10px 0 18px; }
 .cart-note { margin: 12px 0 0; max-width: 48ch; }
 .cart-total {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule);
+  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--lit-rule);
 }
 .cart-total strong { color: var(--paper); text-align: right; }
 .checkout-status {
@@ -297,14 +310,14 @@ dialog:has(.cart) :focus-visible { outline-color: var(--paper); }
 .line + .line { border-top: 1px solid var(--rule); }
 .line img {
   width: clamp(39px, 8vw, 70px); height: clamp(48px, 9vw, 78px);
-  object-fit: contain; padding: 4px; border-radius: 4px; background: var(--paper);
+  object-fit: contain; padding: 4px; background: color-mix(in srgb, var(--paper) 12%, transparent);
 }
 .line-summary { min-width: 0; }
 .line-name { font-weight: 700; }
 .line small { display: block; color: var(--paper); }
 .cart .cart-note { color: var(--paper); }
 .actions { margin-left: auto; display: flex; align-items: center; flex: none; }
-.actions button { width: 44px; height: 44px; color: var(--paper); font-size: 18px; border-radius: 4px; }
+.actions button { width: 44px; height: 44px; color: var(--paper); font-size: 18px; }
 .actions button:hover { background: color-mix(in srgb, var(--paper) 13%, transparent); }
 .actions span { min-width: 1ch; font: 400 13px var(--type); text-align: center; }
 
@@ -326,6 +339,7 @@ dialog:has(.cart) :focus-visible { outline-color: var(--paper); }
 @media (max-width: 680px) {
   .cart { padding-block: 24px 36px; }
   .cart-layout { grid-template-columns: 1fr; }
+  dialog.is-themed .info { padding-top: 14px; }
   .detail { grid-template-columns: 1fr; gap: 12px; width: min(460px, calc(100% - 2 * var(--edge))); }
   .media-well { height: clamp(178px, 32svh, 320px); }
   .info h1 { margin: 2px 0 7px; }

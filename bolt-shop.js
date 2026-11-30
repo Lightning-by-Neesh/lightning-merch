@@ -13,35 +13,52 @@ const cartButtons = document.querySelectorAll('.cart-button');
 const Audio = window.AudioContext || window.webkitAudioContext;
 let audio;
 let lastSound = -Infinity;
+let lastCue;
 
-const sounds = {
-  browse: { type: 'sine', notes: [[330, 495, 0, .075], [660, 560, .043, .085]] },
-  select: { type: 'triangle', notes: [[610, 470, 0, .045]] },
-  add: { type: 'sine', notes: [[440, 660, 0, .09], [880, 880, .064, .12]] },
-  cart: { type: 'sine', notes: [[165, 270, 0, .09], [393, 520, .045, .105]] },
-  remove: { type: 'triangle', notes: [[355, 190, 0, .095]] }
+// Short percussion cues model a fabric flick, switch, snap, latch and release.
+const cues = {
+  browse: [[0, .10, 180, .53], [.06, .048, 275, .20]],
+  select: [[0, .036, 315, .81]],
+  add: [[0, .052, 245, .58], [.049, .10, 410, .20]],
+  cart: [[0, .115, 112, .34], [.07, .042, 270, .73]],
+  remove: [[0, .090, 151, .70]]
 };
+const cueBuffers = new Map();
+
+function makeCue(name) {
+  const sampleRate = audio.sampleRate;
+  const taps = cues[name];
+  const duration = Math.max(...taps.map(([offset, length]) => offset + length));
+  const buffer = audio.createBuffer(1, Math.ceil(duration * sampleRate), sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (const [delay, length, frequency, texture] of taps) {
+    const start = Math.round(delay * sampleRate);
+    let filteredNoise = 0;
+    for (let i = 0; i < Math.floor(length * sampleRate); i++) {
+      const time = i / sampleRate;
+      const progress = time / length;
+      const phase = 2 * Math.PI * frequency * time * (1 - .29 * progress);
+      filteredNoise = filteredNoise * .76 + (Math.random() * 2 - 1) * .24;
+      const body = Math.sin(phase) * .72 + Math.sin(phase * 2.36) * .28;
+      const envelope = Math.min(time / .004, 1) * (1 - progress) ** 3;
+      samples[start + i] += envelope * ((1 - texture) * body + texture * filteredNoise) * .12;
+    }
+  }
+  return buffer;
+}
 
 function playClick(control) {
-  if (!Audio || performance.now() - lastSound < 55) return;
+  const name = control.dataset.sound || 'select';
+  if (!Audio || (name === lastCue && performance.now() - lastSound < 55)) return;
   try {
     audio ||= new Audio();
     if (audio.state !== 'running') audio.resume().catch(() => {});
-    const {type, notes} = sounds[control.dataset.sound] || sounds.select;
-    for (const [start, end, delay, duration] of notes) {
-      const time = audio.currentTime + delay;
-      const oscillator = audio.createOscillator();
-      const volume = audio.createGain();
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(start, time);
-      oscillator.frequency.exponentialRampToValueAtTime(end, time + duration);
-      volume.gain.setValueAtTime(.0001, time);
-      volume.gain.exponentialRampToValueAtTime(.035, time + .008);
-      volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
-      oscillator.connect(volume).connect(audio.destination);
-      oscillator.start(time);
-      oscillator.stop(time + duration);
-    }
+    if (!cueBuffers.has(name)) cueBuffers.set(name, makeCue(name));
+    const source = audio.createBufferSource();
+    source.buffer = cueBuffers.get(name);
+    source.connect(audio.destination);
+    source.start();
+    lastCue = name;
     lastSound = performance.now();
   } catch { /* Leave controls usable if audio is unavailable. */ }
 }
