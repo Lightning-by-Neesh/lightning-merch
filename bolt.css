@@ -21,9 +21,15 @@
   --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
   --red-wash: color-mix(in srgb, var(--red) 13%, var(--paper));
   --bolt-gradient:
-    radial-gradient(ellipse at 8% 22%, var(--blue-glow) 7%, transparent 67%),
-    radial-gradient(ellipse at 98% 70%, var(--red-glow) 10%, transparent 64%),
-    var(--paper);
+    radial-gradient(ellipse 51% 54% at 51% 50%,
+      color-mix(in srgb, var(--paper) 76%, transparent), transparent 76%),
+    radial-gradient(ellipse at 0% 7%,
+      color-mix(in srgb, var(--blue) 82%, var(--paper)) 0%,
+      color-mix(in srgb, var(--blue) 48%, var(--paper)) 24%, transparent 70%),
+    radial-gradient(ellipse at 100% 89%,
+      color-mix(in srgb, var(--red) 72%, var(--paper)) 0%,
+      color-mix(in srgb, var(--red) 43%, var(--paper)) 20%, transparent 60%),
+    linear-gradient(125deg, var(--blue-wash), var(--paper) 46%, var(--red-wash));
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -100,7 +106,7 @@ button, a { text-underline-offset: .22em; }
 .has-product-wash #board::before { opacity: 0; }
 .product-wash, dialog.is-themed {
   background:
-    radial-gradient(ellipse at 18% 12%, var(--theme-glow) 10%, transparent 80%),
+    radial-gradient(ellipse at 18% 12%, var(--theme-glow) 22%, transparent 72%),
     linear-gradient(150deg, var(--paper), var(--theme-base) 75%);
 }
 .product-wash {
