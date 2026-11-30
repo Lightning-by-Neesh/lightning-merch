@@ -12,29 +12,32 @@ const chosenSizes = new Map();
 const cartButtons = document.querySelectorAll('.cart-button');
 const Audio = window.AudioContext || window.webkitAudioContext;
 let audio;
-let stickerTap;
+let shutter;
 
-function playStickerTap(event) {
+function playStickerShutter(event) {
   if (!event.isTrusted || !Audio) return;
   try {
     audio ||= new Audio();
     if (audio.state !== 'running') audio.resume().catch(() => {});
-    if (!stickerTap) {
+    if (!shutter) {
       const sampleRate = audio.sampleRate;
-      const length = Math.round(sampleRate * .056);
-      stickerTap = audio.createBuffer(1, length, sampleRate);
-      const samples = stickerTap.getChannelData(0);
-      let filtered = 0;
+      shutter = audio.createBuffer(1, Math.ceil(sampleRate * .19), sampleRate);
+      const samples = shutter.getChannelData(0);
+      let lowNoise = 0;
       for (let i = 0; i < samples.length; i++) {
         const time = i / sampleRate;
-        filtered = filtered * .72 + (Math.random() * 2 - 1) * .28;
-        const attack = Math.min(time / .003, 1);
-        const decay = Math.exp(-time * 94);
-        samples[i] = attack * decay * (.10 * filtered + .042 * Math.sin(2 * Math.PI * 136 * time));
+        const white = Math.random() * 2 - 1;
+        lowNoise += (white - lowNoise) * .12;
+        const travel = Math.max(0, 1 - Math.abs(time - .028) / .027);
+        const lock = Math.max(0, time - .049);
+        const strike = time < .049 ? 0 : Math.min(lock / .003, 1) * Math.exp(-lock * 46);
+        const ring = Math.sin(2 * Math.PI * 447 * lock) * .23 + Math.sin(2 * Math.PI * 735 * lock) * .12;
+        const thump = Math.sin(2 * Math.PI * (115 * lock - 154 * lock ** 2)) * .24;
+        samples[i] = travel * lowNoise * .105 + strike * (lowNoise * .24 + ring + thump) * .46;
       }
     }
     const source = audio.createBufferSource();
-    source.buffer = stickerTap;
+    source.buffer = shutter;
     source.connect(audio.destination);
     source.start();
   } catch { /* Keep the product usable if audio is unavailable. */ }
@@ -128,6 +131,7 @@ function goBack() {
 }
 
 function browseProduct(product, step) {
+  cancelFlight?.();
   const index = (boltCollection.indexOf(product) + step + boltCollection.length) % boltCollection.length;
   const next = boltCollection[index];
   history.replaceState(history.state, '', '#' + next.slug);
@@ -208,21 +212,66 @@ function addSizeGuide(order, product) {
   order.append(details);
 }
 
-function animateSticker(product, from) {
-  const hero = panel.querySelector('.hero.illustration');
-  if (motionsOff.matches || !hero || !from?.width || from.bottom < 0 || from.top > innerHeight) return;
-  const to = hero.getBoundingClientRect();
-  if (!to.width || !to.height) return;
-  const dx = from.x + from.width / 2 - to.x - to.width / 2;
-  const dy = from.y + from.height / 2 - to.y - to.height / 2;
-  const scale = Math.min(from.width / to.width, from.height / to.height);
-  const art = board.querySelector('[data-product-id="' + product.id + '"]');
-  const angle = getComputedStyle(art).getPropertyValue('--r');
-  hero.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + ') scale(' + scale + ')' },
-    { transform: 'rotate(-6deg)' }], { duration: 310, easing: 'cubic-bezier(.2,.8,.18,1)' });
+let cancelFlight;
+
+function stickerPose(node, source = node) {
+  if (!node || !source?.naturalWidth) return null;
+  const bounds = node.getBoundingClientRect();
+  if (!bounds.width || bounds.bottom < 0 || bounds.top > innerHeight) return null;
+  const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+  const scale = Math.hypot(matrix.a, matrix.b) *
+    Math.min(node.offsetWidth / source.naturalWidth, node.offsetHeight / source.naturalHeight);
+  return {
+    src: source.currentSrc || source.src, width: source.naturalWidth, height: source.naturalHeight,
+    x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2,
+    angle: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI, scale
+  };
 }
 
-function showProduct(product, from) {
+function flySticker(from, to, destination, opening) {
+  if (!from || !to || motionsOff.matches) return;
+  cancelFlight?.();
+  const overlay = element('div', 'sticker-flight');
+  overlay.setAttribute('aria-hidden', 'true');
+  const art = image(from.src, '', 'flying-art');
+  art.style.width = from.width + 'px';
+  art.style.height = from.height + 'px';
+  overlay.append(art);
+  (opening ? dialog : document.body).append(overlay);
+
+  const frame = (pose, offset, multiplier = 1) => ({
+    offset,
+    transform: 'translate(' + (pose.x - from.width / 2) + 'px,' +
+      (pose.y - from.height / 2) + 'px) rotate(' + pose.angle + 'deg) scale(' + pose.scale * multiplier + ')'
+  });
+  const duration = opening ? 570 : 430;
+  const animation = art.animate([
+    frame(from, 0),
+    frame({ ...to, y: to.y - (opening ? 12 : 4), angle: to.angle + (opening ? 9 : -4) }, .76, opening ? 1.06 : .96),
+    frame(to, 1)
+  ], { duration, easing: opening ? 'cubic-bezier(.2,.77,.22,1)' : 'cubic-bezier(.32,.04,.2,1)' });
+  const hide = destination.animate([{ opacity: 0 }, { opacity: 0 }], { duration });
+  let fade;
+  if (!opening) {
+    const backdrop = element('div', 'sticker-flight-veil');
+    overlay.prepend(backdrop);
+    fade = backdrop.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 290, fill: 'forwards' });
+  }
+  const cleanup = () => {
+    overlay.remove();
+    hide.cancel();
+    fade?.cancel();
+    cancelFlight = undefined;
+  };
+  cancelFlight = () => { animation.onfinish = null; animation.cancel(); cleanup(); };
+  animation.onfinish = cleanup;
+}
+
+function stickerOnBoard(product) {
+  return product && board.querySelector('[data-product-id="' + product.id + '"] .art');
+}
+
+function showProduct(product, from, source) {
   productOnScreen = product;
   panel.className = 'detail';
   panel.replaceChildren();
@@ -275,7 +324,17 @@ function showProduct(product, from) {
   add.className = 'buy';
   order.append(add, added);
   panel.append(info, stage, order);
-  animateSticker(product, from);
+  const hero = stage.querySelector('.hero.illustration');
+  const to = stickerPose(hero, source);
+  if (!motionsOff.matches && from && to) {
+    flySticker(from, to, hero, true);
+    for (const [index, content] of [info, order].entries()) {
+      content.animate(
+        [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 300, delay: 95 + index * 65, easing: 'ease-out', fill: 'backwards' }
+      );
+    }
+  }
 }
 
 function showCart() {
@@ -297,11 +356,9 @@ function showCart() {
     return;
   }
 
-  const layout = element('div', 'cart-layout');
   const items = element('ul', 'cart-items');
   items.setAttribute('aria-label', 'Saved pieces');
-  layout.append(items);
-  panel.append(layout);
+  panel.append(items);
   for (const [index, row] of cart.entries()) {
     const product = products.get(row.id);
     const line = element('li', 'line');
@@ -336,7 +393,7 @@ function showCart() {
   const shop = element('a', 'continue-link', '← Keep browsing');
   shop.href = './';
   summary.append(shop);
-  layout.append(summary);
+  panel.append(summary);
 }
 
 function setPalette(surface, product) {
@@ -366,26 +423,30 @@ function updateWash() {
 }
 
 function render() {
+  cancelFlight?.();
   const key = location.hash.slice(1);
   const product = boltCollection.find(item => item.slug === key || item.legacyHash === key);
   if (product && key !== product.slug) history.replaceState(history.state, '', '#' + product.slug);
   if (!product && key === 'LBN-004') history.replaceState(history.state, '', location.pathname + location.search);
   if (!product && key !== 'cart') {
-    productOnScreen = null;
     if (dialog.open) {
+      const sticker = stickerOnBoard(productOnScreen);
+      const from = !motionsOff.matches && stickerPose(panel.querySelector('.hero.illustration'), sticker);
       dialog.close();
       (returnFocus?.isConnected ? returnFocus : board.querySelector('.item')).focus({ preventScroll: true });
+      if (from) flySticker(from, stickerPose(sticker), sticker, false);
     }
+    productOnScreen = null;
     return;
   }
-  const sticker = product && !dialog.open ? board.querySelector('[data-product-id="' + product.id + '"] .art') : null;
-  const from = sticker?.getBoundingClientRect();
+  const sticker = !dialog.open && !motionsOff.matches ? stickerOnBoard(product) : null;
+  const from = stickerPose(sticker);
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.cart-button').hidden = !product;
   dialog.classList.toggle('is-themed', Boolean(product));
   if (product) {
     setPalette(dialog, product);
-    showProduct(product, from);
+    showProduct(product, from, sticker);
   } else {
     showCart();
   }
@@ -396,7 +457,7 @@ function render() {
 for (const product of boltCollection) {
   const tile = button('', product.name, () => openPage(product.slug));
   tile.className = 'item';
-  tile.addEventListener('click', playStickerTap);
+  tile.addEventListener('click', playStickerShutter, { capture: true });
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));
   const wash = element('div', 'product-wash');
