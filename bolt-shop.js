@@ -17,6 +17,7 @@ let lastCue;
 
 // Short percussion cues model a fabric flick, switch, snap, latch and release.
 const cues = {
+  hero: [[0, .028, 530, .74], [.012, .125, 105, .24], [.058, .16, 218, .35]],
   browse: [[0, .10, 180, .53], [.06, .048, 275, .20]],
   select: [[0, .036, 315, .81]],
   add: [[0, .052, 245, .58], [.049, .10, 410, .20]],
@@ -263,13 +264,13 @@ function showProduct(product, from) {
   previous.dataset.sound = next.dataset.sound = 'browse';
   previous.dataset.step = '-1';
   next.dataset.step = '1';
-  nav.append(previous, element('span', '', (boltCollection.indexOf(product) + 1) + ' / ' + boltCollection.length), next);
+  nav.append(previous, next);
   stage.append(nav);
 
   const info = element('div', 'info');
   const title = element('h1', '', product.name);
   title.id = 'title';
-  info.append(element('p', 'drop-label', 'Pre-order'), title);
+  info.append(title, element('p', 'drop-label', 'Pre-order'));
   if (product.description) info.append(element('p', '', product.description));
   const hasPrice = Number.isFinite(product.price);
   info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Price unavailable.'));
@@ -304,8 +305,7 @@ function showProduct(product, from) {
   add.className = 'buy';
   add.dataset.sound = 'add';
   order.append(add, added);
-  info.append(order);
-  panel.append(stage, info);
+  panel.append(info, stage, order);
   animateSticker(product, from);
 }
 
@@ -430,7 +430,7 @@ function render() {
 for (const product of boltCollection) {
   const tile = button('', product.name, () => openPage(product.slug));
   tile.className = 'item';
-  tile.dataset.sound = 'browse';
+  tile.dataset.sound = 'hero';
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));
   const wash = element('div', 'product-wash');

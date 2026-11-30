@@ -1,6 +1,6 @@
 body.info-page {
-  color: var(--paper);
-  background: var(--bolt-surface);
+  color: var(--ink);
+  background: var(--paper);
 }
 .policy {
   padding-block: clamp(26px, 5vw, 64px) clamp(36px, 7vw, 80px);
@@ -8,23 +8,16 @@ body.info-page {
 .policy-header { padding-bottom: 24px; }
 .policy-header h1 {
   margin: 14px 0 10px;
-  color: var(--paper);
+  color: var(--ink);
   font-size: clamp(30px, 5.8vw, 62px);
   overflow-wrap: anywhere;
 }
 .policy-header p { margin-bottom: 0; }
-.policy .date { color: color-mix(in srgb, var(--paper) 80%, transparent); }
-.policy-sections {
-  border: 1px solid var(--lit-rule);
-  border-top: 3px solid var(--red);
-  background: color-mix(in srgb, var(--ink) 76%, transparent);
-  box-shadow: 4px 4px 0 color-mix(in srgb, var(--blue) 65%, transparent);
-}
-.policy-sections section { padding: clamp(16px, 3vw, 28px); }
-.policy-sections section + section { border-top: 1px solid var(--lit-rule); }
-.policy-sections h2 { margin: 0 0 8px; color: var(--paper); }
+.policy .date { color: var(--muted); }
+.policy-sections { display: grid; gap: clamp(20px, 4vw, 32px); }
+.policy-sections h2 { margin: 0 0 8px; color: var(--ink); }
 .policy-sections p:last-child { margin-bottom: 0; }
-.policy .policy-sections a, .policy .back-link, .info-page .shop-foot a { color: var(--paper); }
+.policy .policy-sections a, .policy .back-link { color: var(--blue); }
 .policy-sections a { overflow-wrap: anywhere; }
 .policy-sections .contact-channel {
   display: inline-flex; align-items: center; min-height: 44px;
@@ -33,7 +26,7 @@ body.info-page {
 .policy-sections ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 65ch; }
 .policy-sections li + li { margin-top: 8px; }
 .info-page .shop-foot::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
-.info-page :focus-visible { outline-color: var(--paper); }
+.info-page :focus-visible { outline-color: var(--ink); }
 .info-page .skip { color: var(--ink); }
 @media (max-width: 420px) {
   .policy-header h1 { font-size: clamp(29px, 7.5vw, 35px); }
