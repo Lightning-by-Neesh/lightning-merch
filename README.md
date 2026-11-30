@@ -4,7 +4,7 @@ Bolt Space is the pixel storefront at the root of this repository. Serve the roo
 
 ## Updating the collection
 
-Edit `collection.js`. The board shows the three original sticker identities. `#LBN-006` opens the tee, `#LBN-001` the tank and `#LBN-004` the socks. These IDs also preserve valid selections made in earlier versions. The browser ignores discontinued items. Hover or focus a piece to tint the storefront. On touchscreens, tap a piece to see its palette in the detail view. The artwork uses Lightning blue `#1b46c2` and red `#c62e2e`.
+Edit `collection.js`. The pre-order board shows the red tee and blue tank in XS–XL. `#tee` and `#tank` open their product views. Existing links to the tee or tank and valid saved cart selections still work. Hover or focus a piece to tint the storefront. On touchscreens, tap a piece to see its palette in the detail view. Click sounds are made in the browser after interaction. The Sound control remembers the preference on that device. The artwork uses Lightning blue `#1b46c2` and red `#c62e2e`.
 
 To add photographs, put the files in the repository, for example in `products/photos/`. Set each product’s `photos` list to objects like the following, using real paths and accurate descriptions.
 
@@ -19,20 +19,20 @@ Photos appear inside the product view. Multiple photos get individual controls. 
 
 The pixel interface uses `bolt-shop.js` and `bolt.css`. The drawing edition uses `shop.js` and `style.css`. The original sticker generator is `scripts/make_art.py` (Pillow). The self-hosted display font license is in `assets/Bitcount-LICENSE.txt`.
 
-## Before taking orders
+## Before taking paid pre-orders
 
-The public pages describe the working, browser-only preview. The club has not supplied final sale terms or authorised payment collection. Complete the following for a Sri Lanka launch.
+The public pages describe the working, browser-only pre-order preview. The preview can be deployed as static files. Checkout stays closed until the commerce backend and merchant account are live. The club has not supplied final sale terms or authorised payment collection. Complete the following for a Sri Lanka launch.
 
 | Owner | What to settle | Where it belongs |
 | --- | --- | --- |
 | Neesh | Identify the actual seller and provide its trading/legal name, business or service address, monitored support email and phone, registration details where applicable, and a complaints contact. The existing club Instagram is the preview contact. | Contact page, sale terms, receipts and privacy notice |
-| Neesh | Confirm the three final products, photos, colours, materials, care/safety guidance where relevant, fit measurements, sellable sizes, SKU stock, LKR prices and applicable taxes. | Product views and server-side catalogue |
-| Neesh and courier | Decide delivery areas, charges, dispatch and delivery estimates, tracking or delay support, and responsibility for failed or damaged deliveries. | Delivery page and checkout summary |
-| Neesh | Decide cancellation and practical withdrawal, change-of-mind returns, size exchanges, time limits, item condition, return postage and handling of faulty, damaged or incorrect goods. Confirm refund method, timing, any warranties and escalation route. Review any hygiene rule for socks against consumer rights. | Terms, delivery & returns, support procedure and receipt |
+| Neesh | Confirm the two final products, photos, colours, materials, care/safety guidance where relevant, fit measurements, sellable sizes, pre-order allocation per SKU, LKR prices and applicable taxes. | Product views and server-side catalogue |
+| Neesh and courier | Decide delivery areas, charges, pre-order window and estimated dispatch and delivery dates, tracking and delay updates, and responsibility for failed or damaged deliveries. | Delivery page and checkout summary |
+| Neesh | Decide cancellation and practical withdrawal, change-of-mind returns, size exchanges, time limits, item condition, return postage and handling of faulty, damaged or incorrect goods. Confirm refund method, timing, any warranties and escalation route. | Terms, delivery & returns, support procedure and receipt |
 | Store operator | Select a host that permits commercial storefronts, the production domain, payment gateway, courier and transactional email provider. Verify the payment provider’s onboarding and policy rules. The GitHub Pages URL serves the non-transactional design preview. A new origin starts a new browser cart. | Hosting, support details and merchant onboarding |
 | Store operator | Document each personal data field, purpose and lawful basis, who receives it, overseas processing and safeguards where applicable, retention/deletion periods and who handles privacy requests and incidents. Agree processor terms and access controls. Give the privacy notice when details are collected. Offer profile review/editing if accounts are introduced. | Privacy notice, checkout forms, processor arrangements and support |
 | Backend | Validate variants, inventory, prices and delivery on the server. Present an editable order review with all charges, delivery and current terms before explicit confirmation. Use a provider-hosted payment flow and authenticated server notifications. Handle retries, duplicate callbacks and stock changes without charging or fulfilling twice. | Cart-to-order flow and payment backend |
-| Backend and operations | Send a durable order record and itemised receipt with the actual total, payment, delivery, relevant policy terms and redress information. Support cancellation, fulfilment, refund and complaints. Test a successful order, a decline, a retry, an out-of-stock variant and a full refund before taking a payment from a customer. | Confirmation email, operations and end-to-end testing |
+| Backend and operations | Send a durable order record and itemised receipt with the actual total, payment, delivery, relevant policy terms and redress information. Support cancellation, fulfilment, refund and complaints. Test a successful order, a decline, a retry, an pre-order allocation sell-out and a full refund before taking a payment from a customer. | Confirmation email, operations and end-to-end testing |
 
 The browser cart stores product IDs, sizes and quantities on the device. It sends no buyer details or payments. A sale launch also requires replacing the preview messages and policies with the agreed live terms. Expose only the current terms at checkout and retain the accepted version with the order. If marketing messages are introduced, give customers a genuine opt-in/out choice. If reviews are offered, handle positive and negative feedback fairly and disclose incentives.
 

@@ -6,9 +6,9 @@ ink='#24211f'; ivory='#f4e9d6'; orange='#ff580b'
 blue='#1b46c2'; red='#c62e2e'
 # Reuse the original drawings and stable item numbers for Bolt Space.
 club_palettes = {
-    0: {orange: red, '#bb3905': '#8f252c', '#fff7ec': '#fffdf6'},
+    0: {orange: blue, '#bb3905': '#112d84', '#fff7ec': '#fffdf6'},
     3: {ivory: '#f7f6ed', ink: blue, '#b5a791': '#9baccf'},
-    5: {ink: blue, '#45403a': '#112d84', '#fff7ec': '#fffdf6'},
+    5: {ink: red, '#45403a': '#8f252c', '#fff7ec': '#fffdf6'},
 }
 def make(i,kind,color):
     im=Image.new('RGBA',(72,82))

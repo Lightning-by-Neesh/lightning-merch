@@ -10,6 +10,56 @@ const motionsOff = matchMedia('(prefers-reduced-motion: reduce)');
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
 const chosenSizes = new Map();
 const cartButtons = document.querySelectorAll('.cart-button');
+const soundButtons = document.querySelectorAll('.sound-button');
+const soundKey = 'lightning-sound-off';
+const Audio = window.AudioContext || window.webkitAudioContext;
+let soundEnabled = true;
+let audio;
+let lastSound = -Infinity;
+try { soundEnabled = localStorage.getItem(soundKey) !== '1'; } catch { /* Audio still works without storage. */ }
+
+function playClick(control) {
+  if (!Audio || performance.now() - lastSound < 55) return;
+  try {
+    audio ||= new Audio();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    const frequency = control.matches('.buy') ? 720 : control.matches('.cart-button') ? 510 : 440;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency * .65, now + .075);
+    volume.gain.setValueAtTime(.0001, now);
+    volume.gain.exponentialRampToValueAtTime(.045, now + .008);
+    volume.gain.exponentialRampToValueAtTime(.0001, now + .085);
+    oscillator.connect(volume).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .09);
+    lastSound = performance.now();
+  } catch { /* Leave controls usable if audio is unavailable. */ }
+}
+
+function showSoundPreference() {
+  for (const control of soundButtons) {
+    control.hidden = !Audio;
+    control.setAttribute('aria-pressed', String(soundEnabled));
+    control.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+  }
+}
+
+for (const control of soundButtons) {
+  control.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem(soundKey, soundEnabled ? '0' : '1'); } catch { /* Keep this session's choice. */ }
+    showSoundPreference();
+    if (soundEnabled) playClick(control);
+  });
+}
+document.addEventListener('click', event => {
+  const control = event.target.closest('button:not(:disabled):not(.sound-button)');
+  if (event.isTrusted && soundEnabled && control) playClick(control);
+}, { capture: true });
+showSoundPreference();
 let cart = [];
 let returnFocus = null;
 let productOnScreen = null;
@@ -101,7 +151,8 @@ function goBack() {
 function browseProduct(product, step) {
   const index = (boltCollection.indexOf(product) + step + boltCollection.length) % boltCollection.length;
   const next = boltCollection[index];
-  history.replaceState(history.state, '', '#' + next.code);
+  history.replaceState(history.state, '', '#' + next.slug);
+  setPalette(dialog, next);
   showProduct(next);
   panel.querySelector('[data-step="' + step + '"]').focus({ preventScroll: true });
 }
@@ -128,7 +179,7 @@ function addGallery(stage, product) {
       hero.classList.add('illustration');
       hero.alt = 'Pixel illustration of the Lightning ' + product.name.toLowerCase();
       hero.src = product.art;
-      caption.textContent = 'Pixel illustration · product photos to follow';
+      caption.textContent = 'Very HD. Obviously.';
       return;
     }
     const photo = photos[index];
@@ -210,21 +261,17 @@ function showProduct(product, from) {
   const info = element('div', 'info');
   const title = element('h1', '', product.name);
   title.id = 'title';
-  info.append(element('div', 'code', product.code), title);
+  info.append(element('p', 'drop-label', 'Pre-order'), title);
   if (product.description) info.append(element('p', '', product.description));
   const hasPrice = Number.isFinite(product.price);
-  info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Pricing at launch.'));
+  info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Price to be confirmed.'));
   const order = element('div', 'order');
-  order.append(element('div', 'size-label', 'Size preview'));
+  order.append(element('div', 'size-label', 'Select size'));
   const sizes = element('div', 'sizes');
   sizes.setAttribute('role', 'group');
   sizes.setAttribute('aria-label', 'Size');
   let size = chosenSizes.get(product.id) || product.sizes[0];
   for (const option of product.sizes) {
-    if (product.sizes.length === 1) {
-      sizes.append(element('span', '', option));
-      continue;
-    }
     const pick = button(option, '', () => {
       size = option;
       chosenSizes.set(product.id, option);
@@ -235,15 +282,19 @@ function showProduct(product, from) {
   }
   order.append(sizes);
   addSizeGuide(order, product);
-  const add = button('Add to cart', '', () => {
+  const addLabel = 'Save to cart';
+  const added = element('span', 'sr-only');
+  added.setAttribute('role', 'status');
+  let feedbackTimer;
+  const add = button(addLabel, '', () => {
     changeQuantity(product.id, size, 1);
-    add.textContent = 'Added ✓';
-    add.disabled = true;
-    setTimeout(() => { add.textContent = 'Add to cart'; add.disabled = false; }, 650);
+    add.textContent = 'Saved ✓';
+    added.textContent = product.name + ', ' + size + ' saved to your cart.';
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => { add.textContent = addLabel; }, 850);
   });
   add.className = 'buy';
-  add.setAttribute('aria-live', 'polite');
-  order.append(add, element('p', 'cart-note', 'Preview cart only. Orders open later.'));
+  order.append(add, added, element('p', 'cart-note', 'Save your size for later. Checkout opens with the pre-order drop.'));
   info.append(order);
   panel.append(stage, info);
   animateSticker(product, from);
@@ -253,19 +304,29 @@ function showCart() {
   productOnScreen = null;
   panel.className = 'cart';
   panel.replaceChildren();
+  const heading = element('div', 'cart-heading');
   const title = element('h1', '', 'Your cart');
   title.id = 'title';
-  panel.append(title);
-  if (!cart.length) {
-    panel.append(element('p', '', 'Your cart is empty.'));
+  const count = cart.reduce((total, row) => total + row.qty, 0);
+  heading.append(title, element('span', 'cart-count', count + (count === 1 ? ' piece' : ' pieces')));
+  panel.append(heading);
+  if (!count) {
+    const empty = element('div', 'cart-empty');
     const shop = element('a', 'primary-link', 'Explore the collection');
     shop.href = './';
-    panel.append(shop);
+    empty.append(element('h2', '', 'Nothing in the cart yet.'), element('p', '', 'Save your size for the Lightning pre-order.'), shop);
+    panel.append(empty);
     return;
   }
+
+  const layout = element('div', 'cart-layout');
+  const items = element('ul', 'cart-items');
+  items.setAttribute('aria-label', 'Saved pieces');
+  layout.append(items);
+  panel.append(layout);
   for (const [index, row] of cart.entries()) {
     const product = products.get(row.id);
-    const line = element('div', 'line');
+    const line = element('li', 'line');
     const summary = element('div', 'line-summary');
     const name = product.name + ', ' + row.size;
     summary.append(element('div', 'line-name', product.name), element('small', '', 'Size / ' + row.size));
@@ -275,7 +336,8 @@ function showCart() {
       changeQuantity(row.id, row.size, delta);
       showCart();
       const nearest = panel.querySelectorAll('.line')[Math.min(index, cart.length - 1)];
-      (nearest?.querySelectorAll('button')[controlIndex] || panel.querySelector('.primary-link') || backButton).focus();
+      (nearest?.querySelectorAll('button')[controlIndex] || panel.querySelector('.primary-link') || backButton)
+        .focus({ preventScroll: true });
     }
     const quantity = element('span', '', row.qty);
     quantity.setAttribute('aria-label', 'Quantity ' + row.qty);
@@ -283,19 +345,29 @@ function showCart() {
       button('+', 'Increase quantity for ' + name, () => edit(1, 1)),
       button('×', 'Remove ' + name, () => edit(null, 2)));
     line.append(image(product.art, '', ''), summary, actions);
-    panel.append(line);
+    items.append(line);
   }
-  if (cart.every(row => Number.isFinite(products.get(row.id).price))) {
-    const subtotal = cart.reduce((sum, row) => sum + products.get(row.id).price * row.qty, 0);
-    panel.append(element('p', '', 'Subtotal · ' + currency.format(subtotal)));
-  }
-  panel.append(element('p', 'cart-note', 'This cart is saved in this browser. Ordering and payment open later.'));
+  const summary = element('aside', 'cart-summary');
+  summary.append(element('h2', '', 'Pre-order summary'));
+  const hasPrices = cart.every(row => Number.isFinite(products.get(row.id).price));
+  const subtotal = hasPrices ? cart.reduce((sum, row) => sum + products.get(row.id).price * row.qty, 0) : null;
+  const total = element('p', 'cart-total');
+  total.append(element('span', '', 'Subtotal'), element('strong', '', hasPrices ? currency.format(subtotal) : 'TBC'));
+  summary.append(total);
+  if (!hasPrices) summary.append(element('p', 'cart-note', 'Prices will be confirmed before the drop.'));
+  summary.append(element('p', 'checkout-status', 'Checkout opens with the drop.'));
+  summary.append(element('p', 'cart-note', 'Your cart is saved on this device. It doesn’t reserve stock.'));
+  const shop = element('a', 'continue-link', '← Keep browsing');
+  shop.href = './';
+  summary.append(shop);
+  layout.append(summary);
 }
 
 function setPalette(surface, product) {
-  const [glow, base] = product.palette;
+  const [glow, base, accent] = product.palette;
   surface.style.setProperty('--theme-glow', glow);
   surface.style.setProperty('--theme-base', base);
+  surface.style.setProperty('--theme-accent', accent);
 }
 
 let hoveredTile;
@@ -318,7 +390,9 @@ function updateWash() {
 
 function render() {
   const key = location.hash.slice(1);
-  const product = boltCollection.find(item => item.code === key);
+  const product = boltCollection.find(item => item.slug === key || item.legacyHash === key);
+  if (product && key !== product.slug) history.replaceState(history.state, '', '#' + product.slug);
+  if (!product && key === 'LBN-004') history.replaceState(history.state, '', location.pathname + location.search);
   if (!product && key !== 'cart') {
     productOnScreen = null;
     if (dialog.open) {
@@ -343,7 +417,7 @@ function render() {
 }
 
 for (const product of boltCollection) {
-  const tile = button('', product.name, () => openPage(product.code));
+  const tile = button('', product.name, () => openPage(product.slug));
   tile.className = 'item';
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));

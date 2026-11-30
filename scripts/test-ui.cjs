@@ -4,14 +4,15 @@ const assert=require('node:assert/strict');
 const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(process.env.SHOP_URL||'http://localhost:8000');await page.waitForSelector('.item');
 const hand=await page.locator('body[data-edition="sketch"]').count();
-const count=hand?11:3;assert.equal(await page.locator('.item').count(),count);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+const count=hand?11:2;assert.equal(await page.locator('.item').count(),count);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 if (!hand) {
-  assert.deepEqual(await page.locator('.item').evaluateAll(items => items.map(item => item.getAttribute('aria-label'))), ['Tee', 'Tank', 'Socks']);
+  assert.deepEqual(await page.locator('.item').evaluateAll(items => items.map(item => item.getAttribute('aria-label'))), ['Tee', 'Tank']);
+  assert.equal(await page.locator('body > header').count(),0);
   assert.equal((await page.locator('#welcome').textContent()).trim(), 'you have entered bolt space');
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.querySelectorAll('.item img')].map(img => img.decode())]));
   const layout = await page.evaluate(() => {
     const board = document.querySelector('#board').getBoundingClientRect();
-    const heading = document.querySelector('#welcome').getBoundingClientRect();
+    const heading = document.querySelector('.board-title').getBoundingClientRect();
     const overlaps = a => a.left < heading.right && a.right > heading.left && a.top < heading.bottom && a.bottom > heading.top;
     const targets = [...document.querySelectorAll('.item')];
     return {
@@ -68,12 +69,12 @@ async function verifyPixelDetails(page) {
   const root = new URL('./', page.url()).href;
   const key = 'lightning-merch-cart-v1';
   await page.evaluate(key => localStorage.setItem(key, JSON.stringify([
-    {id: 5, size: 'M', qty: 2}, {id: 1, size: 'One size', qty: 5}, {id: 0, size: 'invalid', qty: 2}
+    {id: 5, size: 'M', qty: 2}, {id: 3, size: 'One size', qty: 5}, {id: 0, size: 'invalid', qty: 2}
   ])), key);
   await page.goto(root + '#cart');
   await page.reload();
   assert.equal(await page.locator('.line').count(), 1);
-  assert.match(await page.locator('.cart-note').innerText(), /payment open later/);
+  assert.match(await page.locator('.checkout-status').innerText(), /opens with the drop/);
   await page.getByRole('button', {name: 'Increase quantity for Tee, M'}).click();
   await page.reload();
   assert.equal(await page.locator('.actions span').innerText(), '3');
@@ -88,6 +89,18 @@ async function verifyPixelDetails(page) {
     assert.equal(await page.locator('footer [aria-current="page"]').innerText(), name);
     await page.getByRole('link', {name:'← Collection'}).click();
   }
+  await page.goto(root + '#LBN-006');
+  await page.waitForSelector('dialog[open] .detail');
+  assert.equal(new URL(page.url()).hash, '#tee');
+  assert.equal(await page.locator('.code').count(), 0);
+  assert.equal(await page.locator('figcaption').innerText(), 'Very HD. Obviously.');
+  assert.deepEqual(await page.locator('.sizes button').allTextContents(), ['XS', 'S', 'M', 'L', 'XL']);
+  const sound = page.locator('dialog').getByRole('button', {name:'Sound effects'});
+  await sound.click();
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+  await page.reload();
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+
   // Fixture photos exercise the gallery before the client supplies photography.
   await page.route('**/collection.js*', async route => {
     const response = await route.fetch();
@@ -96,7 +109,7 @@ async function verifyPixelDetails(page) {
       "boltCollection[1].photos = [{src:'missing-fixture.webp',alt:'Missing fixture'}];"});
   });
   await page.route('**/missing-fixture.webp', route => route.fulfill({status:404, body:''}));
-  await page.goto(root + '#LBN-006');
+  await page.goto(root + '#tee');
   await page.reload();
   assert.equal(await page.locator('.hero').getAttribute('alt'), 'Front fixture');
   await page.getByRole('button', {name:'Show photo 2: Back fixture'}).click();
