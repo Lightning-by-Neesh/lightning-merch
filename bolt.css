@@ -77,8 +77,8 @@ button, a { text-underline-offset: .22em; }
 .has-product-wash #board::before { opacity: 0; }
 .product-wash, dialog.is-themed {
   background:
-    radial-gradient(ellipse at 18% 12%, var(--theme-glow), transparent 74%),
-    linear-gradient(150deg, var(--theme-base), var(--paper));
+    radial-gradient(ellipse at 18% 12%, var(--theme-glow) 10%, transparent 80%),
+    linear-gradient(150deg, var(--paper), var(--theme-base) 75%);
 }
 .product-wash {
   position: fixed;
