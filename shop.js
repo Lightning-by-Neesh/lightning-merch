@@ -94,3 +94,36 @@ function basket(){
 function render(){const key=location.hash.slice(1),p=catalog.find(p=>p.code===key);if(!p&&key!=='cart'){if(dialog.open)dialog.close();lastFocus?.focus({preventScroll:true});return}
  if(!dialog.open)dialog.showModal();$('dialog .cart-button').hidden=!p;if(p)product(p);else basket();$('#back').focus({preventScroll:true})}
 $('#back').onclick=back;dialog.oncancel=e=>{e.preventDefault();back()};document.querySelectorAll('.cart-button').forEach(b=>b.onclick=()=>openPage('cart'));window.addEventListener('popstate',render);sync();render();
+
+// A single 38px grid cell changes only when the pointer enters another cell.
+const hoverMedia=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+const glint=document.createElement('span');
+glint.className='grid-glint';
+glint.setAttribute('aria-hidden','true');
+document.body.prepend(glint);
+let frame=0,x=0,y=0,lastX=-1,lastY=-1;
+function paintGrid(){
+ frame=0;
+ const col=Math.floor(x/38),row=Math.floor(y/38);
+ if(col===lastX&&row===lastY)return;
+ lastX=col;lastY=row;
+ glint.style.transform='translate('+col*38+'px,'+row*38+'px)';
+ glint.style.opacity='1';
+}
+function pointerGrid(e){
+ if(e.pointerType!=='mouse')return;
+ x=e.pageX;y=e.pageY;
+ if(!frame)frame=requestAnimationFrame(paintGrid);
+}
+function clearGrid(){
+ cancelAnimationFrame(frame);frame=0;lastX=lastY=-1;glint.style.opacity='0';
+}
+function configureGrid(){
+ clearGrid();
+ board.removeEventListener('pointermove',pointerGrid);
+ if(!sketchEdition&&hoverMedia.matches)board.addEventListener('pointermove',pointerGrid,{passive:true});
+}
+board.addEventListener('pointerleave',clearGrid);
+window.addEventListener('scroll',clearGrid,{passive:true});
+hoverMedia.addEventListener('change',configureGrid);
+configureGrid();
