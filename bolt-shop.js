@@ -7,7 +7,11 @@ const panel = document.querySelector('#panel');
 const backButton = document.querySelector('#back');
 const storageKey = 'lightning-merch-cart-v1';
 const motionsOff = matchMedia('(prefers-reduced-motion: reduce)');
-const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
+const commerce = window.lightningCommerce;
+const storeHome = location.pathname + location.search;
+const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: commerce?.currency || 'LKR' });
+const priceFor = (product, size) => product.variants ? product.variants[size]?.price : product.price;
+const sizeAvailable = (product, size) => !product.variants || Boolean(product.variants[size]?.available);
 const chosenSizes = new Map();
 const cartButtons = document.querySelectorAll('.cart-button');
 const Audio = window.AudioContext || window.webkitAudioContext;
@@ -296,21 +300,31 @@ function showProduct(product, from, source) {
   title.id = 'title';
   info.append(title, element('p', 'drop-label', 'Pre-order'));
   if (product.description) info.append(element('p', '', product.description));
-  const hasPrice = Number.isFinite(product.price);
-  info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Price unavailable.'));
+  const price = element('p', 'price');
+  info.append(price);
   const order = element('div', 'order');
   order.append(element('div', 'size-label', 'Select size'));
   const sizes = element('div', 'sizes');
   sizes.setAttribute('role', 'group');
   sizes.setAttribute('aria-label', 'Size');
-  let size = chosenSizes.get(product.id) || product.sizes[0];
+  const lastSize = chosenSizes.get(product.id);
+  let size = sizeAvailable(product, lastSize) && product.sizes.includes(lastSize)
+    ? lastSize : product.sizes.find(option => sizeAvailable(product, option));
+  function updateOrder() {
+    const amount = priceFor(product, size);
+    price.textContent = Number.isFinite(amount) ? currency.format(amount) : 'Price unavailable.';
+    add.disabled = !size;
+    add.textContent = size ? 'Add to cart' : 'Unavailable';
+  }
   for (const option of product.sizes) {
     const pick = button(option, '', () => {
       size = option;
       chosenSizes.set(product.id, option);
       for (const control of sizes.children) control.setAttribute('aria-pressed', String(control === pick));
+      updateOrder();
     });
     pick.setAttribute('aria-pressed', String(option === size));
+    pick.disabled = !sizeAvailable(product, option);
     sizes.append(pick);
   }
   order.append(sizes);
@@ -328,6 +342,7 @@ function showProduct(product, from, source) {
   });
   add.className = 'buy';
   order.append(add, added);
+  updateOrder();
   panel.append(info, stage, order);
   const hero = stage.querySelector('.hero.illustration');
   const to = stickerPose(hero, source);
@@ -355,7 +370,7 @@ function showCart() {
   if (!count) {
     const empty = element('div', 'cart-empty');
     const shop = element('a', 'primary-link', 'Explore the collection');
-    shop.href = './';
+    shop.href = storeHome;
     empty.append(element('h2', '', 'Nothing in the cart yet.'), element('p', '', 'Choose a piece and size to add it to your cart.'), shop);
     panel.append(empty);
     return;
@@ -370,7 +385,8 @@ function showCart() {
     const summary = element('div', 'line-summary');
     const name = product.name + ', ' + row.size;
     summary.append(element('div', 'line-name', product.name), element('small', '', 'Size / ' + row.size));
-    if (Number.isFinite(product.price)) summary.append(element('small', '', currency.format(product.price * row.qty)));
+    const amount = priceFor(product, row.size);
+    if (Number.isFinite(amount)) summary.append(element('small', '', currency.format(amount * row.qty)));
     const actions = element('div', 'actions');
     function edit(delta, controlIndex) {
       changeQuantity(row.id, row.size, delta);
@@ -381,22 +397,47 @@ function showCart() {
     }
     const quantity = element('span', '', row.qty);
     quantity.setAttribute('aria-label', 'Quantity ' + row.qty);
+    const increase = button('+', 'Increase quantity for ' + name, () => edit(1, 1));
+    increase.disabled = !sizeAvailable(product, row.size);
     actions.append(button('−', 'Decrease quantity for ' + name, () => edit(-1, 0)), quantity,
-      button('+', 'Increase quantity for ' + name, () => edit(1, 1)),
-      button('×', 'Remove ' + name, () => edit(null, 2)));
+      increase, button('×', 'Remove ' + name, () => edit(null, 2)));
+    if (!sizeAvailable(product, row.size)) summary.append(element('small', '', 'Size unavailable'));
     line.append(image(product.art, '', ''), summary, actions);
     items.append(line);
   }
   const summary = element('aside', 'cart-summary');
   summary.append(element('h2', '', 'Order summary'));
-  const hasPrices = cart.every(row => Number.isFinite(products.get(row.id).price));
-  const subtotal = hasPrices ? cart.reduce((sum, row) => sum + products.get(row.id).price * row.qty, 0) : null;
+  const hasPrices = cart.every(row => Number.isFinite(priceFor(products.get(row.id), row.size)));
+  const subtotal = hasPrices ? cart.reduce((sum, row) => sum + priceFor(products.get(row.id), row.size) * row.qty, 0) : null;
   const total = element('p', 'cart-total');
   total.append(element('span', '', 'Subtotal'), element('strong', '', hasPrices ? currency.format(subtotal) : 'TBC'));
   summary.append(total);
-  summary.append(element('p', 'checkout-status', 'Online checkout is unavailable.'));
+  if (commerce?.checkout && cart.every(row => sizeAvailable(products.get(row.id), row.size))) {
+    const feedback = element('p', 'checkout-status');
+    feedback.setAttribute('role', 'status');
+    const checkout = button('Continue to checkout', '', async () => {
+      checkout.disabled = true;
+      feedback.textContent = 'Checking your selection…';
+      try {
+        const items = cart.map(row => ({ id: products.get(row.id).variants[row.size].id, qty: row.qty }));
+        const body = new URLSearchParams({ action: 'lightning_checkout', nonce: commerce.nonce, items: JSON.stringify(items) });
+        const response = await fetch(commerce.checkout, { method: 'POST', body, credentials: 'same-origin' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.data || 'Checkout is unavailable.');
+        window.location.assign(result.data.checkout);
+      } catch (error) {
+        feedback.textContent = error.message || 'Checkout is unavailable.';
+        checkout.disabled = false;
+      }
+    });
+    checkout.className = 'buy';
+    summary.append(feedback, checkout);
+  } else {
+    summary.append(element('p', 'checkout-status', commerce?.checkout
+      ? 'Remove unavailable sizes to continue.' : 'Online checkout is unavailable.'));
+  }
   const shop = element('a', 'continue-link', '← Keep browsing');
-  shop.href = './';
+  shop.href = storeHome;
   summary.append(shop);
   panel.append(summary);
 }
