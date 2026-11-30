@@ -311,7 +311,6 @@ function updateWash() {
     activeWash?.classList.remove('is-active');
     nextWash?.classList.add('is-active');
     activeWash = nextWash;
-    document.body.classList.toggle('has-product-wash', Boolean(nextWash));
   };
   if (nextWash) apply();
   else themeTimer = setTimeout(apply, motionsOff.matches ? 0 : 110);

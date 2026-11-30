@@ -40,7 +40,17 @@ body {
   font: 400 16px/1.5 system-ui, -apple-system, sans-serif;
 }
 body.shop-page, body.info-page { min-height: 100svh; display: flex; flex-direction: column; }
-body.shop-page { isolation: isolate; }
+body.shop-page { isolation: isolate; position: relative; }
+body.shop-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--paper), transparent 15% 85%, var(--paper)),
+    var(--bolt-gradient);
+}
 body:has(dialog[open]) { overflow: hidden; }
 a, button { color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { border: 0; border-radius: 0; background: transparent; font: inherit; cursor: pointer; }
@@ -72,20 +82,22 @@ button, a { text-underline-offset: .22em; }
 .cart-button { min-height: 44px; color: var(--blue); padding: 0 3px; }
 .cart-button b { font-weight: inherit; }
 .cart-button:hover { text-decoration: underline; }
-.masthead, #store-footer {
-  border-color: color-mix(in srgb, var(--blue) 20%, var(--paper));
+.masthead, #store-footer, .info-page .shop-foot {
+  border-color: color-mix(in srgb, var(--blue) 17%, transparent);
 }
 .masthead .cart-button, .masthead .shop-nav a {
   display: inline-flex;
   align-items: center;
   gap: .65em;
+  border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   border-radius: 4px;
   padding-inline: clamp(12px, 2vw, 20px);
-  background: var(--blue);
-  color: white;
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
+  color: var(--blue);
 }
 .masthead .cart-button:hover, .masthead .shop-nav a:hover {
-  background: var(--red);
+  border-color: var(--blue);
+  background: var(--blue);
   color: white;
   text-decoration: none;
 }
@@ -95,15 +107,6 @@ button, a { text-underline-offset: .22em; }
   width: 100%; min-height: 440px; flex: 1; position: relative; isolation: isolate;
   overflow: clip; outline: none;
 }
-#board::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--bolt-gradient);
-  transition: opacity 280ms ease-out;
-}
-.has-product-wash #board::before { opacity: 0; }
 .product-wash, dialog.is-themed {
   background:
     radial-gradient(ellipse at 18% 12%, var(--theme-glow) 22%, transparent 72%),
@@ -120,7 +123,7 @@ button, a { text-underline-offset: .22em; }
 .product-wash.is-active { opacity: 1; }
 dialog.is-themed .media-well { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
-  #board::before, .product-wash { transition: none; }
+  .product-wash { transition: none; }
 }
 #welcome {
   margin: 0; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);

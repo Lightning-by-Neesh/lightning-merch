@@ -27,3 +27,13 @@
 @media (max-width: 420px) {
   .policy-header h1 { font-size: clamp(27px, 7.5vw, 32px); }
 }
+
+body.info-page {
+  background:
+    radial-gradient(ellipse 50rem 27rem at 0 0, var(--blue-wash), transparent 76%),
+    var(--paper);
+}
+.policy-sections .contact-channel {
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
