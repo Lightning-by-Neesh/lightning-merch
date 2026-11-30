@@ -1,4 +1,4 @@
-# Bolt Space · Lightning by Neesh
+# Bolt Space · Lightning
 
 Bolt Space is the pixel storefront at the root of this repository. Serve the root with `python3 -m http.server 8000`. Open `http://localhost:8000/`. The shop has no build step or external runtime dependencies. The separate drawing collection lives at `/sketch/`.
 
@@ -17,7 +17,7 @@ photos: [
 
 Photos appear inside the product view. Multiple photos get individual controls. The pixel sticker is the fallback when the list is empty or an image fails. The board and cart always use sticker art. Enter a numeric `price` in rupees when approved. The UI can display a unit price and cart subtotal. `null` displays the pre-launch pricing message. Add an optional factual `description`. To display measurements, supply `sizeGuide` with a `caption` that states the unit and measurement method, a `columns` array and a `rows` array of corresponding values. Replace preview sizes with confirmed variants at launch.
 
-The pixel interface uses `bolt-shop.js` and `bolt.css`. The drawing edition uses `shop.js` and `style.css`. The original sticker generator is `scripts/make_art.py` (Pillow). The self-hosted display font license is in `assets/Bitcount-LICENSE.txt`.
+The storefront uses an ink gradient with curated product glow colours in `collection.js`. Hover or focus a piece to preview its colour, or tap to open the themed detail view. The interface uses `bolt-shop.js` and `bolt.css`. The drawing edition uses `shop.js` and `style.css`. The original sticker generator is `scripts/make_art.py` (Pillow).
 
 ## Before taking orders
 

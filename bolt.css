@@ -1,10 +1,3 @@
-@font-face {
-  font-family: Bitcount;
-  src: url("assets/bitcount-display.woff?v=2") format("woff");
-  font-style: normal;
-  font-weight: 520;
-  font-display: swap;
-}
 :root {
   color-scheme: light;
   --blue: #1b46c2;
@@ -14,9 +7,8 @@
   --paper: #faf9f5;
   --rule: #d8dbe1;
   --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --display: Bitcount, var(--mono);
+  --display: Georgia, serif;
   --edge: clamp(17px, 4vw, 64px);
-  --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M15 17h4m-2-2v4' fill='none' stroke='%23c8cbd2' stroke-width='.8'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -61,7 +53,7 @@ button, a { text-underline-offset: .22em; }
 .cart-button:hover { text-decoration: underline; }
 #board {
   width: 100%; min-height: 440px; flex: 1; position: relative; isolation: isolate;
-  background: var(--cross) center center repeat; overflow: clip; outline: none;
+   overflow: clip; outline: none;
 }
 #welcome {
   margin: 0; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -97,10 +89,6 @@ button, a { text-underline-offset: .22em; }
   .item:hover .art { transform: translate(var(--dx, 0px), -6px) rotate(calc(var(--r) * .55)) scale(1.065); filter: drop-shadow(3px 10px 4px #15203b26); }
 }
 .item:active .art { scale: .97; }
-.grid-glint { position: absolute; width: 7px; height: 7px; pointer-events: none; color: var(--red); }
-.grid-glint::before, .grid-glint::after { content: ""; position: absolute; background: currentColor; }
-.grid-glint::before { width: 7px; height: 1px; top: 3px; }
-.grid-glint::after { width: 1px; height: 7px; left: 3px; }
 .shop-foot { justify-content: center; gap: 16px; flex-wrap: wrap; min-height: 54px; border-top: 1px solid var(--rule); color: var(--muted); }
 .shop-foot nav { gap: clamp(12px, 2.3vw, 34px); }
 .shop-foot a { color: var(--ink); }
@@ -123,7 +111,7 @@ dialog::backdrop { background: var(--paper); }
 .media-frame { margin: 0; }
 .media-well {
   display: grid; place-items: center; width: 100%; height: clamp(230px, 46svh, 490px);
-  background: var(--cross) center center; border: 1px solid var(--rule); overflow: hidden;
+  background: #202831; border: 1px solid var(--rule); overflow: hidden;
 }
 .hero { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .hero.illustration { width: 59%; height: 72%; transform: rotate(-6deg); filter: drop-shadow(2px 6px 2px #15203b26); }
@@ -217,3 +205,22 @@ dialog::backdrop { background: var(--paper); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .policy p a.primary-link { color: white; }
+
+:root { color-scheme: dark; --ink:#f2f1eb; --blue:#e0eaf1; --muted:#c2c9d0; --paper:#151b22; --rule:#63707a; --red:#cddbe3; --display:Georgia,serif; }
+body { isolation:isolate; background:radial-gradient(ellipse at 18% 20%,#2d3943,transparent 68%),#10151b; }
+body::before,.wash { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; }
+body::before { background:url(assets/grain.png); opacity:.035; }
+.wash { background:radial-gradient(ellipse at var(--origin,24% 35%),var(--glow),transparent 86%); opacity:0; transition:opacity .35s ease-out; z-index:-2; }
+.wash[data-product-id="0"] { --origin:80% 40%; }
+.wash[data-product-id="3"] { --origin:44% 80%; }
+.wash.active { opacity:1; }
+.brand img { display:none; }
+.brand > span { font:600 22px/1 system-ui,sans-serif; letter-spacing:-.07em; text-transform:none; }
+#welcome strong { font-family:Georgia,serif; font-weight:400; font-style:italic; letter-spacing:-.065em; }
+#welcome strong::after { height:1px; width:50%; bottom:-.17em; right:0; background:linear-gradient(90deg,transparent,#a5bbc9,transparent); }
+.item .art { transform:none; }
+.item:is(:hover,:focus-visible) .art { transform:translateY(-2px); }
+dialog { background:radial-gradient(ellipse at 18% 24%,var(--detail-glow,#26313b),transparent 76%),var(--paper); }
+.buy,.primary-link,.sizes [aria-pressed="true"],.buy:disabled,.skip,.actions button:hover,.piece-nav button:hover { color:#10151b; }
+@media(prefers-reduced-motion:reduce) { .wash,.item .art { transition:none; } .item:is(:hover,:focus-visible) .art { transform:none; } }
+.policy p a.primary-link { color:#10151b; }

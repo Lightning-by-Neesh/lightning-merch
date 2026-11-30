@@ -126,7 +126,7 @@ function addGallery(stage, product) {
     if (!photos.length) {
       hero.onerror = null;
       hero.classList.add('illustration');
-      hero.alt = 'Pixel illustration of the Lightning by Neesh ' + product.name.toLowerCase();
+      hero.alt = 'Pixel illustration of the Lightning ' + product.name.toLowerCase();
       hero.src = product.art;
       caption.textContent = 'Pixel illustration · product photos to follow';
       return;
@@ -307,43 +307,40 @@ function render() {
   const from = sticker?.getBoundingClientRect();
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('.cart-button').hidden = !product;
+  dialog.style.setProperty('--detail-glow', product?.glow || '#26313b');
   if (product) showProduct(product, from);
   else showCart();
   dialog.scrollTop = 0;
   backButton.focus({ preventScroll: true });
 }
 
+let resetTheme;
 for (const product of boltCollection) {
   const tile = button('', product.name, () => openPage(product.code));
   tile.className = 'item';
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));
-  tile.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || motionsOff.matches) return;
-    const bounds = tile.getBoundingClientRect();
-    tile.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 8 + 'px');
-  });
-  tile.addEventListener('pointerleave', () => tile.style.removeProperty('--dx'));
+  const wash = element('div', 'wash');
+  wash.setAttribute('aria-hidden', 'true');
+  wash.style.setProperty('--glow', product.glow);
+  wash.dataset.productId = product.id;
+  document.body.prepend(wash);
+  const activate = () => {
+    clearTimeout(resetTheme);
+    document.querySelectorAll('.wash').forEach(layer => {
+      layer.classList.toggle('active', layer === wash);
+    });
+  };
+  const release = () => {
+    clearTimeout(resetTheme);
+    resetTheme = setTimeout(() => wash.classList.remove('active'), 110);
+  };
+  tile.addEventListener('pointerenter', activate);
+  tile.addEventListener('focus', activate);
+  tile.addEventListener('pointerleave', release);
+  tile.addEventListener('blur', release);
   board.append(tile);
 }
-
-// The highlight snaps to the same crossing as the board's centred CSS tile.
-const glint = element('span', 'grid-glint');
-glint.setAttribute('aria-hidden', 'true');
-glint.hidden = true;
-board.prepend(glint);
-board.addEventListener('pointermove', event => {
-  if (event.pointerType !== 'mouse' || motionsOff.matches || event.target.closest('.item')) {
-    glint.hidden = true;
-    return;
-  }
-  const rect = board.getBoundingClientRect();
-  const snap = (value, size) => Math.round((value - size / 2) / 34) * 34 + size / 2 - 3;
-  glint.style.left = snap(event.clientX - rect.left, rect.width) + 'px';
-  glint.style.top = snap(event.clientY - rect.top, rect.height) + 'px';
-  glint.hidden = false;
-});
-board.addEventListener('pointerleave', () => { glint.hidden = true; });
 
 for (const child of document.querySelector('#store-footer').children) {
   dialog.querySelector('.dialog-foot').append(child.cloneNode(true));
