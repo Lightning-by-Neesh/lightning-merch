@@ -264,7 +264,7 @@ function showProduct(product, from) {
   info.append(element('p', 'drop-label', 'Pre-order'), title);
   if (product.description) info.append(element('p', '', product.description));
   const hasPrice = Number.isFinite(product.price);
-  info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Price to be confirmed.'));
+  info.append(element('p', hasPrice ? 'price' : 'price-pending', hasPrice ? currency.format(product.price) : 'Price unavailable.'));
   const order = element('div', 'order');
   order.append(element('div', 'size-label', 'Select size'));
   const sizes = element('div', 'sizes');
@@ -282,7 +282,7 @@ function showProduct(product, from) {
   }
   order.append(sizes);
   addSizeGuide(order, product);
-  const addLabel = 'Save to cart';
+  const addLabel = 'Add to cart';
   const added = element('span', 'sr-only');
   added.setAttribute('role', 'status');
   let feedbackTimer;
@@ -294,7 +294,7 @@ function showProduct(product, from) {
     feedbackTimer = setTimeout(() => { add.textContent = addLabel; }, 850);
   });
   add.className = 'buy';
-  order.append(add, added, element('p', 'cart-note', 'Save your size for later. Checkout opens with the pre-order drop.'));
+  order.append(add, added, element('p', 'cart-note', 'Cart selections are saved on this device.'));
   info.append(order);
   panel.append(stage, info);
   animateSticker(product, from);
@@ -314,7 +314,7 @@ function showCart() {
     const empty = element('div', 'cart-empty');
     const shop = element('a', 'primary-link', 'Explore the collection');
     shop.href = './';
-    empty.append(element('h2', '', 'Nothing in the cart yet.'), element('p', '', 'Save your size for the Lightning pre-order.'), shop);
+    empty.append(element('h2', '', 'Nothing in the cart yet.'), element('p', '', 'Choose a piece and size to add it to your cart.'), shop);
     panel.append(empty);
     return;
   }
@@ -354,8 +354,7 @@ function showCart() {
   const total = element('p', 'cart-total');
   total.append(element('span', '', 'Subtotal'), element('strong', '', hasPrices ? currency.format(subtotal) : 'TBC'));
   summary.append(total);
-  if (!hasPrices) summary.append(element('p', 'cart-note', 'Prices will be confirmed before the drop.'));
-  summary.append(element('p', 'checkout-status', 'Checkout opens with the drop.'));
+  summary.append(element('p', 'checkout-status', 'Online checkout is unavailable.'));
   summary.append(element('p', 'cart-note', 'Your cart is saved on this device. It doesn’t reserve stock.'));
   const shop = element('a', 'continue-link', '← Keep browsing');
   shop.href = './';

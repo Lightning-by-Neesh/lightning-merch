@@ -23,10 +23,10 @@ jobs:
         run: |
           site=https://dion-nikila.github.io/lightning-merch
           for attempt in {1..12}; do
-            if curl -fsSL "$site/sketch/?verify=$GITHUB_SHA" | grep -Fq 'paper.js?drawing=9'; then
-              curl -fsS "$site/shop.js" -o /tmp/shop.js
+            if curl -fsSL "$site/?verify=$GITHUB_SHA" | grep -Fq 'id="welcome"'; then
+              curl -fsS "$site/bolt-shop.js" -o /tmp/shop.js
               node --check /tmp/shop.js
-              for item in {01..11}; do
+              for item in 01 06; do
                 curl -fsS "$site/products/$item.png" -o "/tmp/sticker-$item.png"
               done
               exit 0

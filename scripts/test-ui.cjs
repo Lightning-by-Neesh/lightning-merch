@@ -74,7 +74,7 @@ async function verifyPixelDetails(page) {
   await page.goto(root + '#cart');
   await page.reload();
   assert.equal(await page.locator('.line').count(), 1);
-  assert.match(await page.locator('.checkout-status').innerText(), /opens with the drop/);
+  assert.match(await page.locator('.checkout-status').innerText(), /Online checkout is unavailable/);
   await page.getByRole('button', {name: 'Increase quantity for Tee, M'}).click();
   await page.reload();
   assert.equal(await page.locator('.actions span').innerText(), '3');
