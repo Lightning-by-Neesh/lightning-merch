@@ -158,7 +158,7 @@ function addGallery(stage, product) {
       hero.classList.add('illustration');
       hero.alt = 'Pixel illustration of the Lightning ' + product.name.toLowerCase();
       hero.src = product.art;
-      caption.textContent = 'products are not pixelated in real life';
+      caption.textContent = 'products are not pixelated in real life, obviously';
       return;
     }
     const photo = photos[index];
