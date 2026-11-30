@@ -16,10 +16,14 @@
   --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --display: Bitcount, var(--mono);
   --edge: clamp(17px, 4vw, 64px);
+  --blue-glow: color-mix(in srgb, var(--blue) 21%, var(--paper));
+  --red-glow: color-mix(in srgb, var(--red) 22%, var(--paper));
+  --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
+  --red-wash: color-mix(in srgb, var(--red) 13%, var(--paper));
   --bolt-gradient:
-    radial-gradient(ellipse at 16% 12%, #1b46c236, transparent 60%),
-    radial-gradient(ellipse at 94% 96%, #c62e2e2b, transparent 55%),
-    linear-gradient(156deg, #e5eafb, var(--paper) 56%, #f8eae6);
+    radial-gradient(ellipse at 8% 22%, var(--blue-glow) 7%, transparent 67%),
+    radial-gradient(ellipse at 98% 70%, var(--red-glow) 10%, transparent 64%),
+    var(--paper);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -45,8 +49,8 @@ button, a { text-underline-offset: .22em; }
   display: flex; align-items: center; justify-content: space-between; padding-inline: var(--edge);
 }
 .masthead, .dialog-bar { min-height: clamp(64px, 8vh, 86px); border-bottom: 1px solid var(--rule); }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--blue); text-decoration: none; }
-.brand img { width: clamp(34px, 4vw, 46px); height: auto; }
+.brand { display: inline-flex; align-items: center; gap: clamp(8px, 1.2vw, 14px); min-height: 44px; color: var(--blue); text-decoration: none; }
+.brand img { display: block; flex: none; width: clamp(34px, 4vw, 46px); height: auto; }
 .brand > span {
   display: grid; gap: 3px; font: italic 900 clamp(19px, 2vw, 27px)/.85 Impact, "Arial Black", system-ui, sans-serif;
   letter-spacing: -.055em; text-transform: uppercase;
@@ -62,6 +66,25 @@ button, a { text-underline-offset: .22em; }
 .cart-button { min-height: 44px; color: var(--blue); padding: 0 3px; }
 .cart-button b { font-weight: inherit; }
 .cart-button:hover { text-decoration: underline; }
+.masthead, #store-footer {
+  border-color: color-mix(in srgb, var(--blue) 20%, var(--paper));
+}
+.masthead .cart-button, .masthead .shop-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  border-radius: 4px;
+  padding-inline: clamp(12px, 2vw, 20px);
+  background: var(--blue);
+  color: white;
+}
+.masthead .cart-button:hover, .masthead .shop-nav a:hover {
+  background: var(--red);
+  color: white;
+  text-decoration: none;
+}
+.masthead .cart-button b { font-variant-numeric: tabular-nums; }
+
 #board {
   width: 100%; min-height: 440px; flex: 1; position: relative; isolation: isolate;
   overflow: clip; outline: none;
