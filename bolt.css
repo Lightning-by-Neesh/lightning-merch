@@ -85,25 +85,23 @@ button, a { text-underline-offset: .22em; }
 .masthead, .dialog-bar, .shop-foot {
   position: relative;
   isolation: isolate;
+  --glass-edge: bottom;
 }
+.shop-foot { --glass-edge: top; }
 .masthead::before, .dialog-bar::before, .shop-foot::before {
   content: "";
   position: absolute;
-  inset: 4px clamp(8px, 1.8vw, 24px);
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  border: 1px solid color-mix(in srgb, white 62%, transparent);
-  border-radius: 12px;
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, white 47%, transparent),
-    color-mix(in srgb, var(--paper) 16%, transparent)
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  backdrop-filter: blur(14px) saturate(120%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 55%, transparent),
-    0 2px 8px color-mix(in srgb, var(--ink) 9%, transparent);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, white 54%, transparent), transparent)
+      center var(--glass-edge) / 100% 1px no-repeat,
+    linear-gradient(to var(--glass-edge),
+      color-mix(in srgb, var(--paper) 32%, transparent),
+      color-mix(in srgb, var(--paper) 9%, transparent));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 .masthead .cart-button, .masthead .shop-nav a {
   display: inline-flex;
@@ -112,7 +110,7 @@ button, a { text-underline-offset: .22em; }
   border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   border-radius: 4px;
   padding-inline: clamp(12px, 2vw, 20px);
-  background: color-mix(in srgb, var(--paper) 50%, transparent);
+  background: color-mix(in srgb, var(--paper) 22%, transparent);
   color: var(--blue);
 }
 .masthead .cart-button:hover, .masthead .shop-nav a:hover {
