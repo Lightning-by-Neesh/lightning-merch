@@ -26,4 +26,4 @@ databases:
   - name: lightning-merch-db
     plan: free
     region: singapore
-      ipAllowList: []
+    ipAllowList: []
