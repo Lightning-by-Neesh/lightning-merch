@@ -1,0 +1,26 @@
+.policy {
+  padding-block: clamp(18px, 4vw, 48px) clamp(36px, 7vw, 80px);
+}
+.policy-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.policy-header h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(32px, 5.8vw, 62px);
+  overflow-wrap: anywhere;
+}
+.policy-header p { margin-bottom: 0; }
+.policy-sections section {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.policy-sections h2 { margin: 0 0 6px; }
+.policy-sections p:last-child { margin-bottom: 0; }
+.policy-sections a { overflow-wrap: anywhere; }
+.policy-sections .contact-channel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
