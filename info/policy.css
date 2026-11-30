@@ -24,3 +24,6 @@
   min-height: 44px;
   font-weight: 650;
 }
+@media (max-width: 420px) {
+  .policy-header h1 { font-size: clamp(27px, 7.5vw, 32px); }
+}

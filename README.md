@@ -1,10 +1,10 @@
-# Bolt Space · Lightning by Neesh
+# Bolt Space · Lightning
 
 Bolt Space is the pixel storefront at the root of this repository. Serve the root with `python3 -m http.server 8000`. Open `http://localhost:8000/`. The shop has no build step or external runtime dependencies. The separate drawing collection lives at `/sketch/`.
 
 ## Updating the collection
 
-Edit `collection.js`. The board shows the three original sticker identities. `#LBN-006` opens the tee, `#LBN-001` the tank and `#LBN-004` the socks. These IDs also preserve valid selections made in earlier versions. The browser ignores discontinued items. The artwork uses club blue `#1b46c2` and red `#c62e2e`.
+Edit `collection.js`. The board shows the three original sticker identities. `#LBN-006` opens the tee, `#LBN-001` the tank and `#LBN-004` the socks. These IDs also preserve valid selections made in earlier versions. The browser ignores discontinued items. Hover or focus a piece to tint the storefront. On touchscreens, tap a piece to see its palette in the detail view. The artwork uses Lightning blue `#1b46c2` and red `#c62e2e`.
 
 To add photographs, put the files in the repository, for example in `products/photos/`. Set each product’s `photos` list to objects like the following, using real paths and accurate descriptions.
 
