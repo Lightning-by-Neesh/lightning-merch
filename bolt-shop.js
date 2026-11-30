@@ -92,7 +92,12 @@ function readCart() {
 
 function showCount() {
   const count = cart.reduce((total, item) => total + item.qty, 0);
-  for (const openCart of cartButtons) openCart.querySelector('b').textContent = String(count);
+  for (const openCart of cartButtons) {
+    const badge = openCart.querySelector('b');
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+    openCart.setAttribute('aria-label', 'Cart, ' + count + (count === 1 ? ' item' : ' items'));
+  }
 }
 
 let storageAvailable = true;
