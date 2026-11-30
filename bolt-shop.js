@@ -12,62 +12,33 @@ const chosenSizes = new Map();
 const cartButtons = document.querySelectorAll('.cart-button');
 const Audio = window.AudioContext || window.webkitAudioContext;
 let audio;
-let lastSound = -Infinity;
-let lastCue;
+let stickerTap;
 
-// Short percussion cues model a fabric flick, switch, snap, latch and release.
-const cues = {
-  hero: [[0, .028, 530, .74], [.012, .125, 105, .24], [.058, .16, 218, .35]],
-  browse: [[0, .10, 180, .53], [.06, .048, 275, .20]],
-  select: [[0, .036, 315, .81]],
-  add: [[0, .052, 245, .58], [.049, .10, 410, .20]],
-  cart: [[0, .115, 112, .34], [.07, .042, 270, .73]],
-  remove: [[0, .090, 151, .70]]
-};
-const cueBuffers = new Map();
-
-function makeCue(name) {
-  const sampleRate = audio.sampleRate;
-  const taps = cues[name];
-  const duration = Math.max(...taps.map(([offset, length]) => offset + length));
-  const buffer = audio.createBuffer(1, Math.ceil(duration * sampleRate), sampleRate);
-  const samples = buffer.getChannelData(0);
-  for (const [delay, length, frequency, texture] of taps) {
-    const start = Math.round(delay * sampleRate);
-    let filteredNoise = 0;
-    for (let i = 0; i < Math.floor(length * sampleRate); i++) {
-      const time = i / sampleRate;
-      const progress = time / length;
-      const phase = 2 * Math.PI * frequency * time * (1 - .29 * progress);
-      filteredNoise = filteredNoise * .76 + (Math.random() * 2 - 1) * .24;
-      const body = Math.sin(phase) * .72 + Math.sin(phase * 2.36) * .28;
-      const envelope = Math.min(time / .004, 1) * (1 - progress) ** 3;
-      samples[start + i] += envelope * ((1 - texture) * body + texture * filteredNoise) * .12;
-    }
-  }
-  return buffer;
-}
-
-function playClick(control) {
-  const name = control.dataset.sound || 'select';
-  if (!Audio || (name === lastCue && performance.now() - lastSound < 55)) return;
+function playStickerTap(event) {
+  if (!event.isTrusted || !Audio) return;
   try {
     audio ||= new Audio();
     if (audio.state !== 'running') audio.resume().catch(() => {});
-    if (!cueBuffers.has(name)) cueBuffers.set(name, makeCue(name));
+    if (!stickerTap) {
+      const sampleRate = audio.sampleRate;
+      const length = Math.round(sampleRate * .056);
+      stickerTap = audio.createBuffer(1, length, sampleRate);
+      const samples = stickerTap.getChannelData(0);
+      let filtered = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const time = i / sampleRate;
+        filtered = filtered * .72 + (Math.random() * 2 - 1) * .28;
+        const attack = Math.min(time / .003, 1);
+        const decay = Math.exp(-time * 94);
+        samples[i] = attack * decay * (.10 * filtered + .042 * Math.sin(2 * Math.PI * 136 * time));
+      }
+    }
     const source = audio.createBufferSource();
-    source.buffer = cueBuffers.get(name);
+    source.buffer = stickerTap;
     source.connect(audio.destination);
     source.start();
-    lastCue = name;
-    lastSound = performance.now();
-  } catch { /* Leave controls usable if audio is unavailable. */ }
+  } catch { /* Keep the product usable if audio is unavailable. */ }
 }
-
-document.addEventListener('click', event => {
-  const control = event.target.closest('button:not(:disabled)');
-  if (event.isTrusted && control) playClick(control);
-}, { capture: true });
 let cart = [];
 let returnFocus = null;
 let productOnScreen = null;
@@ -187,7 +158,7 @@ function addGallery(stage, product) {
       hero.classList.add('illustration');
       hero.alt = 'Pixel illustration of the Lightning ' + product.name.toLowerCase();
       hero.src = product.art;
-      caption.textContent = 'Low-res on purpose. High standards elsewhere.';
+      caption.textContent = 'products are not pixelated in real life';
       return;
     }
     const photo = photos[index];
@@ -261,7 +232,6 @@ function showProduct(product, from) {
   nav.setAttribute('aria-label', 'Browse the collection');
   const previous = button('←', 'Previous item', () => browseProduct(product, -1));
   const next = button('→', 'Next item', () => browseProduct(product, 1));
-  previous.dataset.sound = next.dataset.sound = 'browse';
   previous.dataset.step = '-1';
   next.dataset.step = '1';
   nav.append(previous, next);
@@ -303,7 +273,6 @@ function showProduct(product, from) {
     feedbackTimer = setTimeout(() => { add.textContent = addLabel; }, 850);
   });
   add.className = 'buy';
-  add.dataset.sound = 'add';
   order.append(add, added);
   panel.append(info, stage, order);
   animateSticker(product, from);
@@ -353,9 +322,6 @@ function showCart() {
     actions.append(button('−', 'Decrease quantity for ' + name, () => edit(-1, 0)), quantity,
       button('+', 'Increase quantity for ' + name, () => edit(1, 1)),
       button('×', 'Remove ' + name, () => edit(null, 2)));
-    actions.querySelectorAll('button').forEach((control, index) => {
-      control.dataset.sound = index === 1 ? 'add' : 'remove';
-    });
     line.append(image(product.art, '', ''), summary, actions);
     items.append(line);
   }
@@ -430,7 +396,7 @@ function render() {
 for (const product of boltCollection) {
   const tile = button('', product.name, () => openPage(product.slug));
   tile.className = 'item';
-  tile.dataset.sound = 'hero';
+  tile.addEventListener('click', playStickerTap);
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));
   const wash = element('div', 'product-wash');

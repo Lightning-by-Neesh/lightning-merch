@@ -93,7 +93,7 @@ async function verifyPixelDetails(page) {
   await page.waitForSelector('dialog[open] .detail');
   assert.equal(new URL(page.url()).hash, '#tee');
   assert.equal(await page.locator('.code').count(), 0);
-  assert.equal(await page.locator('figcaption').innerText(), 'Low-res on purpose. High standards elsewhere.');
+  assert.equal(await page.locator('figcaption').innerText(), 'products are not pixelated in real life');
   assert.deepEqual(await page.locator('.sizes button').allTextContents(), ['XS', 'S', 'M', 'L', 'XL']);
   assert.equal(await page.getByRole('button', {name:'Sound effects'}).count(), 0);
   assert.equal(await page.locator('.board-title .drop-label').count(), 0);

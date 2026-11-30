@@ -1,33 +1,41 @@
-body.info-page {
-  color: var(--ink);
-  background: var(--paper);
+.info-page .policy {
+  width: min(1000px, calc(100% - 2 * var(--edge)));
+  display: grid;
+  grid-template-columns: minmax(210px, .74fr) minmax(320px, 1.26fr);
+  gap: clamp(35px, 7vw, 96px);
+  padding-block: clamp(26px, 7vw, 86px);
 }
-.policy {
-  padding-block: clamp(26px, 5vw, 64px) clamp(36px, 7vw, 80px);
-}
-.policy-header { padding-bottom: 24px; }
 .policy-header h1 {
-  margin: 14px 0 10px;
+  margin: 20px 0 8px;
   color: var(--ink);
-  font-size: clamp(30px, 5.8vw, 62px);
+  font-size: clamp(34px, 4.8vw, 65px);
+  line-height: .99;
   overflow-wrap: anywhere;
 }
-.policy-header p { margin-bottom: 0; }
-.policy .date { color: var(--muted); }
-.policy-sections { display: grid; gap: clamp(20px, 4vw, 32px); }
-.policy-sections h2 { margin: 0 0 8px; color: var(--ink); }
-.policy-sections p:last-child { margin-bottom: 0; }
-.policy .policy-sections a, .policy .back-link { color: var(--blue); }
-.policy-sections a { overflow-wrap: anywhere; }
-.policy-sections .contact-channel {
-  display: inline-flex; align-items: center; min-height: 44px;
-  text-decoration-thickness: 1px; text-underline-offset: .25em;
+.policy-header .date { margin-bottom: 18px; }
+.policy-header > p:not(.date) { font-size: 16px; margin-bottom: 0; }
+.policy-sections {
+  display: grid; gap: clamp(21px, 4vw, 32px);
+  padding-top: 48px;
 }
-.policy-sections ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 65ch; }
+.policy-sections h2 {
+  margin: 0 0 5px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.policy-sections p { margin: 0 0 10px; }
+.policy-sections p:last-child { margin-bottom: 0; }
+.policy a { color: var(--blue); text-underline-offset: .22em; overflow-wrap: anywhere; }
+.policy .back-link { font-size: 14px; }
+.policy-sections ul { margin: 7px 0 0; padding-left: 19px; }
 .policy-sections li + li { margin-top: 8px; }
-.info-page .shop-foot::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
-.info-page :focus-visible { outline-color: var(--ink); }
-.info-page .skip { color: var(--ink); }
-@media (max-width: 420px) {
-  .policy-header h1 { font-size: clamp(29px, 7.5vw, 35px); }
+.info-page .shop-foot a { font-size: 12px; }
+@media (max-width: 680px) {
+  .info-page .policy {
+    display: block;
+    max-width: 490px;
+    padding-block: 18px 42px;
+  }
+  .policy-header h1 { margin-top: 12px; }
+  .policy-sections { padding-top: 28px; }
 }
