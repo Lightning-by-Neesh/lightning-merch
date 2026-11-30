@@ -4,7 +4,7 @@ Bolt Space is the pixel storefront at the root of this repository. Serve the roo
 
 ## Updating the collection
 
-Edit `collection.js`. The pre-order board shows the red tee and blue tank in XS–XL. `#tee` and `#tank` open their product views. Existing links to the tee or tank and valid saved cart selections still work. Hover or focus a piece to tint the storefront. On touchscreens, tap a piece to see its palette in the detail view. Click sounds are made in the browser after interaction. The Sound control remembers the preference on that device. The artwork uses Lightning blue `#1b46c2` and red `#c62e2e`.
+Edit `collection.js`. The pre-order board shows the red tee and blue tank in XS–XL. `#tee` and `#tank` open their product views. Existing links to the tee or tank and valid saved cart selections still work. Hover or focus a piece to tint the storefront. On touchscreens, tap a piece to see its palette in the detail view. Click sounds are made in the browser after interaction. The artwork uses Lightning blue `#1b46c2` and red `#c62e2e`.
 
 To add photographs, put the files in the repository, for example in `products/photos/`. Set each product’s `photos` list to objects like the following, using real paths and accurate descriptions.
 

@@ -10,13 +10,9 @@ const motionsOff = matchMedia('(prefers-reduced-motion: reduce)');
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
 const chosenSizes = new Map();
 const cartButtons = document.querySelectorAll('.cart-button');
-const soundButtons = document.querySelectorAll('.sound-button');
-const soundKey = 'lightning-sound-off';
 const Audio = window.AudioContext || window.webkitAudioContext;
-let soundEnabled = true;
 let audio;
 let lastSound = -Infinity;
-try { soundEnabled = localStorage.getItem(soundKey) !== '1'; } catch { /* Audio still works without storage. */ }
 
 function playClick(control) {
   if (!Audio || performance.now() - lastSound < 55) return;
@@ -39,27 +35,10 @@ function playClick(control) {
   } catch { /* Leave controls usable if audio is unavailable. */ }
 }
 
-function showSoundPreference() {
-  for (const control of soundButtons) {
-    control.hidden = !Audio;
-    control.setAttribute('aria-pressed', String(soundEnabled));
-    control.textContent = soundEnabled ? 'Sound on' : 'Sound off';
-  }
-}
-
-for (const control of soundButtons) {
-  control.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    try { localStorage.setItem(soundKey, soundEnabled ? '0' : '1'); } catch { /* Keep this session's choice. */ }
-    showSoundPreference();
-    if (soundEnabled) playClick(control);
-  });
-}
 document.addEventListener('click', event => {
-  const control = event.target.closest('button:not(:disabled):not(.sound-button)');
-  if (event.isTrusted && soundEnabled && control) playClick(control);
+  const control = event.target.closest('button:not(:disabled)');
+  if (event.isTrusted && control) playClick(control);
 }, { capture: true });
-showSoundPreference();
 let cart = [];
 let returnFocus = null;
 let productOnScreen = null;
@@ -348,7 +327,7 @@ function showCart() {
     items.append(line);
   }
   const summary = element('aside', 'cart-summary');
-  summary.append(element('h2', '', 'Pre-order summary'));
+  summary.append(element('h2', '', 'Order summary'));
   const hasPrices = cart.every(row => Number.isFinite(products.get(row.id).price));
   const subtotal = hasPrices ? cart.reduce((sum, row) => sum + products.get(row.id).price * row.qty, 0) : null;
   const total = element('p', 'cart-total');

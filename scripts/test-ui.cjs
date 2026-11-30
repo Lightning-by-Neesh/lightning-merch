@@ -95,11 +95,8 @@ async function verifyPixelDetails(page) {
   assert.equal(await page.locator('.code').count(), 0);
   assert.equal(await page.locator('figcaption').innerText(), 'Very HD. Obviously.');
   assert.deepEqual(await page.locator('.sizes button').allTextContents(), ['XS', 'S', 'M', 'L', 'XL']);
-  const sound = page.locator('dialog').getByRole('button', {name:'Sound effects'});
-  await sound.click();
-  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
-  await page.reload();
-  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.getByRole('button', {name:'Sound effects'}).count(), 0);
+  assert.equal(await page.locator('.board-title .drop-label').count(), 0);
 
   // Fixture photos exercise the gallery before the client supplies photography.
   await page.route('**/collection.js*', async route => {
