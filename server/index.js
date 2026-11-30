@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { migrate, openDatabase } from './db.js';
-import { authRoutes } from './auth.js';
+import { authRoutes, bootstrapStaff } from './auth.js';
 import { catalogRoutes } from './catalog.js';
 import { orderRoutes } from './orders.js';
 
@@ -17,6 +17,7 @@ if (production && origin.protocol !== 'https:') throw new Error('Set APP_ORIGIN 
 if (!existsSync(path('dist/index.html'))) throw new Error('Run npm run build before starting the app.');
 const pool = openDatabase(process.env.DATABASE_URL);
 await migrate(pool);
+await bootstrapStaff(pool, process.env.LIGHTNING_BOOTSTRAP_EMAIL, process.env.LIGHTNING_BOOTSTRAP_PASSWORD);
 
 const app = express();
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));

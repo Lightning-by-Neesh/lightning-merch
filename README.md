@@ -26,9 +26,9 @@ The storefront is at `http://localhost:3001/`. Staff sign in at `http://localhos
 
 ## Deploy
 
-The Render Blueprint in `render.yaml` provisions the web service and a private PostgreSQL database in Singapore. It uses paid compute for both. The app uses Render's HTTPS URL automatically unless `APP_ORIGIN` is set. For a custom domain, update `APP_ORIGIN` before sending staff the admin link.
+The Render Blueprint in `render.yaml` provisions a Free web service and a private Free PostgreSQL database in Singapore. The app uses Render's HTTPS URL unless `APP_ORIGIN` is set. The Free database expires after 30 days and has no backups. Use this environment for evaluation data.
 
-After deployment, use Render's service shell to create individual staff accounts with the admin creation command. Enter passwords through a hidden terminal prompt or secret manager. Confirm `/api/health`, the public storefront, and sign-in at `/admin`.
+On a fresh database, the app initializes one admin account from `LIGHTNING_BOOTSTRAP_EMAIL` and `LIGHTNING_BOOTSTRAP_PASSWORD`. Render generates the password in the web service's **Environment** section. Retrieve it privately from the dashboard. Restarts never reset the account. Confirm `/api/health`, the storefront and sign-in at `/admin`.
 
 Run `npm ci && npm run build` and start with `npm start` on a Node host. Set `NODE_ENV=production`, `APP_ORIGIN` to the HTTPS public origin and `DATABASE_URL` to the managed PostgreSQL connection string. Use a database configured for backups and encrypted connections. Set `TRUST_PROXY_HOPS` to the verified number of trusted hops if the Node host sits behind a managed reverse proxy. Keep API and staff pages on the storefront origin. `GET /api/health` checks both server and database.
 

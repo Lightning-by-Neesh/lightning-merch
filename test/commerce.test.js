@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { setTimeout } from 'node:timers/promises';
@@ -18,10 +18,9 @@ test('staff edits and discounts flow through to stock-safe manual orders', { ski
     PORT: String(port),
     APP_ORIGIN: origin,
     NODE_ENV: 'test',
-    LIGHTNING_ADMIN_EMAIL: email,
-    LIGHTNING_ADMIN_PASSWORD: password
+    LIGHTNING_BOOTSTRAP_EMAIL: email,
+    LIGHTNING_BOOTSTRAP_PASSWORD: password
   };
-  execFileSync(process.execPath, ['server/create-admin.js'], { env });
   const server = spawn(process.execPath, ['server/index.js'], { env, stdio: 'inherit' });
   t.after(async () => {
     if (server.exitCode === null) {

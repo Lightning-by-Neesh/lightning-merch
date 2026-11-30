@@ -1,12 +1,8 @@
 import { migrate, openDatabase } from './db.js';
-import { passwordHash } from './auth.js';
+import { passwordHash, staffCredentials } from './auth.js';
 
-const email = process.env.LIGHTNING_ADMIN_EMAIL?.trim().toLowerCase();
-const password = process.env.LIGHTNING_ADMIN_PASSWORD;
-if (!process.env.DATABASE_URL || !email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    !password || password.length < 16 || password.length > 256) {
-  throw new Error('Set DATABASE_URL, LIGHTNING_ADMIN_EMAIL and a password of 16–256 characters.');
-}
+if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL to connect to PostgreSQL.');
+const { email, password } = staffCredentials(process.env.LIGHTNING_ADMIN_EMAIL, process.env.LIGHTNING_ADMIN_PASSWORD);
 const pool = openDatabase(process.env.DATABASE_URL);
 try {
   await migrate(pool);

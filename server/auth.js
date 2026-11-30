@@ -1,5 +1,6 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { transaction } from './db.js';
 
 const derive = promisify(scrypt);
 const cookieName = 'lightning_session';
@@ -9,6 +10,27 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 export async function passwordHash(password) {
   const salt = randomBytes(16).toString('hex');
   return salt + ':' + (await derive(password, salt, 64)).toString('hex');
+}
+
+export function staffCredentials(rawEmail, password) {
+  const email = rawEmail?.trim().toLowerCase();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !password || password.length < 16 || password.length > 256) {
+    throw new Error('Staff credentials require an email and a password of 16–256 characters.');
+  }
+  return { email, password };
+}
+
+export async function bootstrapStaff(pool, rawEmail, rawPassword) {
+  if (!rawEmail && !rawPassword) return;
+  const { email, password } = staffCredentials(rawEmail, rawPassword);
+  await transaction(pool, async db => {
+    await db.query('LOCK TABLE staff IN SHARE ROW EXCLUSIVE MODE');
+    const { rowCount } = await db.query('SELECT id FROM staff LIMIT 1');
+    if (!rowCount) {
+      await db.query('INSERT INTO staff (email, password_hash) VALUES ($1, $2)', [email, await passwordHash(password)]);
+    }
+  });
 }
 
 export function authRoutes(app, pool, secure) {
