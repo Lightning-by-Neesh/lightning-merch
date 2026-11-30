@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: lightning-merch
+    runtime: node
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lightning-merch-db
+          property: connectionString
+databases:
+  - name: lightning-merch-db
+    plan: 0.1c-256mb
+    region: singapore
+    diskSizeGB: 1
+    ipAllowList: []

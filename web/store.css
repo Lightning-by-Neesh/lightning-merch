@@ -1,0 +1,25 @@
+.shop-page #root { display: contents; }
+[data-palette="red"] { --theme-accent: var(--red); --theme-origin: 8% 18%; }
+[data-palette="blue"] { --theme-accent: var(--blue); --theme-origin: 92% 78%; }
+.board-status {
+  position: absolute;
+  inset: auto 18px 16px;
+  color: var(--paper);
+  text-align: center;
+}
+.collection-more {
+  display: grid;
+  padding: var(--edge);
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 24px;
+}
+.collection-item {
+  --r: 0deg;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  color: var(--paper);
+}
+.collection-item img { max-width: 150px; height: 120px; object-fit: contain; }
+.cart-notice { margin: 0 var(--edge) 12px; color: var(--red); }
+.price del { color: var(--muted); }

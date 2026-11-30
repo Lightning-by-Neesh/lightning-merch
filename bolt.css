@@ -16,10 +16,7 @@
   --rule: #d8dbe1;
   --type: "JA Jayagiri Sans", Arial, sans-serif;
   --edge: clamp(17px, 4vw, 64px);
-  --blue-glow: color-mix(in srgb, var(--blue) 21%, var(--paper));
-  --red-glow: color-mix(in srgb, var(--red) 22%, var(--paper));
   --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
-  --red-wash: color-mix(in srgb, var(--red) 13%, var(--paper));
   --bolt-gradient:
     radial-gradient(ellipse 49% 55% at 50% 49%,
       var(--ink) 5%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
@@ -152,11 +149,7 @@ button, a { text-underline-offset: .22em; }
   text-align: center; pointer-events: none;
 }
 #welcome { margin: 0; color: var(--paper); white-space: nowrap; }
-.drop-label {
-  margin: 13px 0 0; color: var(--red);
-  font: 400 11px/1.4 var(--type); text-transform: uppercase; letter-spacing: .12em;
-}
-.info .drop-label { margin: 0 0 4px; }
+
 #welcome span {
   display: block; margin-bottom: .25em;
   font: 400 clamp(14px, 1.35vw, 20px)/1.5 var(--type); letter-spacing: .035em;
@@ -202,7 +195,7 @@ button, a { text-underline-offset: .22em; }
 #store-footer::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
 #store-footer a { color: var(--paper); }
 #store-footer a:focus-visible { outline-color: var(--paper); }
-.no-script { position: absolute; bottom: 5%; width: 100%; text-align: center; padding: 0 24px; }
+
 
 dialog {
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
@@ -230,11 +223,11 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
 .media-frame { margin: 0; }
 .media-well {
   display: grid; place-items: center; width: 100%; height: clamp(230px, 46svh, 490px);
-  background: var(--theme-base, var(--paper)); overflow: hidden;
+  background: var(--paper); overflow: hidden;
 }
 .hero { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .hero.illustration { width: 78%; height: 79%; transform: rotate(-6deg); filter: drop-shadow(2px 6px 2px #15203b26); }
-.media-frame figcaption, .size-label, .price-pending, .cart-note, .fit-guide summary { font: 400 12px/1.5 var(--type); }
+.media-frame figcaption, .size-label { font: 400 12px/1.5 var(--type); }
 .media-frame figcaption { margin-top: 12px; color: var(--muted); }
 .gallery-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
 .gallery-tabs button { min-height: 44px; min-width: 44px; padding: 3px; border: 1px solid var(--rule); }
@@ -245,7 +238,7 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
 .piece-nav button:hover { background: #e9edf7; }
 .info h1, .cart h1, .policy h1 { color: var(--blue); font: 400 clamp(42px, 5.2vw, 78px)/1.03 var(--type); letter-spacing: -.035em; }
 .info h1 { margin: 0 0 8px; color: var(--ink); text-transform: lowercase; }
-.price-pending, .cart-note { color: var(--muted); }
+
 .order { margin: 0; }
 .size-label { color: var(--muted); }
 .sizes { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 5px 0 12px; }
@@ -259,10 +252,10 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
 .buy:hover, .primary-link:hover { background: var(--red); }
 .detail .buy { width: 100%; margin-top: 8px; }
 .buy:disabled { background: var(--ink); }
-.fit-guide { margin: 12px 0; }
-.fit-guide summary { cursor: pointer; color: var(--blue); }
-.fit-guide table { margin-top: 6px; border-collapse: collapse; font-size: 13px; }
-.fit-guide td, .fit-guide th { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--rule); }
+
+
+
+
 .cart { width: min(650px, calc(100% - 2 * var(--edge))); margin: auto; padding: clamp(26px, 6vh, 60px) 0; }
 .cart-heading {
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
@@ -279,7 +272,7 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
 .cart-items { list-style: none; margin: 0; padding: 0; }
 .cart-summary { padding-top: 18px; border-top: 1px solid var(--rule); }
 .cart-empty p { margin: 10px 0 18px; }
-.cart-note { margin: 12px 0 0; max-width: 48ch; }
+
 .cart-total {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   margin: 18px 0 0;

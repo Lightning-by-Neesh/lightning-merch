@@ -1,0 +1,37 @@
+.admin { width: min(1160px, 100%); margin: auto; padding: clamp(16px, 4vw, 48px); }
+.admin h1, .admin h2, .admin h3, .admin p { margin: 0 0 10px; }
+.admin-header, .admin-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-header { justify-content: space-between; }
+.admin-tabs { display: flex; gap: 8px; margin-block: 18px; }
+.admin button, .admin input, .admin select, .admin textarea { font: inherit; }
+.admin button { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; min-height: 44px; }
+.admin button:disabled { opacity: .55; }
+.admin button[aria-pressed="true"], .admin .admin-primary { background: var(--ink); border-color: var(--ink); color: white; }
+.admin a { color: var(--blue); }
+.admin-card { padding: clamp(14px, 3vw, 26px); background: white; border: 1px solid var(--rule); border-radius: 10px; }
+.admin-signin { width: min(100%, 420px); margin: 8svh auto; }
+.admin-layout { display: grid; gap: 20px; grid-template-columns: minmax(125px, 175px) minmax(0, 1fr); align-items: start; }
+.admin-product-list { display: grid; gap: 6px; }
+.admin-product-list button { text-align: left; }
+.admin fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.admin label { display: grid; gap: 4px; margin-block: 8px; min-width: 0; }
+.admin input, .admin select, .admin textarea { width: 100%; min-height: 44px; border: 1px solid #939bab; border-radius: 5px; padding: 6px 9px; color: var(--ink); background: white; }
+.admin input[type="checkbox"] { width: 19px; min-height: 19px; accent-color: var(--blue); margin: 0; }
+.admin .inline-field { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.field-grid, .inventory-row, .order-entry { display: grid; gap: 8px 12px; }
+.field-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.inventory-row { align-items: end; grid-template-columns: 42px repeat(3, minmax(0, 1fr)); }
+.admin-actions { margin-top: 12px; }
+.admin details { margin: 12px 0; }
+.admin summary { cursor: pointer; }
+.order-entry { grid-template-columns: minmax(0, 1fr) minmax(65px, 110px) auto; align-items: center; }
+.orders-view { display: grid; gap: 12px; }
+.orders-list { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.fulfillment { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .admin-product-list { display: flex; flex-wrap: wrap; }
+  .inventory-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; margin-bottom: 12px; }
+  .inventory-row > :first-child { grid-column: 1 / -1; margin-block: 0; }
+  .order-entry > button { grid-column: 1 / -1; justify-self: start; }
+}
