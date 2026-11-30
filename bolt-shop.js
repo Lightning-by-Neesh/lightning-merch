@@ -14,23 +14,34 @@ const Audio = window.AudioContext || window.webkitAudioContext;
 let audio;
 let lastSound = -Infinity;
 
+const sounds = {
+  browse: { type: 'sine', notes: [[330, 495, 0, .075], [660, 560, .043, .085]] },
+  select: { type: 'triangle', notes: [[610, 470, 0, .045]] },
+  add: { type: 'sine', notes: [[440, 660, 0, .09], [880, 880, .064, .12]] },
+  cart: { type: 'sine', notes: [[165, 270, 0, .09], [393, 520, .045, .105]] },
+  remove: { type: 'triangle', notes: [[355, 190, 0, .095]] }
+};
+
 function playClick(control) {
   if (!Audio || performance.now() - lastSound < 55) return;
   try {
     audio ||= new Audio();
     if (audio.state !== 'running') audio.resume().catch(() => {});
-    const now = audio.currentTime;
-    const oscillator = audio.createOscillator();
-    const volume = audio.createGain();
-    const frequency = control.matches('.buy') ? 720 : control.matches('.cart-button') ? 510 : 440;
-    oscillator.frequency.setValueAtTime(frequency, now);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * .65, now + .075);
-    volume.gain.setValueAtTime(.0001, now);
-    volume.gain.exponentialRampToValueAtTime(.045, now + .008);
-    volume.gain.exponentialRampToValueAtTime(.0001, now + .085);
-    oscillator.connect(volume).connect(audio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + .09);
+    const {type, notes} = sounds[control.dataset.sound] || sounds.select;
+    for (const [start, end, delay, duration] of notes) {
+      const time = audio.currentTime + delay;
+      const oscillator = audio.createOscillator();
+      const volume = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(start, time);
+      oscillator.frequency.exponentialRampToValueAtTime(end, time + duration);
+      volume.gain.setValueAtTime(.0001, time);
+      volume.gain.exponentialRampToValueAtTime(.035, time + .008);
+      volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
+      oscillator.connect(volume).connect(audio.destination);
+      oscillator.start(time);
+      oscillator.stop(time + duration);
+    }
     lastSound = performance.now();
   } catch { /* Leave controls usable if audio is unavailable. */ }
 }
@@ -89,7 +100,7 @@ function readCart() {
 
 function showCount() {
   const count = cart.reduce((total, item) => total + item.qty, 0);
-  for (const openCart of cartButtons) openCart.querySelector('b').textContent = '(' + count + ')';
+  for (const openCart of cartButtons) openCart.querySelector('b').textContent = String(count);
 }
 
 let storageAvailable = true;
@@ -158,7 +169,7 @@ function addGallery(stage, product) {
       hero.classList.add('illustration');
       hero.alt = 'Pixel illustration of the Lightning ' + product.name.toLowerCase();
       hero.src = product.art;
-      caption.textContent = 'Very HD. Obviously.';
+      caption.textContent = 'Low-res on purpose. High standards elsewhere.';
       return;
     }
     const photo = photos[index];
@@ -232,6 +243,7 @@ function showProduct(product, from) {
   nav.setAttribute('aria-label', 'Browse the collection');
   const previous = button('←', 'Previous item', () => browseProduct(product, -1));
   const next = button('→', 'Next item', () => browseProduct(product, 1));
+  previous.dataset.sound = next.dataset.sound = 'browse';
   previous.dataset.step = '-1';
   next.dataset.step = '1';
   nav.append(previous, element('span', '', (boltCollection.indexOf(product) + 1) + ' / ' + boltCollection.length), next);
@@ -273,7 +285,8 @@ function showProduct(product, from) {
     feedbackTimer = setTimeout(() => { add.textContent = addLabel; }, 850);
   });
   add.className = 'buy';
-  order.append(add, added, element('p', 'cart-note', 'Cart selections are saved on this device.'));
+  add.dataset.sound = 'add';
+  order.append(add, added);
   info.append(order);
   panel.append(stage, info);
   animateSticker(product, from);
@@ -323,6 +336,9 @@ function showCart() {
     actions.append(button('−', 'Decrease quantity for ' + name, () => edit(-1, 0)), quantity,
       button('+', 'Increase quantity for ' + name, () => edit(1, 1)),
       button('×', 'Remove ' + name, () => edit(null, 2)));
+    actions.querySelectorAll('button').forEach((control, index) => {
+      control.dataset.sound = index === 1 ? 'add' : 'remove';
+    });
     line.append(image(product.art, '', ''), summary, actions);
     items.append(line);
   }
@@ -334,7 +350,6 @@ function showCart() {
   total.append(element('span', '', 'Subtotal'), element('strong', '', hasPrices ? currency.format(subtotal) : 'TBC'));
   summary.append(total);
   summary.append(element('p', 'checkout-status', 'Online checkout is unavailable.'));
-  summary.append(element('p', 'cart-note', 'Your cart is saved on this device. It doesn’t reserve stock.'));
   const shop = element('a', 'continue-link', '← Keep browsing');
   shop.href = './';
   summary.append(shop);
@@ -398,6 +413,7 @@ function render() {
 for (const product of boltCollection) {
   const tile = button('', product.name, () => openPage(product.slug));
   tile.className = 'item';
+  tile.dataset.sound = 'browse';
   tile.dataset.productId = product.id;
   tile.append(image(product.art, '', 'art'));
   const wash = element('div', 'product-wash');

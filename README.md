@@ -43,3 +43,18 @@ The browser cart stores product IDs, sizes and quantities on the device. It send
 - The CAA offers a consumer complaints channel. [Complaints and hotline](https://www.caa.gov.lk/web/index.php?id=114&lang=en&option=com_content&view=article)
 - GitHub Pages restricts hosting commercial storefronts and records visitor IP addresses for security. Review the host disclosure again when production moves. [Hosting limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Hosting data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)
 - If the club chooses PayHere, its merchant guidance asks for visible refund, privacy and terms pages. Merchant approval depends on the actual business and its final policies. [PayHere policy requirements](https://support.payhere.lk/policy-samples)
+
+## Production policy decisions
+
+The public pages describe the working site and the verified Instagram support route. Record the following decisions with Neesh before enabling paid checkout.
+
+| Decision | Confirm and publish |
+| --- | --- |
+| Seller and support | Registered seller name, trading address, business registration where applicable, support email or phone, complaints owner and return address. |
+| Pre-order allocation and timing | Prices and sellable stock by size, estimated dispatch dates, who sends delay notices and what the customer may do if dispatch is delayed or stock cannot be fulfilled. Show the applicable dates before payment and in the confirmation. |
+| Delivery | Actual zones, courier, transit estimates, fees, tracking, address changes and failed delivery process. |
+| Returns and disputes | Exact cancellation cutoff, exchange window and conditions, who pays postage for preference versus fault, replacement options, refund method and processing time. Preserve statutory remedies. |
+| Checkout and privacy | Commercial host and domain, product/order API or WooCommerce checkout, merchant account and signed payment status callbacks, buyer receipt, privacy notice at collection, vendor recipients and locations, retention and deletion rules. Confirm that customer-facing copy matches the final setup. |
+| Font | Licensed JA Jayagiri Sans Regular webfont. Verify it renders on a browser without the font installed locally. |
+
+Retail references for which details customers expect include [Carnage's shipping policy](https://incarnage.com/policies/shipping-policy), [Carnage's returns policy](https://incarnage.com/policies/refund-policy), [Cool Planet's exchange policy](https://coolplanet.lk/pages/return-and-exchange-policy) and [Moose's order support](https://mooseclothingcompany.com/get-help/). Those businesses publish their own delivery windows, courier charges and exchange rules. Apply only Lightning's approved terms.

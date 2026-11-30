@@ -24,9 +24,9 @@
     radial-gradient(ellipse 49% 55% at 50% 49%,
       var(--ink) 5%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
     radial-gradient(ellipse 70% 80% at 7% 12%,
-      var(--red), color-mix(in srgb, var(--red) 46%, var(--ink)) 52%, transparent 100%),
+      var(--red) 6%, color-mix(in srgb, var(--red) 53%, var(--ink)) 51%, transparent 100%),
     radial-gradient(ellipse 73% 80% at 95% 93%,
-      var(--blue), color-mix(in srgb, var(--blue) 58%, var(--ink)) 55%, transparent 100%),
+      var(--blue) 6%, color-mix(in srgb, var(--blue) 63%, var(--ink)) 54%, transparent 100%),
     var(--ink);
 }
 * { box-sizing: border-box; }
@@ -79,11 +79,28 @@ button, a { text-underline-offset: .22em; }
   min-height: 44px; padding-inline: 12px; border-radius: 5px;
 }
 .cart-button {
-  color: var(--blue);
-  border: 1px solid color-mix(in srgb, var(--blue) 20%, transparent);
-  background: color-mix(in srgb, var(--paper) 91%, transparent);
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 4px 5px 4px 12px; border-radius: 999px;
+  color: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--paper) 48%, transparent);
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 18%, transparent);
+  font-size: 14px;
 }
-.cart-button:hover { background: var(--blue); color: white; }
+.cart-button:hover { border-color: var(--paper); background: var(--blue); }
+.cart-button:focus-visible, .item:focus-visible { outline-color: var(--paper); }
+.cart-button b {
+  display: grid; place-items: center; min-width: 29px; height: 29px;
+  padding-inline: 6px; border-radius: 999px; background: var(--paper); color: var(--ink);
+}
+.bag-mark {
+  position: relative; width: 14px; height: 12px;
+  margin-top: 3px; border: 1px solid currentColor; border-radius: 2px 2px 4px 4px;
+}
+.bag-mark::before {
+  content: ""; position: absolute; width: 6px; height: 5px; left: 3px; top: -6px;
+  border: 1px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0;
+}
 .shop-foot { position: relative; isolation: isolate; }
 .shop-foot::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -101,9 +118,11 @@ button, a { text-underline-offset: .22em; }
   overflow: clip; outline: none;
 }
 dialog.is-themed {
+  color: var(--paper);
   background:
-    radial-gradient(ellipse at 18% 12%, var(--theme-glow) 22%, transparent 72%),
-    linear-gradient(150deg, var(--paper), var(--theme-base) 75%);
+    radial-gradient(ellipse at 10% 32%,
+      color-mix(in srgb, var(--theme-accent) 77%, var(--ink)), transparent 70%),
+    var(--ink);
 }
 .product-wash {
   background:
@@ -119,7 +138,18 @@ dialog.is-themed {
   transition: opacity 280ms ease-out;
 }
 .product-wash.is-active { opacity: 1; }
-dialog.is-themed .media-well { background: transparent; }
+dialog.is-themed .media-well {
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  border-color: color-mix(in srgb, var(--paper) 27%, transparent);
+  border-radius: 8px;
+}
+dialog.is-themed :is(#back, .info h1, figcaption, .size-label, .price-pending, .drop-label, .piece-nav button, .fit-guide summary, .dialog-foot a) { color: var(--paper); }
+dialog.is-themed :focus-visible { outline-color: var(--paper); }
+dialog.is-themed :is(.order, .sizes button, .gallery-tabs button) { border-color: color-mix(in srgb, var(--paper) 35%, transparent); }
+dialog.is-themed .sizes [aria-pressed="true"], dialog.is-themed .buy { background: var(--paper); color: var(--ink); }
+dialog.is-themed .buy:hover { background: var(--theme-glow); }
+dialog.is-themed .piece-nav button:hover { background: color-mix(in srgb, var(--paper) 13%, transparent); }
+dialog.is-themed .dialog-foot::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
 @media (prefers-reduced-motion: reduce) {
   .product-wash { transition: none; }
 }
@@ -135,7 +165,7 @@ dialog.is-themed .media-well { background: transparent; }
 .info .drop-label { margin: 0 0 4px; }
 #welcome span {
   display: block; margin-bottom: .25em;
-  font: 400 clamp(12px, 1.15vw, 17px)/1.5 var(--type); letter-spacing: .035em;
+  font: 400 clamp(14px, 1.35vw, 20px)/1.5 var(--type); letter-spacing: .035em;
 }
 #welcome strong {
   display: inline-block; position: relative; font: 400 clamp(54px, 6.4vw, 108px)/.94 var(--type);

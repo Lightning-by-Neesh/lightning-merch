@@ -37,3 +37,6 @@ body.info-page {
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
 }
+
+.policy-sections ul { margin: 8px 0 0; padding-left: 1.2em; max-width: 65ch; }
+.policy-sections li + li { margin-top: 8px; }
