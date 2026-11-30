@@ -20,15 +20,14 @@
   --red-glow: color-mix(in srgb, var(--red) 22%, var(--paper));
   --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
   --red-wash: color-mix(in srgb, var(--red) 13%, var(--paper));
-  --title-light: radial-gradient(ellipse 54% 63% at 50% 49%,
-    var(--paper), color-mix(in srgb, var(--paper) 68%, transparent) 37%, transparent 100%);
   --bolt-gradient:
-    var(--title-light),
-    radial-gradient(ellipse at 0% 12%,
-      var(--red) 0%, var(--red) 16%, color-mix(in srgb, var(--red) 77%, var(--paper)) 34%, transparent 79%),
-    radial-gradient(ellipse at 100% 88%,
-      var(--blue) 0%, var(--blue) 17%, color-mix(in srgb, var(--blue) 81%, var(--paper)) 35%, transparent 80%),
-    linear-gradient(145deg, var(--red-glow), var(--paper) 48%, var(--blue-glow));
+    radial-gradient(ellipse 49% 55% at 50% 49%,
+      var(--ink) 5%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
+    radial-gradient(ellipse 70% 80% at 7% 12%,
+      var(--red), color-mix(in srgb, var(--red) 46%, var(--ink)) 52%, transparent 100%),
+    radial-gradient(ellipse 73% 80% at 95% 93%,
+      var(--blue), color-mix(in srgb, var(--blue) 58%, var(--ink)) 55%, transparent 100%),
+    var(--ink);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -109,11 +108,10 @@ dialog.is-themed {
 }
 .product-wash {
   background:
-    var(--title-light),
-    radial-gradient(ellipse at 0% 9%,
-      var(--theme-accent) 0%, color-mix(in srgb, var(--theme-accent) 82%, var(--paper)) 25%,
-      transparent 70%),
-    linear-gradient(145deg, var(--paper), var(--theme-glow));
+    radial-gradient(ellipse 49% 55% at 50% 49%, var(--ink), transparent 100%),
+    radial-gradient(ellipse 76% 84% at var(--theme-origin),
+      var(--theme-accent), color-mix(in srgb, var(--theme-accent) 59%, var(--ink)) 63%, transparent),
+    linear-gradient(135deg, var(--ink), color-mix(in srgb, var(--theme-accent) 29%, var(--ink)));
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -130,11 +128,12 @@ dialog.is-themed .media-well { background: transparent; }
   position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
   text-align: center; pointer-events: none;
 }
-#welcome { margin: 0; color: var(--blue); white-space: nowrap; }
+#welcome { margin: 0; color: var(--paper); white-space: nowrap; }
 .drop-label {
   margin: 13px 0 0; color: var(--red);
   font: 400 11px/1.4 var(--type); text-transform: uppercase; letter-spacing: .12em;
 }
+.board-title .drop-label { color: var(--paper); }
 .info .drop-label { margin: 0 0 4px; }
 #welcome span {
   display: block; margin-bottom: .25em;
@@ -168,6 +167,9 @@ dialog.is-themed .media-well { background: transparent; }
 .shop-foot { justify-content: center; gap: 16px; flex-wrap: wrap; min-height: 54px; border-top: 1px solid transparent; color: var(--muted); }
 .shop-foot nav { gap: clamp(12px, 2.3vw, 34px); }
 .shop-foot a { color: var(--ink); }
+#store-footer::before { background: color-mix(in srgb, var(--ink) 64%, transparent); }
+#store-footer a { color: var(--paper); }
+#store-footer a:focus-visible { outline-color: var(--paper); }
 .no-script { position: absolute; bottom: 5%; width: 100%; text-align: center; padding: 0 24px; }
 
 dialog {
@@ -188,7 +190,7 @@ dialog::backdrop { background: var(--paper); }
 .media-frame { margin: 0; }
 .media-well {
   display: grid; place-items: center; width: 100%; height: clamp(230px, 46svh, 490px);
-  background: var(--bolt-gradient); border: 1px solid var(--rule); overflow: hidden;
+  background: var(--paper); border: 1px solid var(--rule); overflow: hidden;
 }
 .hero { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .hero.illustration { width: 59%; height: 72%; transform: rotate(-6deg); filter: drop-shadow(2px 6px 2px #15203b26); }

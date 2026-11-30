@@ -363,10 +363,11 @@ function showCart() {
 }
 
 function setPalette(surface, product) {
-  const [glow, base, accent] = product.palette;
+  const [glow, base, accent, origin] = product.palette;
   surface.style.setProperty('--theme-glow', glow);
   surface.style.setProperty('--theme-base', base);
   surface.style.setProperty('--theme-accent', accent);
+  surface.style.setProperty('--theme-origin', origin);
 }
 
 let hoveredTile;
