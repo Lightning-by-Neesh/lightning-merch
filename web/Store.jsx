@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api, currentPrice, money } from './shared.js';
+import { products, sizes } from '../lib/catalog.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import './store.css';
 
 const storageKey = 'lightning-merch-cart-v1';
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
-const isHero = product => product.id === 5 || product.id === 0;
-const variantFor = (product, size) => product?.variants.find(variant => variant.size === size);
+const productsById = new Map(products.map(product => [product.id, product]));
+const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
+const money = amount => currency.format(amount);
 
 function route() {
   const hash = location.hash.slice(1);
@@ -20,9 +21,9 @@ function readCart() {
     if (!Array.isArray(rows)) return [];
     const unique = new Map();
     for (const row of rows) {
-      if (!Number.isInteger(row?.id) || typeof row.size !== 'string' || !Number.isSafeInteger(row.qty) || row.qty < 1) continue;
+      if (!row || !productsById.has(row.id) || !sizes.includes(row.size) || !Number.isSafeInteger(row.qty) || row.qty < 1) continue;
       const key = row.id + ':' + row.size;
-      unique.set(key, { id: row.id, size: row.size, qty: Math.min(99, row.qty + (unique.get(key)?.qty || 0)) });
+      unique.set(key, { id: row.id, size: row.size, qty: Math.min(Number.MAX_SAFE_INTEGER, row.qty + (unique.get(key)?.qty || 0)) });
     }
     return [...unique.values()];
   } catch {
@@ -44,21 +45,13 @@ function CartButton({ count, onClick }) {
   </button>;
 }
 
-function Price({ variant }) {
-  if (currentPrice(variant) === null) return 'Price unavailable.';
-  return variant.salePrice === null ? money(variant.price) :
-    <><del>{money(variant.price)}</del>{' '}<strong>{money(variant.salePrice)}</strong></>;
-}
-
 function Product({ product, browse, add }) {
-  const [selected, select] = useState('');
+  const [selected, select] = useState(sizes[0]);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
   const [added, setAdded] = useState(false);
   const feedback = useRef();
   useEffect(() => () => clearTimeout(feedback.current), []);
-  const variant = product.variants.find(entry => entry.size === selected && entry.stock !== 0) ||
-    product.variants.find(entry => entry.stock !== 0);
   const photo = product.photos[photoIndex];
   const photoVisible = photo && !failedPhotos.includes(photoIndex);
 
@@ -66,7 +59,8 @@ function Product({ product, browse, add }) {
     <div className="info">
       <h1 id="title">{product.name}</h1>
       {product.description && <p>{product.description}</p>}
-      <p className="price"><Price variant={variant} /></p>
+      <p className="drop-label">Pre-order</p>
+      <p className="price">Preview price: {money(product.priceLkr)}</p>
     </div>
     <div className="stage">
       <figure className="media-frame">
@@ -75,42 +69,37 @@ function Product({ product, browse, add }) {
             alt={photoVisible ? photo.alt : 'Pixel illustration of the Lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
-        <figcaption>{photoVisible ? photo.alt : 'products are not pixelated in real life, obviously'}</figcaption>
+        <figcaption>{photoVisible ? photo.alt : 'products are not pixelated in real life obv'}</figcaption>
       </figure>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="Product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
           onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'Show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
       </div>}
-      {browse && <nav className="piece-nav" aria-label="Browse the collection">
+      <nav className="piece-nav" aria-label="Browse the collection">
         <button type="button" onClick={() => browse(-1)} aria-label="Previous item">←</button>
         <button type="button" onClick={() => browse(1)} aria-label="Next item">→</button>
-      </nav>}
+      </nav>
     </div>
     <div className="order">
       <div className="size-label">Select size</div>
       <div className="sizes" role="group" aria-label="Size">
-        {product.variants.map(entry => <button type="button" key={entry.size} disabled={entry.stock === 0}
-          aria-pressed={entry.size === variant?.size} onClick={() => select(entry.size)}>{entry.size}</button>)}
+        {sizes.map(size => <button type="button" key={size}
+          aria-pressed={size === selected} onClick={() => select(size)}>{size}</button>)}
       </div>
-      <button type="button" className="buy" disabled={!variant} onClick={() => {
-        if (!add(product.id, variant.size, 1)) return;
+      <button type="button" className="buy" onClick={() => {
+        add(product.id, selected, 1);
         setAdded(true);
         clearTimeout(feedback.current);
         feedback.current = setTimeout(() => setAdded(false), 850);
-      }}>{!variant ? 'Unavailable' : added ? 'Saved ✓' : 'Add to cart'}</button>
-      <span className="sr-only" role="status">{added && product.name + ', ' + variant?.size + ' saved to your cart.'}</span>
+      }}>{added ? 'Saved ✓' : 'Add to cart'}</button>
+      <span className="sr-only" role="status">{added && product.name + ', ' + selected + ' saved to your cart.'}</span>
     </div>
   </>;
 }
 
-function Cart({ rows, products, edit, close }) {
-  const lines = rows.map(row => {
-    const product = products.find(entry => entry.id === row.id);
-    const variant = variantFor(product, row.size);
-    return { ...row, product, variant, price: currentPrice(variant) };
-  });
+function Cart({ rows, edit, close }) {
   const count = rows.reduce((sum, row) => sum + row.qty, 0);
-  const total = lines.every(line => line.price !== null) ? lines.reduce((sum, line) => sum + line.price * line.qty, 0) : null;
+  const total = rows.reduce((sum, row) => sum + productsById.get(row.id).priceLkr * row.qty, 0);
   return <>
     <div className="cart-heading"><h1 id="title">Your cart</h1><span className="cart-count">{count} {count === 1 ? 'piece' : 'pieces'}</span></div>
     {!count ? <div className="cart-empty">
@@ -118,20 +107,19 @@ function Cart({ rows, products, edit, close }) {
       <button type="button" className="primary-link" onClick={close}>Explore the collection</button>
     </div> : <>
       <ul className="cart-items" aria-label="Saved pieces">
-        {lines.map(({ id, size, qty, product, variant, price }) => {
-          const name = product?.name || 'Archived item';
-          const label = name + ', ' + size;
+        {rows.map(({ id, size, qty }) => {
+          const product = productsById.get(id);
+          const label = product.name + ', ' + size;
           return <li className="line" key={id + ':' + size}>
-            {product ? <img src={product.art} alt="" /> : <span />}
+            <img src={product.art} alt="" />
             <div className="line-summary">
-              <div className="line-name">{name}</div><small>Size / {size}</small>
-              {price !== null && <small>{money(price * qty)}</small>}
-              {(!variant || (variant.stock !== null && qty > variant.stock)) && <small>Selected quantity unavailable</small>}
+              <div className="line-name">{product.name}</div><small>Size / {size}</small>
+              <small>{money(product.priceLkr * qty)}</small>
             </div>
             <div className="actions">
               <button type="button" aria-label={'Decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>−</button>
               <span aria-label={'Quantity ' + qty}>{qty}</span>
-              <button type="button" aria-label={'Increase quantity for ' + label} disabled={!variant || qty >= (variant.stock ?? 99)}
+              <button type="button" aria-label={'Increase quantity for ' + label}
                 onClick={() => edit(id, size, 1)}>+</button>
               <button type="button" aria-label={'Remove ' + label} onClick={() => edit(id, size, null)}>×</button>
             </div>
@@ -140,8 +128,9 @@ function Cart({ rows, products, edit, close }) {
       </ul>
       <aside className="cart-summary">
         <h2>Order summary</h2>
-        <p className="cart-total"><span>Subtotal</span><strong>{total !== null ? money(total) : 'TBC'}</strong></p>
-        <p className="checkout-status">Online checkout is unavailable. <a href="/info/contact.html">Contact Lightning to order.</a></p>
+        <p className="cart-total"><span>Preview subtotal</span><strong>{money(total)}</strong></p>
+        <button type="button" className="buy" disabled aria-describedby="checkout-status">Checkout</button>
+        <p className="checkout-status" id="checkout-status">Online checkout is unavailable.</p>
         <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
       </aside>
     </>}
@@ -149,12 +138,9 @@ function Cart({ rows, products, edit, close }) {
 }
 
 export default function Store() {
-  const [products, setProducts] = useState([]);
-  const [catalogStatus, setCatalogStatus] = useState('Loading collection…');
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [theme, setTheme] = useState(null);
-  const [cartNotice, setCartNotice] = useState('');
   const dialog = useRef();
   const back = useRef();
   const tiles = useRef(new Map());
@@ -162,19 +148,11 @@ export default function Store() {
   const navigation = useRef(null);
   const returnFocus = useRef();
   const hoverTimer = useRef();
-  const noticeTimer = useRef();
   const object = products.find(product => product.slug === key);
   const visible = Boolean(object || key === 'cart');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const update = () => api('/catalog', { signal: controller.signal }).then(list => {
-      setProducts(list);
-      setCatalogStatus(list.length ? '' : 'No pieces available.');
-    }).catch(error => {
-      if (error.name !== 'AbortError') setCatalogStatus('The collection could not load. Please refresh.');
-    });
     const hashChange = () => {
       const hash = location.hash.slice(1);
       if (Object.hasOwn(legacy, hash)) history.replaceState(history.state, '', location.pathname + location.search + (route() ? '#' + route() : ''));
@@ -183,17 +161,12 @@ export default function Store() {
     const storage = event => {
       if (event.key === storageKey || event.key === null) setCart(readCart());
     };
-    update();
     hashChange();
-    window.addEventListener('focus', update);
     window.addEventListener('hashchange', hashChange);
     window.addEventListener('storage', storage);
     return () => {
-      controller.abort();
       clearTimeout(hoverTimer.current);
-      clearTimeout(noticeTimer.current);
       finishFlight();
-      window.removeEventListener('focus', update);
       window.removeEventListener('hashchange', hashChange);
       window.removeEventListener('storage', storage);
     };
@@ -252,7 +225,6 @@ export default function Store() {
   }
 
   function browse(step) {
-    if (products.length < 2) return;
     const index = products.indexOf(object);
     const next = products[(index + step + products.length) % products.length].slug;
     history.replaceState(history.state, '', '#' + next);
@@ -262,19 +234,11 @@ export default function Store() {
 
   function changeQuantity(id, size, change) {
     const existing = cart.find(row => row.id === id && row.size === size);
-    const qty = change === null ? 0 : (existing?.qty || 0) + change;
-    const variant = variantFor(products.find(entry => entry.id === id), size);
-    if (change > 0 && (!variant || qty > (variant.stock ?? 99))) {
-      setCartNotice('No more pieces available in this size.');
-      clearTimeout(noticeTimer.current);
-      noticeTimer.current = setTimeout(() => setCartNotice(''), 2400);
-      return false;
-    }
+    const qty = change === null ? 0 : Math.min(Number.MAX_SAFE_INTEGER, (existing?.qty || 0) + change);
     const rows = cart.filter(row => row !== existing);
     if (qty > 0) rows.splice(existing ? cart.indexOf(existing) : rows.length, 0, { id, size, qty });
     setCart(rows);
     try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch { /* Cart still works in memory. */ }
-    return true;
   }
 
   function wash(id) {
@@ -284,7 +248,7 @@ export default function Store() {
   }
 
   function tile(product) {
-    return <button type="button" className={isHero(product) ? 'item' : 'collection-item'} key={product.id}
+    return <button type="button" className="item" key={product.id}
       data-product-id={product.id} aria-label={product.name}
       ref={node => { if (node) tiles.current.set(product.id, node); else tiles.current.delete(product.id); }}
       onClick={event => open(product.slug, event, product)}
@@ -298,11 +262,9 @@ export default function Store() {
         event.currentTarget.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 8 + 'px');
       }}>
       <img src={product.art} alt="" className="art" draggable="false" />
-      {!isHero(product) && <span>{product.name}</span>}
     </button>;
   }
 
-  const extras = products.filter(product => !isHero(product));
   return <>
     {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
       className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
@@ -310,14 +272,12 @@ export default function Store() {
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
       <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
       <div className="board-title"><h1 id="welcome"><span>you have entered </span><strong>bolt space</strong></h1></div>
-      {products.filter(isHero).map(tile)}
-      {catalogStatus && <p className="board-status" role="status">{catalogStatus}</p>}
+      {products.map(tile)}
     </main>
-    {extras.length > 0 && <section className="collection-more" aria-label="More collection pieces">{extras.map(tile)}</section>}
     <Footer />
-    <dialog ref={dialog} className={object ? 'is-themed' : undefined} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
+    <dialog ref={dialog} className={object ? 'is-themed' : undefined} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
       onKeyDown={event => {
-        if (!object || products.length < 2 || event.altKey || event.ctrlKey || event.metaKey ||
+        if (!object || event.altKey || event.ctrlKey || event.metaKey ||
             event.target.closest('.gallery-tabs') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
         browse(event.key === 'ArrowLeft' ? -1 : 1);
@@ -327,10 +287,9 @@ export default function Store() {
         {object && <div className="dialog-actions"><CartButton count={count} onClick={() => open('cart')} /></div>}
       </div>
       <section id="panel" className={object ? 'detail' : 'cart'}>
-        {object && <Product key={object.id} product={object} browse={products.length > 1 && browse} add={changeQuantity} />}
-        {key === 'cart' && <Cart rows={cart} products={products} edit={changeQuantity} close={close} />}
+        {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} />}
+        {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} />}
       </section>
-      <p role="status" className={cartNotice ? 'cart-notice' : 'sr-only'}>{cartNotice}</p>
       <Footer inside />
     </dialog>
   </>;
