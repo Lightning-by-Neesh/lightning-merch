@@ -181,13 +181,37 @@ dialog::backdrop { background: var(--paper); }
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(245px, .85fr);
   grid-template-areas: "stage heading" "stage order";
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: auto auto;
   column-gap: clamp(32px, 7vw, 100px);
   row-gap: clamp(16px, 3vw, 32px);
 }
 .stage { grid-area: stage; min-width: 0; align-self: center; display: grid; gap: 8px; }
 .detail .info { grid-area: heading; align-self: end; }
 .detail .order { grid-area: order; align-self: start; }
+.detail .order {
+  padding: clamp(12px, 3vw, 22px);
+  background: #f7faff;
+  border: 1px solid #cddaf2;
+  border-radius: 12px;
+}
+.detail .price { margin: 8px 0 0; font-weight: 600; }
+.detail .buy, .detail .sizes button { border-radius: 6px; }
+.size-guide, .tank-sizing { border-top: 1px solid #cddaf2; }
+.size-guide summary, .tank-sizing {
+  padding: 12px 0 6px;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tank-sizing { display: block; }
+.size-guide table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.size-guide caption { padding-bottom: 8px; text-align: left; color: var(--muted); }
+.size-guide th, .size-guide td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #dce5f5; }
+.size-guide th:first-child { text-align: left; }
+.size-guide thead, .size-guide .selected-size { background: #e3ecfd; }
+.size-guide p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 dialog.is-themed {
   background: linear-gradient(150deg, #e1eafa, #f2f5fb 56%, #e8eef8);
 }

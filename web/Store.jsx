@@ -9,6 +9,24 @@ const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress:
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
 const productsById = new Map(products.map(product => [product.id, product]));
+const teeMeasurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
+
+function TeeSizeGuide({ selected }) {
+  return <details className="size-guide">
+    <summary>Size guide</summary>
+    <table>
+      <caption>Tee measurements in inches</caption>
+      <thead><tr>
+        <th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th>
+      </tr></thead>
+      <tbody>{sizes.map(size => <tr key={size} className={size === selected ? 'selected-size' : undefined}>
+        <th scope="row">{size}</th>
+        {teeMeasurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
+      </tr>)}</tbody>
+    </table>
+    <p>Lay a tee that fits you flat. Measure across the chest from armpit to armpit, and measure length from the highest point of the shoulder to the bottom hem.</p>
+  </details>;
+}
 
 function route() {
   const hash = location.hash.slice(1);
@@ -98,6 +116,8 @@ function Product({ product, browse, add }) {
         feedback.current = setTimeout(() => setFeedbackText(''), 1800);
       }}>{feedbackText === 'Saved ✓' ? feedbackText : 'Add to cart'}</button>
       <p className="product-feedback" role="status">{feedbackText === 'Saved ✓' ? '' : feedbackText}</p>
+      {product.slug === 'tee' ? <TeeSizeGuide selected={selected} /> :
+        <a className="tank-sizing" href="/info/contact.html">Need help with tank sizing?</a>}
     </div>
   </>;
 }
