@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "JA Jayagiri Sans";
-  src: local("JA Jayagiri Sans Regular"), local("JAJayaGiriSansRegular");
+  font-family: "Nunito";
+  src: url("/assets/nunito-latin.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 1000;
   font-display: swap;
 }
 :root {
@@ -14,18 +14,11 @@
   --muted: #515b70;
   --paper: #faf9f5;
   --rule: #d8dbe1;
-  --type: "JA Jayagiri Sans", Arial, sans-serif;
+  --type: "Nunito", Arial, sans-serif;
   --edge: clamp(17px, 4vw, 64px);
   --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
   --red-wash: color-mix(in srgb, var(--red) 12%, var(--paper));
-  --bolt-gradient:
-    radial-gradient(ellipse 49% 55% at 50% 49%,
-      var(--ink) 5%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
-    radial-gradient(ellipse 70% 80% at 7% 12%,
-      var(--red) 6%, color-mix(in srgb, var(--red) 53%, var(--ink)) 51%, transparent 100%),
-    radial-gradient(ellipse 73% 80% at 95% 93%,
-      var(--blue) 6%, color-mix(in srgb, var(--blue) 63%, var(--ink)) 54%, transparent 100%),
-    var(--ink);
+  --bolt-gradient: linear-gradient(165deg, #2f61ef 0%, #1b46c2 40%, #193577 100%);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -128,12 +121,9 @@ button, a { text-underline-offset: .22em; }
   width: 100%; min-height: 440px; flex: 1; position: relative; isolation: isolate;
   overflow: clip; outline: none;
 }
+/* Keep the landing wash within the same blue palette on hover. */
 .product-wash {
-  background:
-    radial-gradient(ellipse 49% 55% at 50% 49%, var(--ink), transparent 100%),
-    radial-gradient(ellipse 76% 84% at var(--theme-origin),
-      var(--theme-accent), color-mix(in srgb, var(--theme-accent) 59%, var(--ink)) 63%, transparent),
-    linear-gradient(135deg, var(--ink), color-mix(in srgb, var(--theme-accent) 29%, var(--ink)));
+  background: linear-gradient(165deg, #3669f5 0%, #1b46c2 44%, #1c397e 100%);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -153,11 +143,11 @@ button, a { text-underline-offset: .22em; }
 
 #welcome span {
   display: block; margin-bottom: .25em;
-  font: 400 clamp(14px, 1.35vw, 20px)/1.5 var(--type); letter-spacing: .035em;
+  font: 700 clamp(14px, 1.35vw, 20px)/1.5 var(--type); letter-spacing: .035em;
 }
 #welcome strong {
-  display: inline-block; position: relative; font: 400 clamp(54px, 6.4vw, 108px)/.94 var(--type);
-  letter-spacing: -.035em;
+  display: inline-block; position: relative; font: 900 clamp(54px, 6.4vw, 108px)/.94 var(--type);
+  letter-spacing: -.015em;
 }
 #welcome strong::after {
   content: ""; position: absolute; width: .13em; height: .13em; margin-left: .08em; bottom: .1em;
