@@ -87,7 +87,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       <h2 id="pre-reserve-heading">this is how pre-reserves work</h2>
       <p>being v honest this is an under-construction version of the website so there’s no payment portal on here that’s way too complicated haha (to reserve basically select what you want and transfer to the bank deets provided and that’s it)</p>
       <p>collection can be done at a lighting space but since this is pre-reserve you’ll get a message when it’s ready and which space to get it atttt !!!</p>
-      <p>hey p cool huh last time everything avail was gone in under 2 hours, this time making sure the bolt bolts get access first📣📣📣</p>
+      <p>hey p cool huh last time everything avail was gone in under 2 hours, this time making sure the bolt bolts get access first</p>
     </section>
     <h1 id="title">checkout</h1>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
