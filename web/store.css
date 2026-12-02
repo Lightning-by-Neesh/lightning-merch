@@ -22,15 +22,15 @@
   border-radius: 0; background: white; color: var(--ink); font: inherit;
 }
 .checkout-form textarea { resize: vertical; }
-.checkout-consent { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 6px; }
+.checkout-consent { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 10px; }
 .checkout-consent input { margin-top: 4px; flex: none; accent-color: var(--blue); }
 .checkout-consent a { color: var(--blue); text-decoration: underline; }
 .checkout-error { color: var(--red); }
 .receipt-code { margin: 0 0 8px; color: var(--blue); font-size: clamp(28px, 6vw, 44px); font-weight: 700; }
 .receipt-code, .copyable { user-select: all; }
-.checkout-copy { min-height: 44px; padding: 4px 12px; color: var(--blue); border: 1px solid var(--rule); }
-.checkout-copy-status { margin-inline-start: 8px; color: var(--muted); font-size: 13px; }
-.bank-details { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 8px 16px; margin-bottom: 16px; }
+.checkout-copy { min-height: 44px; padding: 8px 14px; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; }
+.checkout-copy-help { margin: 8px 0; color: var(--muted); font-size: 14px; }
+.bank-details { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 10px 12px; margin: 0 0 16px; }
 .bank-details dt { color: var(--muted); }
 .bank-details dd { margin: 0; overflow-wrap: anywhere; }
 
@@ -66,3 +66,22 @@
   color: var(--blue);
   text-decoration: underline;
 }
+
+
+.checkout-card > p { margin: 12px 0 0; }
+.checkout-card > p.receipt-code { margin: 0 0 12px; }
+.whatsapp-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.whatsapp-actions .buy,
+.whatsapp-actions .checkout-copy {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-align: center;
+}
+.whatsapp-actions .buy { border: 1px solid transparent; }

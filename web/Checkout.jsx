@@ -8,10 +8,10 @@ const payments = {
   accountName: import.meta.env.VITE_BANK_ACCOUNT_NAME?.trim() || 'PowerHouse Walter (Pvt) Ltd',
   accountNumber: import.meta.env.VITE_BANK_ACCOUNT_NUMBER?.trim() || '111000419687',
   branch: import.meta.env.VITE_BANK_BRANCH?.trim(),
-  whatsapp: import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94767702100'
+  whatsapp: import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557'
 };
 
-function Review({ items, total }) {
+function Review({ items, total, beforeOrder = false }) {
   return <section className="checkout-card" aria-label="Order summary">
     <h2>Order summary</h2>
     <ul className="checkout-lines">
@@ -21,7 +21,8 @@ function Review({ items, total }) {
       </li>)}
     </ul>
     <p className="cart-total"><span>Total (LKR)</span><strong>{money(total)}</strong></p>
-    <p>Free islandwide delivery. All prices and totals are in LKR. Pay by NDB Bank transfer to PowerHouse Walter (Pvt) Ltd, then send your payment slip on WhatsApp for verification.</p>
+    <p>Free islandwide delivery.</p>
+    {beforeOrder && <p>Pay by NDB Bank transfer to PowerHouse Walter (Pvt) Ltd, then send your payment slip on WhatsApp for verification.</p>}
   </section>;
 }
 
@@ -92,7 +93,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
 
   return <section className="checkout-flow">
     <h1 id="title">Checkout</h1>
-    <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
+    <Review beforeOrder items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
     <form className="checkout-card checkout-form" onSubmit={submit}>
       <h2>Your details</h2>
       <fieldset disabled={submitting}>
@@ -130,12 +131,19 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
 
 function CopyButton({ value, label, copied }) {
   const [manual, setManual] = useState(false);
-  const [status, setStatus] = useState('');
+  const [isCopied, setIsCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function showCopied(success) {
+    clearTimeout(timer.current);
+    setManual(!success);
+    setIsCopied(success);
+    if (success) timer.current = setTimeout(() => setIsCopied(false), 2500);
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setManual(false);
-      setStatus(copied);
+      showCopied(true);
       return;
     } catch { /* Try copying from a selectable field inside the dialog. */ }
     const active = document.activeElement;
@@ -154,12 +162,12 @@ function CopyButton({ value, label, copied }) {
       field.remove();
       active?.focus({ preventScroll: true });
     }
-    setManual(!copiedWithFallback);
-    setStatus(copiedWithFallback ? copied : 'Select the value and copy it manually.');
+    showCopied(copiedWithFallback);
   }
   return <div>
-    <button type="button" className="checkout-copy" onClick={copy}>{label}</button>
-    <span className="checkout-copy-status" role="status">{status}</span>
+    <button type="button" className="checkout-copy" onClick={copy}>{isCopied ? 'Copied ✓' : label}</button>
+    <span className="sr-only" role="status">{isCopied ? copied : ''}</span>
+    {manual && <p className="checkout-copy-help" role="status">Select the value and copy it manually.</p>}
     {manual && <textarea className="manual-copy" aria-label={label + ' text'} readOnly value={value} onFocus={event => event.target.select()} />}
   </div>;
 }
@@ -198,8 +206,10 @@ export function OrderConfirmed({ order, close }) {
       </dl>
       <CopyButton value={payments.accountNumber} label="Copy Account Number" copied="Account number copied." />
       <p>Use your Order Code (<strong>{order.orderCode}</strong>) as the bank transfer reference, then send your payment slip on WhatsApp.</p>
-      <a className="buy" href={whatsappUrl}>Send Order on WhatsApp</a>
-      <CopyButton value={message} label="Copy WhatsApp Message" copied="WhatsApp message copied." />
+      <div className="whatsapp-actions">
+        <a className="buy" href={whatsappUrl}>Send Order on WhatsApp</a>
+        <CopyButton value={message} label="Copy WhatsApp Message" copied="WhatsApp message copied." />
+      </div>
     </section>}
     <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
   </section>;
