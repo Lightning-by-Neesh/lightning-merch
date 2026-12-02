@@ -2,17 +2,22 @@ import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
 import { syncOrderToSheet, backgroundSync } from '../../lib/sheets.js';
 import { waitUntil } from '@vercel/functions';
 
+const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by';
 const payments = ['pending_payment', 'paid', 'failed', 'refunded'];
 const fulfillments = ['new', 'packed', 'dispatched', 'cancelled'];
 export default async function handler(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
+    const user = await requireAdmin(req, res);
+    if (!user) return;
     const db = serviceClient();
     if (req.method === 'GET') {
       const url = new URL(req.url, 'https://' + req.headers.host);
-      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 100));
-      const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-      let query = db.from('orders').select('*', { count: 'exact' }).order('created_at', { ascending: false }).order('id', { ascending: false });
+      const limit = Number(url.searchParams.get('limit') ?? 100);
+      const page = Number(url.searchParams.get('page') ?? 1);
+      if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 500 || !Number.isSafeInteger(page * limit)) {
+        return res.status(400).json({ error: 'Invalid pagination.' });
+      }
+      let query = db.from('orders').select(orderColumns, { count: 'exact' }).order('created_at', { ascending: false }).order('id', { ascending: false });
       for (const [field, values] of [['payment_status', payments], ['fulfillment_status', fulfillments]]) {
         const value = url.searchParams.get(field);
         if (value && !values.includes(value)) return res.status(400).json({ error: 'Invalid status.' });
@@ -27,8 +32,11 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') {
       const body = req.body;
       if (!body || typeof body !== 'object' || Array.isArray(body) || !/^LTG-\d+$/.test(body.orderCode)) return res.status(400).json({ error: 'Choose an order.' });
+      if (!Number.isInteger(body.expectedVersion) || body.expectedVersion < 1 || body.expectedVersion >= 2147483647) {
+        return res.status(400).json({ error: 'A valid order version is required.' });
+      }
       const update = {};
-      const allowed = ['orderCode', 'payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
+      const allowed = ['orderCode', 'expectedVersion', 'payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
       if (Object.keys(body).some(key => !allowed.includes(key))) return res.status(400).json({ error: 'That field cannot be edited.' });
       for (const [field, values] of [['payment_status', payments], ['fulfillment_status', fulfillments]]) {
         if (body[field] !== undefined) {
@@ -46,13 +54,20 @@ export default async function handler(req, res) {
         update[field] = value;
       }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
-      const { data, error } = await db.from('orders').update(update).eq('order_code', body.orderCode).select('*').maybeSingle();
+      const { data, error } = await db.rpc('edit_admin_order', {
+        p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update
+      });
       if (error) throw error;
-      if (!data) return res.status(404).json({ error: 'Order not found.' });
-      waitUntil(backgroundSync(syncOrderToSheet(data)));
-      return res.status(200).json({ order: data });
+      if (data.status === 409) return res.status(409).json({ error: 'This order was updated by someone else. Refresh orders and try again.' });
+      if (data.status === 404) return res.status(404).json({ error: 'Order not found.' });
+      if (data.status === 400) return res.status(400).json({ error: data.error });
+      const order = Object.fromEntries(orderColumns.split(',').map(field => [field, data.order[field]]));
+      waitUntil(backgroundSync(syncOrderToSheet(order)));
+      return res.status(200).json({ order });
     }
     res.setHeader('Allow', 'GET, PATCH');
     return res.status(405).json({ error: 'Unsupported method.' });
   } catch { return res.status(503).json({ error: 'Orders are temporarily unavailable.' }); }
 }
+
+export const config = { api: { bodyParser: false } };

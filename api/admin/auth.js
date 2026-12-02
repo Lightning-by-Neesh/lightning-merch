@@ -1,12 +1,13 @@
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
-import { allowedEmail, authClient, cookies, requireAdmin, sameOrigin, serviceClient, setSession } from '../../lib/admin-auth.js';
+import { allowedEmail, adminBody, authClient, requireAdmin, sameOrigin, serviceClient, setSession } from '../../lib/admin-auth.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.method === 'POST') {
       if (!sameOrigin(req)) return res.status(403).json({ error: 'Use the admin panel on this site.' });
+      if (!await adminBody(req, res)) return;
       const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
       if (!isIP(ip)) return res.status(400).json({ error: 'Invalid connection.' });
       const hash = createHmac('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY).update(ip).digest('hex');
@@ -22,13 +23,14 @@ export default async function handler(req, res) {
       setSession(res, data.session);
       return res.status(200).json({ authenticated: true, email: data.user.email });
     }
-    const user = await requireAdmin(req, res);
+    const user = await requireAdmin(req, res, { logout: req.method === 'DELETE' });
     if (!user) return;
     if (req.method === 'GET') return res.status(200).json({ authenticated: true, email: user.email });
     if (req.method === 'DELETE') {
-      const token = cookies(req).ltg_access;
-      setSession(res, null);
-      if (token) await serviceClient().auth.admin.signOut(token);
+      if (user.token) {
+        const { error } = await serviceClient().auth.admin.signOut(user.token, 'local');
+        if (error) return res.status(503).json({ authenticated: false, error: 'Session revocation could not be confirmed.' });
+      }
       return res.status(200).json({ authenticated: false });
     }
     res.setHeader('Allow', 'GET, POST, DELETE');
@@ -37,3 +39,5 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Admin authentication is temporarily unavailable.' });
   }
 }
+
+export const config = { api: { bodyParser: false } };
