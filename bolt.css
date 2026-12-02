@@ -72,7 +72,17 @@ button, a { text-underline-offset: .22em; }
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid currentColor; color: var(--paper); font-weight: 700;
 }
-.board-controls .cart-button { background: #193782; }
+.board-controls .cart-button {
+  min-height: 60px; gap: 8px; padding: 3px 12px 3px 8px;
+  background: #193782;
+}
+.cart-sketch {
+  width: clamp(50px, 9vw, 60px);
+  aspect-ratio: 1;
+  flex: none;
+  background: currentColor;
+  mask: url('/assets/cart-sketch.webp') center / contain no-repeat;
+}
 .cart-button:focus-visible, .item:focus-visible { outline-color: var(--paper); }
 .product-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .shop-foot { position: relative; isolation: isolate; }

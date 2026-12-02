@@ -24,7 +24,7 @@ function SizeGuide({ product, selected }) {
         {measurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
       </tr>)}</tbody>
     </table>
-    <p>lay a similar garment that fits you flat. Measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
+    <p>lay a similar garment that fits you flat. measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
   </details>;
 }
 
@@ -57,9 +57,10 @@ function Footer({ inside = false }) {
   </footer>;
 }
 
-function CartButton({ count, onClick }) {
+function CartButton({ count, onClick, showIcon = false }) {
   return <button type="button" className="cart-button" onClick={onClick}>
-    Go to cart{count > 0 && ` (${count})`}
+    {showIcon && <span className="cart-sketch" aria-hidden="true" />}
+    go to cart{count > 0 && ` (${count})`}
   </button>;
 }
 
@@ -136,7 +137,7 @@ function Cart({ rows, edit, close, checkout }) {
       <ul className="cart-items" aria-label="saved pieces">
         {rows.map(({ id, size, qty }) => {
           const product = productsById.get(id);
-          const label = product.name + ', ' + size;
+          const label = product.name.toLowerCase() + ', ' + size.toLowerCase();
           return <li className="line" key={id + ':' + size}>
             <img src={product.art} alt="" />
             <div className="line-summary">
@@ -332,7 +333,7 @@ export default function Store() {
       className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
     <a className="skip" href="#board">skip to collection</a>
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
-      <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
+      <div className="board-controls"><CartButton showIcon count={count} onClick={() => open('cart')} /></div>
       {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
       <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
       {products.map(tile)}
