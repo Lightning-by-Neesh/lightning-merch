@@ -105,18 +105,20 @@ function Product({ product, browse, add, count, openCart }) {
         {sizes.map(size => <button type="button" key={size}
           aria-pressed={size === selected} onClick={() => { select(size); setFeedbackText(''); }}>{size.toLowerCase()}</button>)}
       </div>
-      <button type="button" className="buy" onClick={() => {
-        clearTimeout(feedback.current);
-        if (!selected) {
-          setFeedbackText('select a size first.');
-          return;
-        }
-        const quantity = add(product.id, selected, 1);
-        setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved');
-        feedback.current = setTimeout(() => setFeedbackText(''), 1800);
-      }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
+      <div className="product-actions">
+        <button type="button" className="buy" onClick={() => {
+          clearTimeout(feedback.current);
+          if (!selected) {
+            setFeedbackText('select a size first.');
+            return;
+          }
+          const quantity = add(product.id, selected, 1);
+          setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved');
+          feedback.current = setTimeout(() => setFeedbackText(''), 1800);
+        }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
+        <CartButton count={count} onClick={openCart} />
+      </div>
       <p className="product-feedback" role="status">{feedbackText === 'saved' ? '' : feedbackText}</p>
-      <CartButton count={count} onClick={openCart} />
       <SizeGuide product={product} selected={selected} />
     </div>
   </>;

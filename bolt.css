@@ -74,7 +74,7 @@ button, a { text-underline-offset: .22em; }
 }
 .board-controls .cart-button { background: #193782; }
 .cart-button:focus-visible, .item:focus-visible { outline-color: var(--paper); }
-.detail .order .cart-button { width: 100%; margin: 8px 0 12px; }
+.product-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .shop-foot { position: relative; isolation: isolate; }
 .shop-foot::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -235,7 +235,7 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
   background: var(--blue); color: white; text-decoration: none; font: 400 13px/1.3 var(--type);
 }
 .buy:hover, .primary-link:hover { background: var(--red); }
-.detail .buy { width: 100%; margin-top: 8px; }
+.product-actions .buy { padding-inline: 8px; }
 .buy:disabled { background: var(--ink); }
 
 
