@@ -77,7 +77,7 @@ fieldset {
 }
 .stats {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:12px;
   margin:24px 0;
 }
@@ -183,3 +183,17 @@ fieldset {
   background: white;
   color: #172443;
 }
+
+.outreach-badge { text-transform: none; }
+.outreach-badge[data-state="wa-unsent"] { background: #fff0cb; color: #614500; }
+.outreach-badge[data-state="wa-sent"] { background: #dbf3e4; color: #14512c; }
+.outreach-meta { margin: 8px 0; font-size: 0.875rem; }
+.outreach-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  margin: 14px 0 10px;
+}
+.outreach-actions button { width: 100%; }
+.clipboard-buffer { position: fixed; inset: 0 auto auto -9999px; }

@@ -2,7 +2,7 @@ import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
 import { syncOrderToSheet, backgroundSync } from '../../lib/sheets.js';
 import { waitUntil } from '@vercel/functions';
 
-const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by';
+const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by,whatsapp_sent_at,whatsapp_sent_by';
 const payments = ['pending_payment', 'paid', 'failed', 'refunded'];
 const fulfillments = ['new', 'packed', 'dispatched', 'cancelled'];
 export default async function handler(req, res) {
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'A valid order version is required.' });
       }
       const update = {};
-      const allowed = ['orderCode', 'expectedVersion', 'payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
+      const allowed = ['orderCode', 'expectedVersion', 'payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address', 'whatsapp_sent'];
       if (Object.keys(body).some(key => !allowed.includes(key))) return res.status(400).json({ error: 'That field cannot be edited.' });
       for (const [field, values] of [['payment_status', payments], ['fulfillment_status', fulfillments]]) {
         if (body[field] !== undefined) {
@@ -52,6 +52,10 @@ export default async function handler(req, res) {
         if (field === 'phone' && (!/^[+\d ()-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, '')))) return res.status(400).json({ error: 'Invalid phone.' });
         if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return res.status(400).json({ error: 'Invalid email.' });
         update[field] = value;
+      }
+      if (Object.hasOwn(body, 'whatsapp_sent')) {
+        if (typeof body.whatsapp_sent !== 'boolean') return res.status(400).json({ error: 'Invalid WhatsApp outreach status.' });
+        update.whatsapp_sent = body.whatsapp_sent;
       }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
       const { data, error } = await db.rpc('edit_admin_order', {
