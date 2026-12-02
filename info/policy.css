@@ -39,3 +39,38 @@
   .policy-header h1 { margin-top: 12px; }
   .policy-sections { padding-top: 28px; }
 }
+
+.contact-details {
+  padding-top: 48px;
+}
+.contact-details > p {
+  margin: 0 0 16px;
+  max-width: 38ch;
+}
+.contact-channels {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.contact-channels > div {
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, 2.5fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.contact-channels dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.contact-channels dd {
+  margin: 0;
+}
+.contact-channels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+}
+@media (max-width: 680px) {
+  .contact-details { padding-top: 24px; }
+}
