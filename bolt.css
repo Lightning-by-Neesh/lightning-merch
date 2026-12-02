@@ -196,8 +196,8 @@ dialog::backdrop { background: var(--paper); }
 }
 .detail .price { margin: 8px 0 0; font-weight: 600; }
 .detail .buy, .detail .sizes button { border-radius: 6px; }
-.size-guide, .tank-sizing { border-top: 1px solid #cddaf2; }
-.size-guide summary, .tank-sizing {
+.size-guide { border-top: 1px solid #cddaf2; }
+.size-guide summary {
   padding: 12px 0 6px;
   min-height: 44px;
   color: var(--blue);
@@ -205,7 +205,6 @@ dialog::backdrop { background: var(--paper); }
   font-weight: 600;
   cursor: pointer;
 }
-.tank-sizing { display: block; }
 .size-guide table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .size-guide caption { padding-bottom: 8px; text-align: left; color: var(--muted); }
 .size-guide th, .size-guide td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #dce5f5; }

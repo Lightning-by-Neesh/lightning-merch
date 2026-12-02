@@ -9,22 +9,22 @@ const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress:
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
 const productsById = new Map(products.map(product => [product.id, product]));
-const teeMeasurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
+const measurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
 
-function TeeSizeGuide({ selected }) {
+function SizeGuide({ product, selected }) {
   return <details className="size-guide">
-    <summary>Size guide</summary>
+    <summary>size guide</summary>
     <table>
-      <caption>Tee measurements in inches</caption>
+      <caption>{product.name.toLowerCase()} measurements in inches</caption>
       <thead><tr>
-        <th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th>
+        <th scope="col">size</th><th scope="col">chest</th><th scope="col">length</th>
       </tr></thead>
       <tbody>{sizes.map(size => <tr key={size} className={size === selected ? 'selected-size' : undefined}>
-        <th scope="row">{size}</th>
-        {teeMeasurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
+        <th scope="row">{size.toLowerCase()}</th>
+        {measurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
       </tr>)}</tbody>
     </table>
-    <p>Lay a tee that fits you flat. Measure across the chest from armpit to armpit, and measure length from the highest point of the shoulder to the bottom hem.</p>
+    <p>lay a similar garment that fits you flat. measure across the chest from armpit to armpit, and measure length from the highest point of the shoulder to the bottom hem.</p>
   </details>;
 }
 
@@ -51,14 +51,14 @@ function readCart() {
 
 function Footer({ inside = false }) {
   return <footer id={inside ? undefined : 'store-footer'} className={'shop-foot' + (inside ? ' dialog-foot' : '')}>
-    <nav aria-label="Shop information">
+    <nav aria-label="shop information">
       {links.map(([slug, label]) => <a key={slug} href={'/info/' + slug + '.html'}>{label}</a>)}
     </nav>
   </footer>;
 }
 
 function CartButton({ count, onClick }) {
-  return <button type="button" className="cart-button" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={onClick}>
+  return <button type="button" className="cart-button" aria-label={`cart, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={onClick}>
     <span className="cart-sticker" aria-hidden="true" /><b aria-hidden="true" hidden={!count}>{count}</b>
   </button>;
 }
@@ -68,7 +68,7 @@ function Product({ product, browse, add }) {
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
   const [feedbackText, setFeedbackText] = useState('');
-  const needsSize = feedbackText === 'Select a size first.';
+  const needsSize = feedbackText === 'select a size first.';
   const feedback = useRef();
   useEffect(() => () => clearTimeout(feedback.current), []);
   const photo = product.photos[photoIndex];
@@ -76,48 +76,47 @@ function Product({ product, browse, add }) {
 
   return <>
     <div className="info">
-      <h1 id="title">{product.name}</h1>
+      <h1 id="title">{product.name.toLowerCase()}</h1>
       {product.description && <p>{product.description}</p>}
-      <p className="drop-label">Pre-order</p>
-      <p className="price">Price: {money(product.priceLkr)}</p>
+      <p className="drop-label">PRE-ORDER</p>
+      <p className="price">price: {money(product.priceLkr)}</p>
     </div>
     <div className="stage">
       <figure className="media-frame">
         <div className="media-well">
           <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
-            alt={photoVisible ? photo.alt : 'White line sketch of the Lightning ' + product.name.toLowerCase()}
+            alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
         <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
       </figure>
-      {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="Product photos">
+      {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
-          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'Show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
+          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
       </div>}
-      <nav className="piece-nav" aria-label="Browse the collection">
-        <button type="button" onClick={() => browse(-1)} aria-label="Previous item">←</button>
-        <button type="button" onClick={() => browse(1)} aria-label="Next item">→</button>
+      <nav className="piece-nav" aria-label="browse the collection">
+        <button type="button" onClick={() => browse(-1)} aria-label="previous item">←</button>
+        <button type="button" onClick={() => browse(1)} aria-label="next item">→</button>
       </nav>
     </div>
     <div className="order">
-      <div className="size-label">Select size</div>
-      <div className={needsSize ? "sizes size-required" : "sizes"} role="group" aria-label="Size">
+      <div className="size-label">select size</div>
+      <div className={needsSize ? "sizes size-required" : "sizes"} role="group" aria-label="size">
         {sizes.map(size => <button type="button" key={size}
-          aria-pressed={size === selected} onClick={() => { select(size); setFeedbackText(''); }}>{size}</button>)}
+          aria-pressed={size === selected} onClick={() => { select(size); setFeedbackText(''); }}>{size.toLowerCase()}</button>)}
       </div>
       <button type="button" className="buy" onClick={() => {
         clearTimeout(feedback.current);
         if (!selected) {
-          setFeedbackText('Select a size first.');
+          setFeedbackText('select a size first.');
           return;
         }
         const quantity = add(product.id, selected, 1);
-        setFeedbackText(quantity >= 20 ? 'Max 20 per size in cart' : 'Saved ✓');
+        setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved ✓');
         feedback.current = setTimeout(() => setFeedbackText(''), 1800);
-      }}>{feedbackText === 'Saved ✓' ? feedbackText : 'Add to cart'}</button>
-      <p className="product-feedback" role="status">{feedbackText === 'Saved ✓' ? '' : feedbackText}</p>
-      {product.slug === 'tee' ? <TeeSizeGuide selected={selected} /> :
-        <a className="tank-sizing" href="/info/contact.html">Need help with tank sizing?</a>}
+      }}>{feedbackText === 'saved ✓' ? feedbackText : 'add to cart'}</button>
+      <p className="product-feedback" role="status">{feedbackText === 'saved ✓' ? '' : feedbackText}</p>
+      <SizeGuide product={product} selected={selected} />
     </div>
   </>;
 }
@@ -126,36 +125,36 @@ function Cart({ rows, edit, close, checkout }) {
   const count = rows.reduce((sum, row) => sum + row.qty, 0);
   const total = rows.reduce((sum, row) => sum + productsById.get(row.id).priceLkr * row.qty, 0);
   return <>
-    <div className="cart-heading"><h1 id="title">Your cart</h1><span className="cart-count">{count} {count === 1 ? 'piece' : 'pieces'}</span></div>
+    <div className="cart-heading"><h1 id="title">your cart</h1><span className="cart-count">{count} {count === 1 ? 'piece' : 'pieces'}</span></div>
     {!count ? <div className="cart-empty">
-      <h2>Nothing in the cart yet.</h2><p>Choose a piece and size to add it to your cart.</p>
-      <button type="button" className="primary-link" onClick={close}>Explore the collection</button>
+      <h2>nothing in the cart yet.</h2><p>choose a piece and size to add it to your cart.</p>
+      <button type="button" className="primary-link" onClick={close}>explore the collection</button>
     </div> : <>
-      <ul className="cart-items" aria-label="Saved pieces">
+      <ul className="cart-items" aria-label="saved pieces">
         {rows.map(({ id, size, qty }) => {
           const product = productsById.get(id);
           const label = product.name + ', ' + size;
           return <li className="line" key={id + ':' + size}>
             <img src={product.art} alt="" />
             <div className="line-summary">
-              <div className="line-name">{product.name}</div><small>Size / {size}</small>
+              <div className="line-name">{product.name.toLowerCase()}</div><small>size / {size.toLowerCase()}</small>
               <small>{money(product.priceLkr * qty)}</small>
             </div>
             <div className="actions">
-              <button type="button" aria-label={'Decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>−</button>
-              <span aria-label={'Quantity ' + qty}>{qty}</span>
-              <button type="button" aria-label={'Increase quantity for ' + label}
+              <button type="button" aria-label={'decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>−</button>
+              <span aria-label={'quantity ' + qty}>{qty}</span>
+              <button type="button" aria-label={'increase quantity for ' + label}
                 disabled={qty >= 20} onClick={() => edit(id, size, 1)}>+</button>
-              <button type="button" aria-label={'Remove ' + label} onClick={() => edit(id, size, null)}>×</button>
+              <button type="button" aria-label={'remove ' + label} onClick={() => edit(id, size, null)}>×</button>
             </div>
           </li>;
         })}
       </ul>
       <aside className="cart-summary">
-        <h2>Order summary</h2>
-        <p className="cart-total"><span>Subtotal</span><strong>{money(total)}</strong></p>
-        <button type="button" className="buy" onClick={checkout}>Checkout</button>
-        <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
+        <h2>order summary</h2>
+        <p className="cart-total"><span>subtotal</span><strong>{money(total)}</strong></p>
+        <button type="button" className="buy" onClick={checkout}>checkout</button>
+        <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
       </aside>
     </>}
   </>;
@@ -303,7 +302,7 @@ export default function Store() {
 
   function tile(product) {
     return <button type="button" className="item" key={product.id}
-      data-product-id={product.id} aria-label={product.name}
+      data-product-id={product.id} aria-label={product.name.toLowerCase()}
       ref={node => { if (node) tiles.current.set(product.id, node); else tiles.current.delete(product.id); }}
       onClick={event => open(product.slug, event, product)}
       onPointerEnter={event => { if (event.pointerType !== 'touch') wash(product.id); }}
@@ -322,10 +321,10 @@ export default function Store() {
   return <>
     {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
       className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
-    <a className="skip" href="#board">Skip to collection</a>
+    <a className="skip" href="#board">skip to collection</a>
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
       <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
-      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>View order confirmation</button>}
+      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order confirmation</button>}
       <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
       {products.map(tile)}
     </main>
@@ -338,7 +337,7 @@ export default function Store() {
         browse(event.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="dialog-bar">
-        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>← Back</button>
+        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>← back</button>
         {object && <div className="dialog-actions"><CartButton count={count} onClick={() => open('cart')} /></div>}
       </div>
       <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>

@@ -27,6 +27,7 @@
 .checkout-consent a { color: var(--blue); text-decoration: underline; }
 .checkout-error { color: var(--red); }
 .receipt-code { margin: 0 0 8px; color: var(--blue); font-size: clamp(28px, 6vw, 44px); font-weight: 700; }
+.receipt-code, .order-reference { text-transform: lowercase; }
 .receipt-code, .copyable { user-select: all; }
 .checkout-copy { min-height: 44px; padding: 8px 14px; color: var(--blue); border: 1px solid var(--blue); border-radius: 6px; }
 .checkout-copy-help { margin: 8px 0; color: var(--muted); font-size: 14px; }
