@@ -73,4 +73,3 @@
 .receipt-next { display: grid; gap: 8px; line-height: 1.45; }
 .receipt-next p { margin: 0; }
 .receipt-card { background: #f3f7ff; border-color: #cddaf2; border-radius: 8px; }
-.collection-note { color: var(--muted); font-size: 14px; line-height: 1.45; }

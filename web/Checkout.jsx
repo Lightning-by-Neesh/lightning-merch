@@ -3,7 +3,6 @@ import { reserveRequest } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 export const money = value => currency.format(value).toLowerCase();
-const collectionNote = "collection at a lightning space since you're reserving before anyone else lightning space will be informed in a min.";
 
 function Review({ items, total }) {
   return <section className="checkout-card" aria-label="order summary">
@@ -15,7 +14,6 @@ function Review({ items, total }) {
       </li>)}
     </ul>
     <p className="cart-total"><span>total</span><strong>{money(total)}</strong></p>
-    <p className="collection-note">{collectionNote}</p>
   </section>;
 }
 
@@ -87,7 +85,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
   return <section className="checkout-flow">
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">this is how pre-reserves work</h2>
-      <p>being v honest this is a under-construction version of the website so there’s no payment portal on here that’s way too complicated haha (to reserve basically select what you want and transfer to the bank deets provided and that’s it)</p>
+      <p>being v honest this is an under-construction version of the website so there’s no payment portal on here that’s way too complicated haha (to reserve basically select what you want and transfer to the bank deets provided and that’s it)</p>
       <p>collection can be done at a lighting space but since this is pre-reserve you’ll get a message when it’s ready and which space to get it atttt !!!</p>
       <p>hey p cool huh last time everything avail was gone in under 2 hours, this time making sure the bolt bolts get access first📣📣📣</p>
     </section>
