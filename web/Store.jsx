@@ -220,7 +220,7 @@ export default function Store() {
     if (product && event) {
       playStickerShutter(event.nativeEvent);
       const source = event.currentTarget.querySelector('.art');
-      if (!motionsOff.matches) opening.current = { pose: stickerPose(source), source };
+      if (!motionsOff.matches && product.heroArt === product.art) opening.current = { pose: stickerPose(source), source };
     }
     history.pushState({ lightning: true }, '', '#' + next);
     setKey(next);
@@ -230,7 +230,7 @@ export default function Store() {
     if (busyRef.current) return;
     if (confirmed) { clearReceipt(); setReceipt(null); }
     const source = tiles.current.get(object?.id)?.querySelector('.art');
-    if (source && !motionsOff.matches) opening.current = {
+    if (source && !motionsOff.matches && object.heroArt === object.art) opening.current = {
       source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
     };
     if (history.state?.lightning) history.back();
@@ -295,7 +295,7 @@ export default function Store() {
         const bounds = event.currentTarget.getBoundingClientRect();
         event.currentTarget.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 8 + 'px');
       }}>
-      <img src={product.art} alt="" className="art" draggable="false" />
+      <img src={product.heroArt} alt="" className="art" draggable="false" />
     </button>;
   }
 
@@ -306,7 +306,7 @@ export default function Store() {
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
       <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
       {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>View order confirmation</button>}
-      <div className="board-title"><h1 id="welcome"><span>you have entered </span><strong>bolt space</strong></h1></div>
+      <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
       {products.map(tile)}
     </main>
     <Footer />
