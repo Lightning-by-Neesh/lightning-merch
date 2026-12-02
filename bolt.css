@@ -73,7 +73,7 @@ button, a { text-underline-offset: .22em; }
   border: 1px solid currentColor; color: var(--paper); font-weight: 700;
 }
 .board-controls .cart-button {
-  min-height: 60px; gap: 8px; padding: 3px 12px 3px 8px;
+  min-height: 60px; padding: 3px;
   background: #193782;
 }
 .cart-sketch {
@@ -84,6 +84,8 @@ button, a { text-underline-offset: .22em; }
   mask: url('/assets/cart-sketch.webp') center / contain no-repeat;
 }
 .cart-button:focus-visible, .item:focus-visible { outline-color: var(--paper); }
+.product-actions .cart-button { gap: 5px; padding-inline: 5px; }
+.product-actions .cart-sketch { width: 26px; }
 .product-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .shop-foot { position: relative; isolation: isolate; }
 .shop-foot::before {
