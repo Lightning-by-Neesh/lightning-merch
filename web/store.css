@@ -8,6 +8,9 @@
   padding: clamp(16px, 5vw, 48px) 0 24px;
 }
 .checkout-flow > h1 { margin: 0 0 12px; color: var(--blue); font-size: clamp(34px, 6vw, 60px); line-height: 1.05; }
+.pre-reserve-intro { margin: 0 0 24px; line-height: 1.5; }
+.pre-reserve-intro h2 { margin: 0 0 12px; color: var(--red); font-size: clamp(23px, 4.5vw, 34px); line-height: 1.1; }
+.pre-reserve-intro p { margin: 0 0 12px; }
 .checkout-card { margin: 16px 0; padding: clamp(14px, 4vw, 26px); border: 1px solid var(--rule); }
 .checkout-card h2 { margin: 0 0 12px; font-size: 19px; }
 .checkout-card .buy { display: flex; justify-content: center; width: 100%; margin-top: 14px; text-align: center; }
