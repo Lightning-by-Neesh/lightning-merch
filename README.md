@@ -26,3 +26,22 @@ Use the Vite preset. Vite builds the storefront and the four information pages t
 4. Review LKR prices in `lib/catalog.js` before each drop.
 
 Use `vercel dev` with the Supabase environment configured to exercise checkout locally. The Vite preview serves the static build.
+
+## Admin and Sheets
+
+The separate `/admin` entry point talks only to server-side `/api/admin/*` routes.
+Apply `supabase/migrations/003_admin.sql` before enabling admin sign-in.
+Set server-only `SUPABASE_ANON_KEY` and `ADMIN_ALLOWED_EMAILS`.
+In Supabase Authentication → Users → Add user → Create new user, enter the allowed
+email, choose a unique initial password, and enable email confirmation. Keep public
+signups disabled. The account password must be entered privately by its owner.
+
+For Sheets, enable the Google Sheets API for a Google Cloud service account.
+Share the target spreadsheet with that service-account email as Editor.
+Set `GOOGLE_SHEETS_CLIENT_EMAIL`, `GOOGLE_SHEETS_PRIVATE_KEY`,
+`GOOGLE_SHEET_ID`, and optionally `GOOGLE_SHEET_TAB` (default `Orders`).
+Missing credentials leave checkout working and make sync return `skipped: true`.
+The tab is created automatically when configured. Automatic sync runs after
+the order response with a four-second Google request budget. A shared database
+lease serializes sheet writers. A busy lease or Google failure is logged by code
+only. Use **Sync to Google Sheet** to catch up after failures.

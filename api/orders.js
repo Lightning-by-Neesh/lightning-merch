@@ -1,3 +1,5 @@
+import { waitUntil } from '@vercel/functions';
+import { backgroundSync, syncOrderToSheet } from '../lib/sheets.js';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
@@ -149,6 +151,13 @@ export default async function handler(request, response) {
       return response.status(429).json({ error: 'Too many order attempts. Please wait 15 minutes and try again.' });
     }
     const { status, summary } = await createOrder(client, payload);
+    if (status === 201) {
+      waitUntil(backgroundSync((async () => {
+        const { data, error } = await client.from('orders').select('*').eq('request_id', payload.requestId).single();
+        if (error) throw error;
+        await syncOrderToSheet(data);
+      })()));
+    }
     return response.status(status).json(summary);
   } catch (error) {
     if (error instanceof OrderError) return response.status(error.status).json({ error: error.message });
