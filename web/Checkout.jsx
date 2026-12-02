@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { reserveRequest } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
@@ -25,10 +25,18 @@ function Review({ items, total }) {
   </section>;
 }
 
-export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy }) {
+export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy, draft, setDraft }) {
   const [submitting, setSubmitting] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const consent = draft.consentGiven;
   const [error, setError] = useState('');
+  const errorAlert = useRef(null);
+  useEffect(() => {
+    if (error) errorAlert.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [error]);
+  const change = event => {
+    const { name, value, checked, type } = event.target;
+    setDraft(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
+  };
   const inFlight = useRef(false);
   const invalidUnits = items.some(item => item.quantity > 20);
 
@@ -62,7 +70,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy 
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
-      confirmed(order, buyer, request);
+      confirmed(order, request);
     } catch (failure) {
       const connectionIssue = failure instanceof TypeError || failure.name === 'TimeoutError';
       setError(connectionIssue ? 'We could not confirm your order. Try again with the same details.' :
@@ -89,13 +97,13 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy 
       <h2>Your details</h2>
       <fieldset disabled={submitting}>
         <label htmlFor="customer-name">Full Name</label>
-        <input id="customer-name" name="customerName" autoComplete="name" required minLength={2} maxLength={120} />
+        <input id="customer-name" name="customerName" value={draft.customerName} onChange={change} autoComplete="name" required minLength={2} maxLength={120} />
         <label htmlFor="customer-phone">Phone / WhatsApp Number</label>
-        <input id="customer-phone" name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={30} />
+        <input id="customer-phone" name="phone" value={draft.phone} onChange={change} type="tel" autoComplete="tel" required minLength={7} maxLength={30} />
         <label htmlFor="customer-email">Email Address</label>
-        <input id="customer-email" name="email" type="email" autoComplete="email" required maxLength={254} />
+        <input id="customer-email" name="email" value={draft.email} onChange={change} type="email" autoComplete="email" required maxLength={254} />
         <label htmlFor="residential-address">Residential Address</label>
-        <textarea id="residential-address" name="residentialAddress" autoComplete="street-address"
+        <textarea id="residential-address" name="residentialAddress" value={draft.residentialAddress} onChange={change} autoComplete="street-address"
           required minLength={5} maxLength={500} rows={3} />
         <div hidden aria-hidden="true">
           <label htmlFor="company">Company</label>
@@ -103,7 +111,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy 
         </div>
         <div className="checkout-consent">
           <input id="order-consent" name="consentGiven" type="checkbox" checked={consent}
-            onChange={event => setConsent(event.target.checked)} required />
+            onChange={change} required />
           <div>
             <label htmlFor="order-consent">I consent to Lightning collecting and saving my personal details (name, phone number, email, and residential address) to process and fulfill this order.</label>
             {' '}<a href="/info/privacy.html" target="_blank" rel="noopener noreferrer">Privacy policy</a>
@@ -111,7 +119,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy 
         </div>
       </fieldset>
       {invalidUnits && <p className="checkout-error" role="alert">Return to the cart and reduce each product and size to 20 items or fewer.</p>}
-      {error && <p className="checkout-error" role="alert">{error}</p>}
+      {error && <p className="checkout-error" role="alert" ref={errorAlert}>{error}</p>}
       <button type="submit" className="buy" disabled={submitting || !consent || invalidUnits}>
         {submitting ? 'Placing your order…' : 'Place order'}
       </button>
@@ -121,22 +129,42 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy 
 }
 
 function CopyButton({ value, label, copied }) {
+  const [manual, setManual] = useState(false);
   const [status, setStatus] = useState('');
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
+      setManual(false);
       setStatus(copied);
-    } catch {
-      setStatus('Select the value and copy it manually.');
+      return;
+    } catch { /* Try copying from a selectable field inside the dialog. */ }
+    const active = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.readOnly = true;
+    field.className = 'copy-buffer';
+    (active?.closest('dialog') || document.body).append(field);
+    let copiedWithFallback = false;
+    try {
+      field.select();
+      field.setSelectionRange(0, value.length);
+      copiedWithFallback = document.execCommand('copy');
+    } catch { /* The browser may disable both copy methods. */ }
+    finally {
+      field.remove();
+      active?.focus({ preventScroll: true });
     }
+    setManual(!copiedWithFallback);
+    setStatus(copiedWithFallback ? copied : 'Select the value and copy it manually.');
   }
   return <div>
     <button type="button" className="checkout-copy" onClick={copy}>{label}</button>
     <span className="checkout-copy-status" role="status">{status}</span>
+    {manual && <textarea className="manual-copy" aria-label={label + ' text'} readOnly value={value} onFocus={event => event.target.select()} />}
   </div>;
 }
 
-export function OrderConfirmed({ order, buyer, close }) {
+export function OrderConfirmed({ order, close }) {
   const paymentStatus = {
     pending_payment: 'Payment is pending.',
     paid: 'Payment has been received.',
@@ -146,18 +174,14 @@ export function OrderConfirmed({ order, buyer, close }) {
   const message = [
     `Lightning order ${order.orderCode}`,
     ...order.items.map(item => `${item.name} · Size ${item.size} × ${item.quantity} · ${money(item.lineTotalLkr)}`),
-    `Total (LKR): ${money(order.totalLkr)}`,
-    ...(buyer ? ['',
-    `Full Name: ${buyer.customerName}`,
-    `Phone: ${buyer.phone}`,
-    `Email: ${buyer.email}`,
-     `Residential Address: ${buyer.residentialAddress}`] : [])
+    `Total (LKR): ${money(order.totalLkr)}`
   ].join('\n');
   const whatsappUrl = `https://wa.me/${payments.whatsapp}?text=${encodeURIComponent(message)}`;
 
   return <section className="checkout-flow">
     <h1 id="title">Order Confirmed</h1>
     <p>We’ve saved your order. {paymentStatus}</p>
+    <p>Screenshot this screen or copy your Order Code before switching to your banking app.</p>
     <section className="checkout-card" aria-label="Order code">
       <h2>Order Code</h2>
       <p className="receipt-code">{order.orderCode}</p>
@@ -174,7 +198,8 @@ export function OrderConfirmed({ order, buyer, close }) {
       </dl>
       <CopyButton value={payments.accountNumber} label="Copy Account Number" copied="Account number copied." />
       <p>Use your Order Code (<strong>{order.orderCode}</strong>) as the bank transfer reference, then send your payment slip on WhatsApp.</p>
-      <a className="buy" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Send Order on WhatsApp</a>
+      <a className="buy" href={whatsappUrl}>Send Order on WhatsApp</a>
+      <CopyButton value={message} label="Copy WhatsApp Message" copied="WhatsApp message copied." />
     </section>}
     <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
   </section>;

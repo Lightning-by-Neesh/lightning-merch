@@ -36,3 +36,33 @@
 
 .checkout-consent input { min-width: 24px; min-height: 24px; }
 .checkout-consent label { display: inline-block; min-height: 44px; cursor: pointer; }
+
+.copy-buffer {
+  position: fixed;
+  inset: 0 auto auto -9999px;
+}
+.manual-copy {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+}
+.size-required {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.product-feedback {
+  color: var(--red);
+  margin: 6px 0 0;
+}
+.product-feedback:empty {
+  margin: 0;
+}
+.receipt-return {
+  position: absolute;
+  z-index: 2;
+  top: 54px;
+  right: 16px;
+  min-height: 44px;
+  color: var(--blue);
+  text-decoration: underline;
+}

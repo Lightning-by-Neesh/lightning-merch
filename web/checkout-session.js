@@ -61,16 +61,33 @@ export function finishRequest(request, readCart) {
 
 
 const receiptKey = 'lightning-merch-receipt-v1';
+
+function receiptStores(action) {
+  for (const name of ['sessionStorage', 'localStorage']) {
+    try {
+      const result = action(window[name]);
+      if (result) return result;
+    } catch { /* Storage availability varies across browser sessions. */ }
+  }
+  return null;
+}
+
 export function saveReceipt(order) {
   const { orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt } = order;
-  try {
-    sessionStorage.setItem(receiptKey, JSON.stringify({ orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt }));
-  } catch { /* Confirmation remains available in memory. */ }
+  const lines = items.map(({ slug, name, size, quantity, lineTotalLkr }) => ({ slug, name, size, quantity, lineTotalLkr }));
+  const value = JSON.stringify({ orderCode, items: lines, totalLkr, paymentMethod, paymentStatus, createdAt });
+  // Mirror the receipt so it can survive the loss of a tab session.
+  receiptStores(storage => { storage.setItem(receiptKey, value); });
 }
+
+export function clearReceipt() {
+  receiptStores(storage => { storage.removeItem(receiptKey); });
+}
+
 export function readReceipt() {
-  try {
-    const order = JSON.parse(sessionStorage.getItem(receiptKey));
+  return receiptStores(storage => {
+    const order = JSON.parse(storage.getItem(receiptKey));
     return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) &&
       Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order } : null;
-  } catch { return null; }
+  });
 }

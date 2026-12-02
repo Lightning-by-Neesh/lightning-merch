@@ -79,8 +79,24 @@ function summarize(order) {
   };
 }
 
-export async function createOrder(supabase, payload) {
-  const order = validateOrder(payload);
+async function findReplay(supabase, order) {
+  const { data: existing, error: lookupError } = await supabase.from('orders')
+    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address')
+    .eq('request_id', order.requestId)
+    .maybeSingle();
+  if (lookupError) throw lookupError;
+  if (!existing) return null;
+
+  const sameItems = existing.items.length === order.items.length && order.items.every(item =>
+    existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
+  if (!sameItems || existing.customer_name !== order.customerName || existing.phone !== order.phone ||
+      existing.email !== order.email || existing.residential_address !== order.residentialAddress) {
+    throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
+  }
+  return { status: 200, summary: summarize(existing) };
+}
+
+async function insertOrder(supabase, order) {
   const { data, error } = await supabase.rpc('create_checkout_order', {
     p_request_id: order.requestId,
     p_customer_name: order.customerName,
@@ -94,19 +110,13 @@ export async function createOrder(supabase, payload) {
   if (!error) return { status: 201, summary: summarize(data) };
   if (error.code !== '23505') throw error;
 
-  const { data: existing, error: lookupError } = await supabase.from('orders')
-    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address')
-    .eq('request_id', order.requestId)
-    .maybeSingle();
-  if (lookupError || !existing) throw lookupError || error;
+  const replay = await findReplay(supabase, order);
+  if (replay) return replay;
+  throw error;
+}
 
-  const sameItems = existing.items.length === order.items.length && order.items.every(item =>
-    existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
-  if (!sameItems || existing.customer_name !== order.customerName || existing.phone !== order.phone ||
-      existing.email !== order.email || existing.residential_address !== order.residentialAddress) {
-    throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
-  }
-  return { status: 200, summary: summarize(existing) };
+export async function createOrder(supabase, payload) {
+  return insertOrder(supabase, validateOrder(payload));
 }
 
 export default async function handler(request, response) {
@@ -143,14 +153,21 @@ export default async function handler(request, response) {
     const forwarded = request.headers['x-vercel-forwarded-for'] || request.headers['x-forwarded-for'] || request.socket?.remoteAddress || '';
     const ip = String(forwarded).split(',')[0].trim();
     if (!isIP(ip)) return response.status(400).json({ error: 'We could not verify your connection. Please try again.' });
+    const order = validateOrder(payload);
+    const replay = await findReplay(client, order);
+    if (replay) return response.status(replay.status).json(replay.summary);
+
     const ipHash = createHmac('sha256', key).update(ip).digest('hex');
-    const { data: allowed, error: limitError } = await client.rpc('check_order_rate_limit', { p_ip_hash: ipHash });
-    if (limitError) throw limitError;
-    if (allowed !== true) {
-      response.setHeader('Retry-After', '900');
-      return response.status(429).json({ error: 'Too many order attempts. Please wait 15 minutes and try again.' });
+    const { data: retryAfter, error: limitError } = await client.rpc('check_order_rate_limit_v2', { p_ip_hash: ipHash });
+    if (limitError || !Number.isInteger(retryAfter)) throw limitError || new Error('Invalid rate limit response');
+    if (retryAfter > 0) {
+      const committed = await findReplay(client, order);
+      if (committed) return response.status(committed.status).json(committed.summary);
+      response.setHeader('Retry-After', String(retryAfter));
+      const minutes = Math.ceil(retryAfter / 60);
+      return response.status(429).json({ error: `Too many order attempts. Please try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.` });
     }
-    const { status, summary } = await createOrder(client, payload);
+    const { status, summary } = await insertOrder(client, order);
     if (status === 201) {
       waitUntil(backgroundSync((async () => {
         const { data, error } = await client.from('orders').select('*').eq('request_id', payload.requestId).single();

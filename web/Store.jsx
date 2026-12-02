@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
-import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt } from './checkout-session.js';
+import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import './store.css';
 
+const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
 const productsById = new Map(products.map(product => [product.id, product]));
@@ -45,10 +46,11 @@ function CartButton({ count, onClick }) {
 }
 
 function Product({ product, browse, add }) {
-  const [selected, select] = useState(sizes[0]);
+  const [selected, select] = useState(null);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
-  const [added, setAdded] = useState(false);
+  const [feedbackText, setFeedbackText] = useState('');
+  const needsSize = feedbackText === 'Select a size first.';
   const feedback = useRef();
   useEffect(() => () => clearTimeout(feedback.current), []);
   const photo = product.photos[photoIndex];
@@ -81,17 +83,21 @@ function Product({ product, browse, add }) {
     </div>
     <div className="order">
       <div className="size-label">Select size</div>
-      <div className="sizes" role="group" aria-label="Size">
+      <div className={needsSize ? "sizes size-required" : "sizes"} role="group" aria-label="Size">
         {sizes.map(size => <button type="button" key={size}
-          aria-pressed={size === selected} onClick={() => select(size)}>{size}</button>)}
+          aria-pressed={size === selected} onClick={() => { select(size); setFeedbackText(''); }}>{size}</button>)}
       </div>
       <button type="button" className="buy" onClick={() => {
-        add(product.id, selected, 1);
-        setAdded(true);
         clearTimeout(feedback.current);
-        feedback.current = setTimeout(() => setAdded(false), 850);
-      }}>{added ? 'Saved ✓' : 'Add to cart'}</button>
-      <span className="sr-only" role="status">{added && product.name + ', ' + selected + ' saved to your cart.'}</span>
+        if (!selected) {
+          setFeedbackText('Select a size first.');
+          return;
+        }
+        const quantity = add(product.id, selected, 1);
+        setFeedbackText(quantity >= 20 ? 'Max 20 per size in cart' : 'Saved ✓');
+        feedback.current = setTimeout(() => setFeedbackText(''), 1800);
+      }}>{feedbackText === 'Saved ✓' ? feedbackText : 'Add to cart'}</button>
+      <p className="product-feedback" role="status">{feedbackText === 'Saved ✓' ? '' : feedbackText}</p>
     </div>
   </>;
 }
@@ -139,6 +145,7 @@ export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [theme, setTheme] = useState(null);
+  const [draft, setDraft] = useState(emptyDraft);
   const [receipt, setReceipt] = useState(readReceipt);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -205,6 +212,10 @@ export default function Store() {
 
   function open(next, event, product) {
     if (next === key) return;
+    if (next === 'checkout' && receipt) {
+      clearReceipt();
+      setReceipt(null);
+    }
     if (!dialog.current.open) returnFocus.current = document.activeElement;
     if (product && event) {
       playStickerShutter(event.nativeEvent);
@@ -217,6 +228,7 @@ export default function Store() {
 
   function close() {
     if (busyRef.current) return;
+    if (confirmed) { clearReceipt(); setReceipt(null); }
     const source = tiles.current.get(object?.id)?.querySelector('.art');
     if (source && !motionsOff.matches) opening.current = {
       source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
@@ -242,7 +254,8 @@ export default function Store() {
     const rows = cart.filter(row => row !== existing);
     if (qty > 0) rows.splice(existing ? cart.indexOf(existing) : rows.length, 0, { id, size, qty });
     setCart(rows);
-    try { saveCart(rows); } catch { /* The cart is still usable in memory. */ }
+    saveCart(rows);
+    return qty;
   }
 
   function backToCart() {
@@ -253,10 +266,11 @@ export default function Store() {
     }
   }
 
-  function confirmOrder(order, buyer, request) {
+  function confirmOrder(order, request) {
     try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
     saveReceipt(order);
-    setReceipt({ order, buyer });
+    setReceipt({ order });
+    setDraft(emptyDraft);
     history.replaceState(history.state, '', '#order-confirmed');
     setKey('order-confirmed');
   }
@@ -291,6 +305,7 @@ export default function Store() {
     <a className="skip" href="#board">Skip to collection</a>
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
       <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
+      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>View order confirmation</button>}
       <div className="board-title"><h1 id="welcome"><span>you have entered </span><strong>bolt space</strong></h1></div>
       {products.map(tile)}
     </main>
@@ -309,7 +324,7 @@ export default function Store() {
       <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
-        {checkout && <Checkout onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
+        {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
             const product = productsById.get(id);
             return { slug: product.slug, name: product.name, size, quantity: qty, lineTotalLkr: product.priceLkr * qty };
