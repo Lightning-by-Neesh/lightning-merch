@@ -70,7 +70,7 @@ function Product({ product, browse, add }) {
             alt={photoVisible ? photo.alt : 'White line sketch of the Lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
-        <figcaption>{photoVisible ? photo.alt : 'Illustration of the Lightning ' + product.name.toLowerCase()}</figcaption>
+        <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
       </figure>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="Product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
