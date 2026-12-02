@@ -22,7 +22,7 @@ Use the Vite preset. Vite builds the storefront and the four information pages t
 
 1. Run `supabase/schema.sql` once in the Supabase SQL Editor for a new checkout database, then apply `supabase/migrations/002_rate_limits.sql` for atomic checkout rate limits.
 2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel. Keep the service-role key server-only.
-3. Set the public bank details from `.env.example` and set `VITE_WHATSAPP_NUMBER=94766672557` for production. The fallback uses the same Lightning WhatsApp number.
+3. Set `VITE_WHATSAPP_NUMBER=94766672557` for the public store contact metadata. The storefront falls back to the same Lightning WhatsApp number. Payment instructions are sent manually from the order admin.
 4. Review LKR prices in `lib/catalog.js` before each drop.
 
 Use `vercel dev` with the Supabase environment configured to exercise checkout locally. The Vite preview serves the static build.

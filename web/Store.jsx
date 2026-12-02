@@ -5,6 +5,8 @@ import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceip
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import './store.css';
 
+const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
+
 const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
@@ -24,7 +26,7 @@ function SizeGuide({ product, selected }) {
         {measurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
       </tr>)}</tbody>
     </table>
-    <p>lay a similar garment that fits you flat. measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
+    <p>lay a similar garment that fits you flat. Measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
   </details>;
 }
 
@@ -60,7 +62,7 @@ function Footer({ inside = false }) {
 function CartButton({ count, onClick, showIcon = false }) {
   return <button type="button" className="cart-button" onClick={onClick}>
     {showIcon && <span className="cart-sketch" aria-hidden="true" />}
-    go to cart{count > 0 && ` (${count})`}
+    Go to cart{count > 0 && ` (${count})`}
   </button>;
 }
 
@@ -332,7 +334,9 @@ export default function Store() {
     {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
       className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
     <a className="skip" href="#board">skip to collection</a>
-    <main id="board" tabIndex="-1" aria-labelledby="welcome">
+    <main id="board" tabIndex="-1" aria-labelledby="welcome" itemScope itemType="https://schema.org/OnlineStore">
+      <meta itemProp="name" content="lightning merch" />
+      <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
       <div className="board-controls"><CartButton showIcon count={count} onClick={() => open('cart')} /></div>
       {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
       <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
