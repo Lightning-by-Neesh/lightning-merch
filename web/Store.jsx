@@ -67,10 +67,10 @@ function Product({ product, browse, add }) {
       <figure className="media-frame">
         <div className="media-well">
           <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
-            alt={photoVisible ? photo.alt : 'Pixel illustration of the Lightning ' + product.name.toLowerCase()}
+            alt={photoVisible ? photo.alt : 'White line sketch of the Lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
-        <figcaption>{photoVisible ? photo.alt : 'products are not pixelated in real life obv'}</figcaption>
+        <figcaption>{photoVisible ? photo.alt : 'Illustration of the Lightning ' + product.name.toLowerCase()}</figcaption>
       </figure>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="Product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
@@ -220,7 +220,7 @@ export default function Store() {
     if (product && event) {
       playStickerShutter(event.nativeEvent);
       const source = event.currentTarget.querySelector('.art');
-      if (!motionsOff.matches && product.heroArt === product.art) opening.current = { pose: stickerPose(source), source };
+      if (!motionsOff.matches) opening.current = { pose: stickerPose(source), source };
     }
     history.pushState({ lightning: true }, '', '#' + next);
     setKey(next);
@@ -230,7 +230,7 @@ export default function Store() {
     if (busyRef.current) return;
     if (confirmed) { clearReceipt(); setReceipt(null); }
     const source = tiles.current.get(object?.id)?.querySelector('.art');
-    if (source && !motionsOff.matches && object.heroArt === object.art) opening.current = {
+    if (source && !motionsOff.matches) opening.current = {
       source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
     };
     if (history.state?.lightning) history.back();
@@ -295,7 +295,7 @@ export default function Store() {
         const bounds = event.currentTarget.getBoundingClientRect();
         event.currentTarget.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 8 + 'px');
       }}>
-      <img src={product.heroArt} alt="" className="art" draggable="false" />
+      <img src={product.art} alt="" className="art" draggable="false" />
     </button>;
   }
 
