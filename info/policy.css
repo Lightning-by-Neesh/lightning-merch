@@ -74,3 +74,13 @@
 @media (max-width: 680px) {
   .contact-details { padding-top: 24px; }
 }
+
+.policy-table-scroll { overflow-x: auto; margin: 16px 0; }
+.policy-table-scroll table { width: 100%; min-width: 480px; border-collapse: collapse; }
+.policy-table-scroll th, .policy-table-scroll td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.policy-table-scroll thead { background: var(--blue-wash); }
