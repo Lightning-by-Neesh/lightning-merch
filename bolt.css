@@ -59,22 +59,12 @@ button, a { text-underline-offset: .22em; }
 .shop-foot a, .back-link { text-decoration: none; }
 .shop-foot a, #back, .back-link { min-height: 44px; display: inline-flex; align-items: center; }
 .shop-foot a:hover, #back:hover, .back-link:hover { color: var(--blue); text-decoration: underline; }
-.board-controls { display: flex; align-items: center; gap: 7px; }
-.board-controls {
-  position: absolute; z-index: 1;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(var(--edge), env(safe-area-inset-right));
-}
 .cart-button, #back {
   min-height: 44px; padding-inline: 12px; border-radius: 5px;
 }
 .cart-button {
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid currentColor; color: var(--paper); font-weight: 700;
-}
-.board-controls .cart-button {
-  min-height: 60px; padding: 3px;
-  background: #193782;
 }
 .cart-sketch {
   width: clamp(50px, 9vw, 60px);

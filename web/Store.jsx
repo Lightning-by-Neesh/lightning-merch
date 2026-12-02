@@ -59,11 +59,11 @@ function Footer({ inside = false }) {
   </footer>;
 }
 
-function CartButton({ count, onClick, iconOnly = false }) {
+function CartButton({ count, onClick }) {
   const label = 'go to cart' + (count > 0 ? ` (${count})` : '');
-  return <button type="button" className="cart-button" onClick={onClick} aria-label={iconOnly ? label : undefined}>
+  return <button type="button" className="cart-button" onClick={onClick}>
     <span className="cart-sketch" aria-hidden="true" />
-    {!iconOnly && label}
+    {label}
   </button>;
 }
 
@@ -338,7 +338,6 @@ export default function Store() {
     <main id="board" tabIndex="-1" aria-labelledby="welcome" itemScope itemType="https://schema.org/OnlineStore">
       <meta itemProp="name" content="lightning merch" />
       <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
-      <div className="board-controls"><CartButton iconOnly count={count} onClick={() => open('cart')} /></div>
       {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
       <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
       {products.map(tile)}
