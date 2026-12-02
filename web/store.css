@@ -1,3 +1,35 @@
 .shop-page #root { display: contents; }
 [data-palette="red"] { --theme-accent: var(--red); --theme-origin: 8% 18%; --theme-base: var(--red-wash); }
 [data-palette="blue"] { --theme-accent: var(--blue); --theme-origin: 92% 78%; --theme-base: var(--blue-wash); }
+
+.checkout-flow {
+  width: min(650px, calc(100% - 2 * var(--edge)));
+  margin: 0 auto;
+  padding: clamp(16px, 5vw, 48px) 0 24px;
+}
+.checkout-flow > h1 { margin: 0 0 12px; color: var(--blue); font-size: clamp(34px, 6vw, 60px); line-height: 1.05; }
+.checkout-card { margin: 16px 0; padding: clamp(14px, 4vw, 26px); border: 1px solid var(--rule); }
+.checkout-card h2 { margin: 0 0 12px; font-size: 19px; }
+.checkout-card .buy { display: flex; justify-content: center; width: 100%; margin-top: 14px; text-align: center; }
+.checkout-card .buy:disabled { color: var(--muted); background: var(--rule); }
+.checkout-lines { list-style: none; padding: 0; margin: 0; }
+.checkout-lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+.checkout-lines li span:last-child { white-space: nowrap; }
+.checkout-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.checkout-form fieldset > label { display: block; margin: 12px 0 4px; color: var(--muted); }
+.checkout-form fieldset > input, .checkout-form textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule);
+  border-radius: 0; background: white; color: var(--ink); font: inherit;
+}
+.checkout-form textarea { resize: vertical; }
+.checkout-consent { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 6px; }
+.checkout-consent input { margin-top: 4px; flex: none; accent-color: var(--blue); }
+.checkout-consent a { color: var(--blue); text-decoration: underline; }
+.checkout-error { color: var(--red); }
+.receipt-code { margin: 0 0 8px; color: var(--blue); font-size: clamp(28px, 6vw, 44px); font-weight: 700; }
+.receipt-code, .copyable { user-select: all; }
+.checkout-copy { min-height: 44px; padding: 4px 12px; color: var(--blue); border: 1px solid var(--rule); }
+.checkout-copy-status { margin-inline-start: 8px; color: var(--muted); font-size: 13px; }
+.bank-details { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 8px 16px; margin-bottom: 16px; }
+.bank-details dt { color: var(--muted); }
+.bank-details dd { margin: 0; overflow-wrap: anywhere; }

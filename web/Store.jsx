@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { products, sizes } from '../lib/catalog.js';
+import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
+import { cartKey, finishRequest, saveCart } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import './store.css';
 
-const storageKey = 'lightning-merch-cart-v1';
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
 const productsById = new Map(products.map(product => [product.id, product]));
-const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR' });
-const money = amount => currency.format(amount);
 
 function route() {
   const hash = location.hash.slice(1);
@@ -17,7 +16,7 @@ function route() {
 
 function readCart() {
   try {
-    const rows = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const rows = JSON.parse(localStorage.getItem(cartKey) || '[]');
     if (!Array.isArray(rows)) return [];
     const unique = new Map();
     for (const row of rows) {
@@ -97,7 +96,7 @@ function Product({ product, browse, add }) {
   </>;
 }
 
-function Cart({ rows, edit, close }) {
+function Cart({ rows, edit, close, checkout }) {
   const count = rows.reduce((sum, row) => sum + row.qty, 0);
   const total = rows.reduce((sum, row) => sum + productsById.get(row.id).priceLkr * row.qty, 0);
   return <>
@@ -129,8 +128,7 @@ function Cart({ rows, edit, close }) {
       <aside className="cart-summary">
         <h2>Order summary</h2>
         <p className="cart-total"><span>Preview subtotal</span><strong>{money(total)}</strong></p>
-        <button type="button" className="buy" disabled aria-describedby="checkout-status">Checkout</button>
-        <p className="checkout-status" id="checkout-status">Online checkout is unavailable.</p>
+        <button type="button" className="buy" onClick={checkout}>Checkout</button>
         <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
       </aside>
     </>}
@@ -141,6 +139,7 @@ export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [theme, setTheme] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const dialog = useRef();
   const back = useRef();
   const tiles = useRef(new Map());
@@ -149,7 +148,9 @@ export default function Store() {
   const returnFocus = useRef();
   const hoverTimer = useRef();
   const object = products.find(product => product.slug === key);
-  const visible = Boolean(object || key === 'cart');
+  const checkout = key === 'checkout';
+  const confirmed = key === 'order-confirmed' && receipt;
+  const visible = Boolean(object || key === 'cart' || checkout || confirmed);
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   useEffect(() => {
@@ -159,7 +160,7 @@ export default function Store() {
       setKey(route());
     };
     const storage = event => {
-      if (event.key === storageKey || event.key === null) setCart(readCart());
+      if (event.key === cartKey || event.key === null) setCart(readCart());
     };
     hashChange();
     window.addEventListener('hashchange', hashChange);
@@ -238,7 +239,22 @@ export default function Store() {
     const rows = cart.filter(row => row !== existing);
     if (qty > 0) rows.splice(existing ? cart.indexOf(existing) : rows.length, 0, { id, size, qty });
     setCart(rows);
-    try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch { /* Cart still works in memory. */ }
+    try { saveCart(rows); } catch { /* The cart is still usable in memory. */ }
+  }
+
+  function backToCart() {
+    if (history.state?.lightning) history.back();
+    else {
+      history.replaceState(null, '', '#cart');
+      setKey('cart');
+    }
+  }
+
+  function confirmOrder(order, buyer, request) {
+    try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
+    setReceipt({ order, buyer });
+    history.replaceState(history.state, '', '#order-confirmed');
+    setKey('order-confirmed');
   }
 
   function wash(id) {
@@ -286,9 +302,15 @@ export default function Store() {
         <button id="back" ref={back} type="button" onClick={close}>← Back</button>
         {object && <div className="dialog-actions"><CartButton count={count} onClick={() => open('cart')} /></div>}
       </div>
-      <section id="panel" className={object ? 'detail' : 'cart'}>
+      <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} />}
-        {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} />}
+        {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
+        {checkout && <Checkout cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
+          items={cart.map(({ id, size, qty }) => {
+            const product = productsById.get(id);
+            return { slug: product.slug, name: product.name, size, quantity: qty, lineTotalLkr: product.priceLkr * qty };
+          })} />}
+        {confirmed && <OrderConfirmed {...receipt} close={close} />}
       </section>
       <Footer inside />
     </dialog>
