@@ -22,19 +22,14 @@ function CopyBankText({ order, disabled }) {
   const [copyState, setCopyState] = useState('');
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const total = Number(order.total_lkr).toLocaleString('en-LK');
-  const message = `Hi ${order.customer_name}, thanks for reserving with Lightning!
-Order Code: ${order.order_code}
-Items: ${order.items.map(itemText).join('; ')}
-Total: LKR ${total}
+  const message = `heyyy p cool huh, second design let’s go (the website’s not fully done yet as you prob saw but thought might as well let the bolt bolts get kits first so they don’t run out again) !!📣📣📣📣📣 to confirm the kit you reserved  transfer to this and send receipt:
 
-To confirm your order, please transfer LKR ${total} to:
-Bank: NDB Bank
+Order Code: ${order.order_code}
+Bank Name: NDB Bank
 Account Name: PowerHouse Walter (Pvt) Ltd
 Account Number: 111000419687
-Reference: ${order.order_code}
 
-Reply here with your payment slip once done.`;
+will reserve your order for a bit (24 hours) but if you can’t make the payment pls say so that someone else gets the chance to get it (make sure to put your order code in the transfer reference section)`;
 
   async function copy(event) {
     const button = event.currentTarget;
