@@ -26,7 +26,7 @@ function SizeGuide({ product, selected }) {
         {measurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
       </tr>)}</tbody>
     </table>
-    <p>lay a similar garment that fits you flat. Measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
+    <p>lay a similar garment that fits you flat. measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
   </details>;
 }
 
@@ -62,7 +62,7 @@ function Footer({ inside = false }) {
 function CartButton({ count, onClick, showIcon = false }) {
   return <button type="button" className="cart-button" onClick={onClick}>
     {showIcon && <span className="cart-sketch" aria-hidden="true" />}
-    Go to cart{count > 0 && ` (${count})`}
+    go to cart{count > 0 && ` (${count})`}
   </button>;
 }
 

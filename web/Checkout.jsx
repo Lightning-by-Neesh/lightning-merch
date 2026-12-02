@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { reserveRequest } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
-export const money = value => currency.format(value);
+export const money = value => currency.format(value).toLowerCase();
 const collectionNote = "collection at a lightning space since you're reserving before anyone else lightning space will be informed in a min.";
 
-function Review({ items, total, receipt = false }) {
+function Review({ items, total }) {
   return <section className="checkout-card" aria-label="order summary">
-    <h2>{receipt ? 'Order Summary' : 'order summary'}</h2>
+    <h2>order summary</h2>
     <ul className="checkout-lines">
       {items.map(item => <li key={item.slug + ':' + item.size}>
         <span>{item.name.toLowerCase()} · {item.size.toLowerCase()} × {item.quantity}</span>
         <span>{money(item.lineTotalLkr)}</span>
       </li>)}
     </ul>
-    <p className="cart-total"><span>{receipt ? 'Total (LKR)' : 'total (lkr)'}</span><strong>{money(total)}</strong></p>
+    <p className="cart-total"><span>total</span><strong>{money(total)}</strong></p>
     <p className="collection-note">{collectionNote}</p>
   </section>;
 }
@@ -158,7 +158,7 @@ function CopyButton({ value, label, copied }) {
     showCopied(copiedWithFallback);
   }
   return <div>
-    <button type="button" className="checkout-copy" onClick={copy}>{isCopied ? 'Copied' : label}</button>
+    <button type="button" className="checkout-copy" onClick={copy}>{isCopied ? 'copied' : label}</button>
     <span className="sr-only" role="status">{isCopied ? copied : ''}</span>
     {manual && <p className="checkout-copy-help" role="status">select the value and copy it manually.</p>}
     {manual && <textarea className="manual-copy" aria-label={label + ' text'} readOnly value={value} onFocus={event => event.target.select()} />}
@@ -167,17 +167,17 @@ function CopyButton({ value, label, copied }) {
 
 export function OrderConfirmed({ order, close }) {
   return <section className="checkout-flow final-step">
-    <h1 id="title" tabIndex={-1}>Final step</h1>
+    <h1 id="title" tabIndex={-1}>final step</h1>
     <div className="receipt-next">
       <p>your order is saved, only payment is pending to absolutely confirm this</p>
       <p>we'll text you deets make sure you screenshot your order code</p>
     </div>
-    <section className="checkout-card receipt-card" aria-label="Order Code">
-      <h2>Order Code</h2>
-      <p className="receipt-code">{order.orderCode}</p>
-      <CopyButton value={order.orderCode} label="Copy Code" copied="order code copied." />
+    <section className="checkout-card receipt-card" aria-label="order code">
+      <h2>order code</h2>
+      <p className="receipt-code">{order.orderCode.toLowerCase()}</p>
+      <CopyButton value={order.orderCode} label="copy code" copied="order code copied." />
     </section>
-    <Review receipt items={order.items} total={order.totalLkr} />
-    <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
+    <Review items={order.items} total={order.totalLkr} />
+    <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
   </section>;
 }
