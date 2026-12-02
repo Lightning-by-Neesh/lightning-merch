@@ -58,12 +58,12 @@ function Footer({ inside = false }) {
 }
 
 function CartButton({ count, onClick }) {
-  return <button type="button" className="cart-button" aria-label={`cart, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={onClick}>
-    <span className="cart-sticker" aria-hidden="true" /><b aria-hidden="true" hidden={!count}>{count}</b>
+  return <button type="button" className="cart-button" onClick={onClick}>
+    Go to cart{count > 0 && ` (${count})`}
   </button>;
 }
 
-function Product({ product, browse, add }) {
+function Product({ product, browse, add, count, openCart }) {
   const [selected, select] = useState(null);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
@@ -78,7 +78,7 @@ function Product({ product, browse, add }) {
     <div className="info">
       <h1 id="title">{product.name.toLowerCase()}</h1>
       {product.description && <p>{product.description}</p>}
-      <p className="drop-label">PRE-ORDER</p>
+      <p className="drop-label">reserve before anyone else</p>
       <p className="price">price: {money(product.priceLkr)}</p>
     </div>
     <div className="stage">
@@ -95,8 +95,8 @@ function Product({ product, browse, add }) {
           onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
       </div>}
       <nav className="piece-nav" aria-label="browse the collection">
-        <button type="button" onClick={() => browse(-1)} aria-label="previous item">←</button>
-        <button type="button" onClick={() => browse(1)} aria-label="next item">→</button>
+        <button type="button" onClick={() => browse(-1)} aria-label="previous item">previous</button>
+        <button type="button" onClick={() => browse(1)} aria-label="next item">next</button>
       </nav>
     </div>
     <div className="order">
@@ -112,10 +112,11 @@ function Product({ product, browse, add }) {
           return;
         }
         const quantity = add(product.id, selected, 1);
-        setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved ✓');
+        setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved');
         feedback.current = setTimeout(() => setFeedbackText(''), 1800);
-      }}>{feedbackText === 'saved ✓' ? feedbackText : 'add to cart'}</button>
-      <p className="product-feedback" role="status">{feedbackText === 'saved ✓' ? '' : feedbackText}</p>
+      }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
+      <p className="product-feedback" role="status">{feedbackText === 'saved' ? '' : feedbackText}</p>
+      <CartButton count={count} onClick={openCart} />
       <SizeGuide product={product} selected={selected} />
     </div>
   </>;
@@ -141,11 +142,11 @@ function Cart({ rows, edit, close, checkout }) {
               <small>{money(product.priceLkr * qty)}</small>
             </div>
             <div className="actions">
-              <button type="button" aria-label={'decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>−</button>
+              <button type="button" aria-label={'decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>-</button>
               <span aria-label={'quantity ' + qty}>{qty}</span>
               <button type="button" aria-label={'increase quantity for ' + label}
                 disabled={qty >= 20} onClick={() => edit(id, size, 1)}>+</button>
-              <button type="button" aria-label={'remove ' + label} onClick={() => edit(id, size, null)}>×</button>
+              <button type="button" aria-label={'remove ' + label} onClick={() => edit(id, size, null)}>remove</button>
             </div>
           </li>;
         })}
@@ -154,7 +155,7 @@ function Cart({ rows, edit, close, checkout }) {
         <h2>order summary</h2>
         <p className="cart-total"><span>subtotal</span><strong>{money(total)}</strong></p>
         <button type="button" className="buy" onClick={checkout}>checkout</button>
-        <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
+        <button type="button" className="continue-link" onClick={close}>keep browsing</button>
       </aside>
     </>}
   </>;
@@ -211,7 +212,7 @@ export default function Store() {
         surface.querySelector(`.piece-nav button:${navigation.current < 0 ? 'first' : 'last'}-child`)?.focus({ preventScroll: true });
         navigation.current = null;
       } else {
-        back.current.focus({ preventScroll: true });
+        (back.current || surface.querySelector('#title'))?.focus({ preventScroll: true });
       }
       const target = surface.querySelector('.hero.illustration');
       if (opening.current && target) {
@@ -247,7 +248,13 @@ export default function Store() {
 
   function close() {
     if (busyRef.current) return;
-    if (confirmed) { clearReceipt(); setReceipt(null); }
+    if (confirmed) {
+      clearReceipt();
+      setReceipt(null);
+      history.replaceState(null, '', location.pathname + location.search);
+      setKey('');
+      return;
+    }
     const source = tiles.current.get(object?.id)?.querySelector('.art');
     if (source && !motionsOff.matches) opening.current = {
       source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
@@ -324,7 +331,7 @@ export default function Store() {
     <a className="skip" href="#board">skip to collection</a>
     <main id="board" tabIndex="-1" aria-labelledby="welcome">
       <div className="board-controls"><CartButton count={count} onClick={() => open('cart')} /></div>
-      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order confirmation</button>}
+      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
       <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
       {products.map(tile)}
     </main>
@@ -336,12 +343,11 @@ export default function Store() {
         event.preventDefault();
         browse(event.key === 'ArrowLeft' ? -1 : 1);
       }}>
-      <div className="dialog-bar">
-        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>← back</button>
-        {object && <div className="dialog-actions"><CartButton count={count} onClick={() => open('cart')} /></div>}
-      </div>
+      {!confirmed && <div className="dialog-bar">
+        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>
+      </div>}
       <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
-        {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} />}
+        {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} count={count} openCart={() => open('cart')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
         {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
@@ -350,7 +356,7 @@ export default function Store() {
           })} />}
         {confirmed && <OrderConfirmed {...receipt} close={close} />}
       </section>
-      <Footer inside />
+      {!confirmed && <Footer inside />}
     </dialog>
   </>;
 }
