@@ -33,3 +33,6 @@
 .bank-details { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 8px 16px; margin-bottom: 16px; }
 .bank-details dt { color: var(--muted); }
 .bank-details dd { margin: 0; overflow-wrap: anywhere; }
+
+.checkout-consent input { min-width: 24px; min-height: 24px; }
+.checkout-consent label { display: inline-block; min-height: 44px; cursor: pointer; }

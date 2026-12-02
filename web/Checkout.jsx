@@ -21,10 +21,11 @@ function Review({ items, total }) {
       </li>)}
     </ul>
     <p className="cart-total"><span>Total (LKR)</span><strong>{money(total)}</strong></p>
+    <p>Free islandwide delivery. All prices and totals are in LKR. Pay by NDB Bank transfer to PowerHouse Walter (Pvt) Ltd, then send your payment slip on WhatsApp for verification.</p>
   </section>;
 }
 
-export function Checkout({ cart, items, readCart, confirmed, backToCart }) {
+export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy }) {
   const [submitting, setSubmitting] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
@@ -37,13 +38,14 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart }) {
 
     const fields = new FormData(event.currentTarget);
     const buyer = {
-      customerName: fields.get('customerName').trim(),
-      phone: fields.get('phone').trim(),
-      email: fields.get('email').trim(),
+      customerName: fields.get('customerName').replace(/[\r\n]/g, '').trim(),
+      phone: fields.get('phone').replace(/[\r\n]/g, '').trim(),
+      email: fields.get('email').replace(/[\r\n]/g, '').trim(),
       residentialAddress: fields.get('residentialAddress').trim()
     };
     inFlight.current = true;
     setSubmitting(true);
+    onBusy(true);
     setError('');
     try {
       const request = await reserveRequest(cart, readCart);
@@ -68,6 +70,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart }) {
     } finally {
       inFlight.current = false;
       setSubmitting(false);
+      onBusy(false);
     }
   }
 
@@ -144,11 +147,11 @@ export function OrderConfirmed({ order, buyer, close }) {
     `Lightning order ${order.orderCode}`,
     ...order.items.map(item => `${item.name} · Size ${item.size} × ${item.quantity} · ${money(item.lineTotalLkr)}`),
     `Total (LKR): ${money(order.totalLkr)}`,
-    '',
+    ...(buyer ? ['',
     `Full Name: ${buyer.customerName}`,
     `Phone: ${buyer.phone}`,
     `Email: ${buyer.email}`,
-    `Residential Address: ${buyer.residentialAddress}`
+     `Residential Address: ${buyer.residentialAddress}`] : [])
   ].join('\n');
   const whatsappUrl = `https://wa.me/${payments.whatsapp}?text=${encodeURIComponent(message)}`;
 

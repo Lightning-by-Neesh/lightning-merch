@@ -284,9 +284,6 @@ dialog.is-themed .cart-button:focus-visible { outline-color: var(--blue); }
 .cart-total strong { color: var(--ink); text-align: right; }
 .cart-summary .buy { width: 100%; margin-top: 14px; }
 .cart-summary .buy:disabled { color: var(--muted); background: var(--rule); }
-.checkout-status {
-  margin: 10px 0 0; color: var(--muted); font: 400 12px/1.5 var(--type);
-}
 .continue-link {
   display: inline-flex; align-items: center; min-height: 44px; margin-top: 5px;
   color: var(--blue); font: 400 12px/1.5 var(--type);

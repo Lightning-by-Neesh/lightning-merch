@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import { products, sizes } from '../lib/catalog.js';
 
@@ -31,9 +33,13 @@ function validateOrder(payload) {
   if (typeof payload.requestId !== 'string' || !uuidPattern.test(payload.requestId)) {
     throw new OrderError(400, 'The checkout session is invalid. Return to your cart and try again.');
   }
-  const customerName = requiredText(payload.customerName, 2, 120, 'full name');
-  const phone = requiredText(payload.phone, 7, 30, 'phone number');
-  const email = requiredText(payload.email, 3, 254, 'email address');
+  const cleanLine = value => typeof value === 'string' ? value.replace(/[\r\n]/g, '') : value;
+  const customerName = requiredText(cleanLine(payload.customerName), 2, 120, 'full name');
+  const phone = requiredText(cleanLine(payload.phone), 7, 30, 'phone number');
+  const email = requiredText(cleanLine(payload.email), 3, 254, 'email address');
+  if (!/^[+\d ()-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) {
+    throw new OrderError(400, 'Enter a phone number containing 7 to 15 digits.');
+  }
   if (!emailPattern.test(email)) throw new OrderError(400, 'Enter a valid email address.');
   const residentialAddress = requiredText(payload.residentialAddress, 5, 500, 'residential address');
   if (payload.consentGiven !== true) throw new OrderError(400, 'Please give your consent before placing an order.');
@@ -113,7 +119,16 @@ export default async function handler(request, response) {
 
   let payload;
   try {
-    payload = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
+    const declaredLength = Number(request.headers['content-length']);
+    if (declaredLength > 16384) return response.status(413).json({ error: 'Your order details are too long. Please shorten them and try again.' });
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of request) {
+      bytes += Buffer.byteLength(chunk);
+      if (bytes > 16384) return response.status(413).json({ error: 'Your order details are too long. Please shorten them and try again.' });
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
     return response.status(400).json({ error: 'The order details could not be read.' });
   }
@@ -123,6 +138,16 @@ export default async function handler(request, response) {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !key) return response.status(503).json({ error: 'Checkout is temporarily unavailable.' });
     client ||= createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+    const forwarded = request.headers['x-vercel-forwarded-for'] || request.headers['x-forwarded-for'] || request.socket?.remoteAddress || '';
+    const ip = String(forwarded).split(',')[0].trim();
+    if (!isIP(ip)) return response.status(400).json({ error: 'We could not verify your connection. Please try again.' });
+    const ipHash = createHmac('sha256', key).update(ip).digest('hex');
+    const { data: allowed, error: limitError } = await client.rpc('check_order_rate_limit', { p_ip_hash: ipHash });
+    if (limitError) throw limitError;
+    if (allowed !== true) {
+      response.setHeader('Retry-After', '900');
+      return response.status(429).json({ error: 'Too many order attempts. Please wait 15 minutes and try again.' });
+    }
     const { status, summary } = await createOrder(client, payload);
     return response.status(status).json(summary);
   } catch (error) {
@@ -131,3 +156,5 @@ export default async function handler(request, response) {
     return response.status(500).json({ error: 'We could not confirm your order. Try again with the same details.' });
   }
 }
+
+export const config = { api: { bodyParser: false } };

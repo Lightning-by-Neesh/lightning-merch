@@ -1,4 +1,7 @@
 const requestKey = 'lightning-merch-checkout-v1';
+let memoryRequest = null;
+let storageAvailable = true;
+let memoryCart = [];
 export const cartKey = 'lightning-merch-cart-v1';
 
 function snapshot(cart) {
@@ -8,21 +11,23 @@ function snapshot(cart) {
 
 function pendingRequest() {
   try {
-    return JSON.parse(localStorage.getItem(requestKey));
-  } catch (error) {
-    if (error instanceof SyntaxError) return null;
-    throw error;
+    return JSON.parse(localStorage.getItem(requestKey)) || memoryRequest;
+  } catch {
+    storageAvailable = false;
+    return memoryRequest;
   }
 }
 
 function saveRequest(cartSnapshot) {
   const request = { snapshot: cartSnapshot, id: crypto.randomUUID() };
-  localStorage.setItem(requestKey, JSON.stringify(request));
+  memoryRequest = request;
+  try { localStorage.setItem(requestKey, JSON.stringify(request)); } catch { storageAvailable = false; }
   return request;
 }
 
 export function saveCart(cart) {
-  localStorage.setItem(cartKey, JSON.stringify(cart));
+  memoryCart = cart;
+  try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { storageAvailable = false; }
   const request = pendingRequest();
   if (request && request.snapshot !== snapshot(cart)) saveRequest(snapshot(cart));
 }
@@ -30,7 +35,8 @@ export function saveCart(cart) {
 export async function reserveRequest(cart, readCart) {
   const reserve = () => {
     const cartSnapshot = snapshot(cart);
-    if (snapshot(readCart()) !== cartSnapshot) {
+    pendingRequest();
+    if (storageAvailable && snapshot(readCart()) !== cartSnapshot) {
       throw new Error('Your cart changed or could not be saved. Review it and try again.');
     }
     const request = pendingRequest();
@@ -41,10 +47,30 @@ export async function reserveRequest(cart, readCart) {
 }
 
 export function finishRequest(request, readCart) {
-  const currentCart = readCart();
+  const currentCart = storageAvailable ? readCart() : memoryCart;
   if (pendingRequest()?.id !== request.id) return currentCart;
   const matches = snapshot(currentCart) === request.snapshot;
-  if (matches) localStorage.removeItem(cartKey);
-  localStorage.removeItem(requestKey);
+  try {
+    if (matches) localStorage.removeItem(cartKey);
+    localStorage.removeItem(requestKey);
+  } catch { storageAvailable = false; }
+  memoryRequest = null;
+  if (matches) memoryCart = [];
   return matches ? [] : currentCart;
+}
+
+
+const receiptKey = 'lightning-merch-receipt-v1';
+export function saveReceipt(order) {
+  const { orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt } = order;
+  try {
+    sessionStorage.setItem(receiptKey, JSON.stringify({ orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt }));
+  } catch { /* Confirmation remains available in memory. */ }
+}
+export function readReceipt() {
+  try {
+    const order = JSON.parse(sessionStorage.getItem(receiptKey));
+    return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) &&
+      Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order } : null;
+  } catch { return null; }
 }

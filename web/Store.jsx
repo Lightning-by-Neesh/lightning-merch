@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
-import { cartKey, finishRequest, saveCart } from './checkout-session.js';
+import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import './store.css';
 
@@ -22,7 +22,7 @@ function readCart() {
     for (const row of rows) {
       if (!row || !productsById.has(row.id) || !sizes.includes(row.size) || !Number.isSafeInteger(row.qty) || row.qty < 1) continue;
       const key = row.id + ':' + row.size;
-      unique.set(key, { id: row.id, size: row.size, qty: Math.min(Number.MAX_SAFE_INTEGER, row.qty + (unique.get(key)?.qty || 0)) });
+      unique.set(key, { id: row.id, size: row.size, qty: Math.min(20, row.qty + (unique.get(key)?.qty || 0)) });
     }
     return [...unique.values()];
   } catch {
@@ -59,7 +59,7 @@ function Product({ product, browse, add }) {
       <h1 id="title">{product.name}</h1>
       {product.description && <p>{product.description}</p>}
       <p className="drop-label">Pre-order</p>
-      <p className="price">Preview price: {money(product.priceLkr)}</p>
+      <p className="price">Price: {money(product.priceLkr)}</p>
     </div>
     <div className="stage">
       <figure className="media-frame">
@@ -119,7 +119,7 @@ function Cart({ rows, edit, close, checkout }) {
               <button type="button" aria-label={'Decrease quantity for ' + label} onClick={() => edit(id, size, -1)}>−</button>
               <span aria-label={'Quantity ' + qty}>{qty}</span>
               <button type="button" aria-label={'Increase quantity for ' + label}
-                onClick={() => edit(id, size, 1)}>+</button>
+                disabled={qty >= 20} onClick={() => edit(id, size, 1)}>+</button>
               <button type="button" aria-label={'Remove ' + label} onClick={() => edit(id, size, null)}>×</button>
             </div>
           </li>;
@@ -127,7 +127,7 @@ function Cart({ rows, edit, close, checkout }) {
       </ul>
       <aside className="cart-summary">
         <h2>Order summary</h2>
-        <p className="cart-total"><span>Preview subtotal</span><strong>{money(total)}</strong></p>
+        <p className="cart-total"><span>Subtotal</span><strong>{money(total)}</strong></p>
         <button type="button" className="buy" onClick={checkout}>Checkout</button>
         <button type="button" className="continue-link" onClick={close}>← Keep browsing</button>
       </aside>
@@ -139,7 +139,9 @@ export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [theme, setTheme] = useState(null);
-  const [receipt, setReceipt] = useState(null);
+  const [receipt, setReceipt] = useState(readReceipt);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const dialog = useRef();
   const back = useRef();
   const tiles = useRef(new Map());
@@ -214,6 +216,7 @@ export default function Store() {
   }
 
   function close() {
+    if (busyRef.current) return;
     const source = tiles.current.get(object?.id)?.querySelector('.art');
     if (source && !motionsOff.matches) opening.current = {
       source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
@@ -235,7 +238,7 @@ export default function Store() {
 
   function changeQuantity(id, size, change) {
     const existing = cart.find(row => row.id === id && row.size === size);
-    const qty = change === null ? 0 : Math.min(Number.MAX_SAFE_INTEGER, (existing?.qty || 0) + change);
+    const qty = change === null ? 0 : Math.min(20, (existing?.qty || 0) + change);
     const rows = cart.filter(row => row !== existing);
     if (qty > 0) rows.splice(existing ? cart.indexOf(existing) : rows.length, 0, { id, size, qty });
     setCart(rows);
@@ -252,6 +255,7 @@ export default function Store() {
 
   function confirmOrder(order, buyer, request) {
     try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
+    saveReceipt(order);
     setReceipt({ order, buyer });
     history.replaceState(history.state, '', '#order-confirmed');
     setKey('order-confirmed');
@@ -299,13 +303,13 @@ export default function Store() {
         browse(event.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="dialog-bar">
-        <button id="back" ref={back} type="button" onClick={close}>← Back</button>
+        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>← Back</button>
         {object && <div className="dialog-actions"><CartButton count={count} onClick={() => open('cart')} /></div>}
       </div>
       <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
-        {checkout && <Checkout cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
+        {checkout && <Checkout onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
             const product = productsById.get(id);
             return { slug: product.slug, name: product.name, size, quantity: qty, lineTotalLkr: product.priceLkr * qty };
