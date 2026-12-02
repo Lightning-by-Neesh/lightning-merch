@@ -24,7 +24,7 @@ function SizeGuide({ product, selected }) {
         {measurements[size].map((measurement, index) => <td key={index}>{measurement}</td>)}
       </tr>)}</tbody>
     </table>
-    <p>lay a similar garment that fits you flat. measure across the chest from armpit to armpit, and measure length from the highest point of the shoulder to the bottom hem.</p>
+    <p>lay a similar garment that fits you flat. Measure across chest and measure length from the highest point of the shoulder to the bottom hem.</p>
   </details>;
 }
 
