@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
-const pages = ['index.html', 'admin/index.html', 'info/contact.html', 'info/delivery-returns.html', 'info/privacy.html', 'info/terms.html'];
+const pages = ['index.html', 'admin/index.html', 'about/index.html', 'info/contact.html', 'info/delivery-returns.html', 'info/privacy.html', 'info/terms.html'];
 
 export default defineConfig({
   appType: 'mpa',
