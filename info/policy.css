@@ -84,28 +84,3 @@
   vertical-align: top;
 }
 .policy-table-scroll thead { background: var(--blue-wash); }
-
-.about-page address { font-style: normal; margin-bottom: 12px; }
-.about-kits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.about-kits figure { margin: 0; }
-.about-kits img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: contain;
-  padding: 14%;
-  background: linear-gradient(145deg, #315cd1, #193782);
-  border-radius: 8px;
-}
-.about-kits figcaption { padding: 10px 0; font-weight: 700; }
-
-.about-page .about-statement {
-  font-size: clamp(2rem, 4.5vw, 3.6rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--blue);
-}
-.about-page .about-shop { display: inline-flex; margin-top: 16px; min-height: 44px; align-items: center; font-weight: 700; }
-.about-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
-.about-photos img { display: block; width: 100%; height: auto; border-radius: 8px; }
