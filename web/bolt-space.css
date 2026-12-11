@@ -1,4 +1,15 @@
-.bolt-document { background: #040a1f; }
+.bolt-document { background: #040a1f; color-scheme: dark; }
+.bolt-document .shop-page > #root > dialog { color-scheme: light; }
+.bolt-document body::before, .bolt-document body::after {
+  content: '';
+  position: fixed;
+  inset-inline: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: #040a1f;
+}
+.bolt-document body::before { top: 0; height: env(safe-area-inset-top); }
+.bolt-document body::after { bottom: 0; height: env(safe-area-inset-bottom); }
 .bolt-site {
   --crimson: #ef514e;
   --ice: #c8d7ff;
@@ -185,15 +196,15 @@
   place-items: center;
   min-width: 124px;
   min-height: 58px;
-  padding-left: .26em;
+  padding-left: .23em;
   color: white;
   font-size: clamp(20px, 3vw, 30px);
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: .26em;
+  letter-spacing: .23em;
   text-transform: uppercase;
   text-decoration: none;
-  text-shadow: 0 0 22px #a9caff65;
+  text-shadow: 0 1px 9px #050f37, 0 0 18px #a9caff52;
   transition: color .2s ease, text-shadow .24s ease;
 }
 .bolt-enter:is(:hover, :focus-visible) {

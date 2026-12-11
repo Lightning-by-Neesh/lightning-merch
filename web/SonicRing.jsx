@@ -72,6 +72,7 @@ export default function SonicRing({ view, pulse }) {
     const canvas = surface.current;
     let renderer;
     let canvasInitialized = false;
+    let cancelWarmup;
     let frame;
     let lastTime = 0;
     let time = 0;
@@ -118,13 +119,15 @@ export default function SonicRing({ view, pulse }) {
       spacePose.push(1);
       pose ??= ringPose(currentView, width <= 760, spacePose);
       // The full-screen shader shades every pixel, so cap its backing resolution on retina displays.
-      const ratio = Math.min(devicePixelRatio, 1.5, 1080 / Math.max(width, height, 1));
+      const compact = width <= 760;
+      const ratio = Math.min(devicePixelRatio, compact ? 1.2 : 1.5, (compact ? 760 : 1080) / Math.max(width, height, 1));
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       refresh();
     }
 
     function initialize() {
+      cancelWarmup?.();
       canvasInitialized = true;
       renderer = createRenderer(canvas);
       layer.classList.toggle('has-webgl', Boolean(renderer));
@@ -161,6 +164,15 @@ export default function SonicRing({ view, pulse }) {
       refresh();
     };
     resize();
+    if (currentView === 'entry') {
+      if ('requestIdleCallback' in window) {
+        const idle = window.requestIdleCallback(initialize, { timeout: 400 });
+        cancelWarmup = () => window.cancelIdleCallback(idle);
+      } else {
+        const timer = setTimeout(initialize, 100);
+        cancelWarmup = () => clearTimeout(timer);
+      }
+    }
     canvas.addEventListener('webglcontextlost', loseContext);
     canvas.addEventListener('webglcontextrestored', initialize);
     window.addEventListener('pointermove', track);
@@ -171,6 +183,7 @@ export default function SonicRing({ view, pulse }) {
     observer.observe(layer);
 
     return () => {
+      cancelWarmup?.();
       cancelAnimationFrame(frame);
       renderer?.dispose();
       observer.disconnect();
