@@ -33,8 +33,6 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       }
     }}>
     <SonicRing view={view} pulse={pulse} />
-    {showLaunch && <div className="entry-reveal" aria-hidden="true"
-      onAnimationEnd={event => { if (event.animationName === 'entry-reveal') setLaunching(false); }} />}
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
       {inside && link('bolt-space', <><span aria-hidden="true">←</span> back</>, 'bolt-nav-link bolt-back')}
@@ -46,12 +44,10 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     <main className="bolt-main" id="main-content" ref={main}>
       <section className="bolt-layer bolt-entry" data-active={view === 'entry'} inert={view !== 'entry'} aria-labelledby="entry-title">
         <h1 id="entry-title" className="sr-only" tabIndex="-1">bolt space.</h1>
-        <div className="entry-console">
-          {link('bolt-space', 'enter', 'bolt-enter')}
-        </div>
+        {link('bolt-space', 'enter', 'bolt-enter')}
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
-        <div className="welcome-content">
+        <div className="welcome-content" onAnimationEnd={event => { if (event.animationName === 'entry-wordmark') setLaunching(false); }}>
           <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Bolt Space">
             {link('spaces', 'spaces', 'bolt-pill')}

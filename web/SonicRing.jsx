@@ -57,7 +57,7 @@ function createRenderer(canvas) {
 function ringPose(view, compact, spacePose) {
   if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
-  if (view === 'entry') return [.5, compact ? .45 : .5, .8, 0, 0];
+  if (view === 'entry') return [.5, .5, .12, 0, 0];
   if (view === 'about') return [.5, .5, 1.23, .23, 0];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
 }
@@ -96,7 +96,8 @@ export default function SonicRing({ view, pulse }) {
         return;
       }
       const amount = 1 - Math.exp(-9 * dt);
-      pose = pose.map((value, index) => value + (target[index] - value) * amount);
+      const ringAmount = currentView === 'bolt-space' ? 1 - Math.exp(-4.8 * dt) : amount;
+      pose = pose.map((value, index) => value + (target[index] - value) * ringAmount);
       pointer.forEach((value, index) => { pointer[index] = value + (destination[index] - value) * amount; });
       time += dt;
       pulseAge += dt;
