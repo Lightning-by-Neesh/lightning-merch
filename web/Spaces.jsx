@@ -105,6 +105,7 @@ export default function Spaces({ active, onPulse }) {
   const [selected, setSelected] = useState(() => next < 0 ? spaces.length - 1 : next);
   const [showPass, setShowPass] = useState(false);
   const [passes, setPasses] = useState(readPasses);
+  const title = useRef();
   const swipe = useRef();
   const lastWheel = useRef(0);
   const space = spaces[selected];
@@ -157,17 +158,25 @@ export default function Spaces({ active, onPulse }) {
       lastWheel.current = now;
       select(selected + Math.sign(event.deltaX));
     }}>
-    <div className="space-orbits" aria-hidden="true">
+    <h1 id="spaces-title" className="sr-only" tabIndex="-1" ref={title}>spaces</h1>
+    <div className="space-orbits">
       {spaces.map((event, index) => {
         const offset = index - selected;
-        const preview = offset !== 0 && offset >= -2 && offset <= 3;
-        return <span key={event.id} className="space-orbit"
-          style={{ '--orbit-offset': offset, '--orbit-distance': Math.abs(offset) }}
-          data-past={offset < 0} data-preview={preview} />;
+        const distance = Math.abs(offset);
+        const adjacent = distance === 1;
+        return <button key={event.id} type="button" className="space-orbit"
+          style={{ '--orbit-offset': offset, '--orbit-distance': distance }}
+          data-past={offset < 0} data-preview={offset !== 0 && offset >= -2 && offset <= 3} data-current={offset === 0}
+          disabled={!adjacent} aria-hidden={!adjacent} aria-label={event.name + ' on ' + event.date}
+          onClick={() => {
+            select(index);
+            title.current.focus({ preventScroll: true });
+          }}>
+          <span className="space-orbit-shape" aria-hidden="true">{event.date}</span>
+        </button>;
       })}
     </div>
-    <div className="space-feature">
-      <h1 id="spaces-title" tabIndex="-1">spaces<span>.</span></h1>
+    <div className="space-orbit-details">
       <div aria-live="polite">
         <div className="space-event" key={space.id}>
           <p className="space-event-status" data-past={past}>{past ? 'past space' : selected === next ? 'next space' : 'upcoming'}</p>
@@ -177,25 +186,17 @@ export default function Spaces({ active, onPulse }) {
         </div>
       </div>
       <div className="space-event-actions">
-        {(!past || passes[space.id]) && <button type="button" className="bolt-pill space-reserve" onClick={() => setShowPass(true)}>
+        {(!past || passes[space.id]) && <button type="button" className="space-link space-reserve" onClick={() => setShowPass(true)}>
           {passes[space.id] ? 'view space pass' : 'reserve spot'}
         </button>}
-        {past && !passes[space.id] && next >= 0 && <button type="button" className="bolt-pill space-reserve" onClick={() => select(next)}>
+        {past && !passes[space.id] && next >= 0 && <button type="button" className="space-link space-reserve" onClick={() => {
+          select(next);
+          title.current.focus({ preventScroll: true });
+        }}>
           back to next space
         </button>}
       </div>
     </div>
-    <nav className="space-calendar" aria-labelledby="space-calendar-title">
-      <h2 id="space-calendar-title">run calendar</h2>
-      <div className="space-date-list">
-        {spaces.map((event, index) => <button type="button" className="space-date-option" key={event.id}
-          aria-label={event.name + ' on ' + event.date} aria-current={index === selected ? 'step' : undefined}
-          onClick={() => select(index)}>
-          <time dateTime={event.startsAt}>{event.date}</time>
-          <span>{event.name}</span>
-        </button>)}
-      </div>
-    </nav>
     {active && showPass && <SpacePass space={space} pass={passes[space.id]} close={() => setShowPass(false)} save={savePass} />}
   </div>;
 }
