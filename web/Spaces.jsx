@@ -100,7 +100,7 @@ function SpacePass({ space, pass, close, save }) {
   </dialog>;
 }
 
-export default function Spaces({ active, onPulse }) {
+export default function Spaces({ active }) {
   const next = spaces.findIndex(space => Date.parse(space.startsAt) > Date.now());
   const [selected, setSelected] = useState(() => next < 0 ? spaces.length - 1 : next);
   const [showPass, setShowPass] = useState(false);
@@ -119,7 +119,6 @@ export default function Spaces({ active, onPulse }) {
     const target = Math.max(0, Math.min(spaces.length - 1, index));
     if (selected === target) return;
     setSelected(target);
-    onPulse();
   }
 
   function savePass(id, pass) {

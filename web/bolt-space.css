@@ -83,10 +83,15 @@
   animation: ring-reflection 28s linear infinite;
 }
 @keyframes ring-reflection { to { rotate: 1turn; } }
-[data-view="entry"] .sonic-fallback { top: 50%; scale: .12; opacity: 0; }
+[data-view="entry"] .sonic-canvas, [data-view="entry"] .sonic-fallback {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+[data-view="entry"] .sonic-fallback { top: 50%; scale: .12; }
 [data-view="bolt-space"] .sonic-fallback { transition-duration: .75s; }
 [data-view="kits"] .sonic-fallback { scale: 1.36; opacity: 0; transition-duration: .66s; }
-[data-view="about"] .sonic-fallback { scale: 1.23; opacity: .27; }
+[data-view="about"] .sonic-fallback { scale: 1.23; opacity: 0; }
 [data-view="spaces"] .sonic-fallback {
   top: calc(100% * var(--space-y));
   left: calc(100% * var(--space-x));

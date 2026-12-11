@@ -8,9 +8,7 @@ const navigation = ['spaces', 'kits', 'about'];
 
 export default function BoltSpace({ view, navigate, children, footer, kitPalette }) {
   const main = useRef();
-  const [pulse, setPulse] = useState(0);
   const [launching, setLaunching] = useState(false);
-  const ripple = () => setPulse(value => value + 1);
   const inside = view !== 'entry' && view !== 'bolt-space';
   const showLaunch = launching && view === 'bolt-space';
 
@@ -32,7 +30,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         navigate(event, inside ? 'bolt-space' : 'entry');
       }
     }}>
-    <SonicRing view={view} pulse={pulse} />
+    <SonicRing view={view} />
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
       {inside && link('bolt-space', <><span aria-hidden="true">←</span> back</>, 'bolt-nav-link bolt-back')}
@@ -56,7 +54,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         </div>
       </section>
       <section className="bolt-layer bolt-spaces" data-active={view === 'spaces'} inert={view !== 'spaces'} aria-labelledby="spaces-title">
-        <Spaces active={view === 'spaces'} onPulse={ripple} />
+        <Spaces active={view === 'spaces'} />
       </section>
       <section className="bolt-layer bolt-kits" data-active={view === 'kits'} data-kit-palette={kitPalette}
         inert={view !== 'kits'} aria-labelledby="kits-title">

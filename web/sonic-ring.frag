@@ -6,7 +6,6 @@ uniform vec2 uMouse;
 uniform vec2 uCenter;
 uniform float uScale;
 uniform float uRingAlpha;
-uniform float uPulseAge;
 uniform float uSpacesOpen;
 
 #define PI 3.14159265359
@@ -71,15 +70,6 @@ void main() {
   float mouseAng = atan(-uMouse.y, uMouse.x);
   float mouseInf = clamp(length(uMouse) * 2.2, 0.0, 1.0);
 
-  // Skip the expensive chrome lighting for pixels far from the ring.
-  if (r < baseR * 0.72 || r > baseR * 1.17) {
-    float interior = (1.0 - smoothstep(baseR * 0.15, baseR * 0.87, r)) * uSpacesOpen;
-    float p = min(uPulseAge / 1.35, 1.0);
-    float wave = exp(-abs(r - baseR * (1.0 + p * 0.62)) / 0.0038) * (1.0 - p) * 0.44 * uSpacesOpen;
-    gl_FragColor = vec4(vec3(0.015, 0.038, 0.12) + vec3(0.86, 0.92, 1.0) * wave,
-      (interior * 0.36 + wave) * uRingAlpha);
-    return;
-  }
   vec2 prof = getSonicProfile(ang, uTime, mouseAng, mouseInf, uSpacesOpen);
   float outerR = baseR * prof.x;
   float innerR = baseR * 0.855;
@@ -88,6 +78,11 @@ void main() {
   float innerFeather = mix(0.012, aa, uSpacesOpen);
   float ringMask = (1.0 - smoothstep(outerR - aa, outerR + aa, r)) *
     smoothstep(innerR - innerFeather, innerR + innerFeather, r);
+
+  if (ringMask <= 0.0) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
 
   float eps = 0.0022;
   float hC = evalRingHeight(r, ang, innerR, baseR, uTime, mouseAng, mouseInf, uSpacesOpen);
@@ -106,45 +101,5 @@ void main() {
   float fresnel = pow(max(1.0 - max(N.z, 0.0), 0.0001), 2.4);
   chromeCol += vec3(0.88, 0.94, 1.0) * fresnel * 0.54;
 
-  vec3 col = vec3(0.0);
-  float alpha = 0.0;
-
-  // Shade the inside of the ring on Spaces so the event details stay readable.
-  float interior = (1.0 - smoothstep(innerR * 0.15, innerR * 1.02, r)) * uSpacesOpen;
-  col += vec3(0.015, 0.038, 0.12) * interior * 0.62;
-  alpha += interior * 0.36;
-
-  // Molded 3D liquid-chrome torus
-  col = mix(col, chromeCol, ringMask * 0.95);
-  alpha = max(alpha, ringMask * 0.95);
-
-  // Crisp specular outer & inner bevel rims
-  float distOuter = abs(r - outerR);
-  float distInner = abs(r - innerR);
-  float outerRim = exp(-distOuter / 0.00145) * (0.72 + 0.28 * N.y);
-  float innerRim = exp(-distInner / 0.00125) * 0.45 * uSpacesOpen;
-  col += vec3(0.95, 0.98, 1.0) * (outerRim + innerRim);
-  alpha = max(alpha, clamp(outerRim + innerRim, 0.0, 1.0));
-
-  // Volumetric navy-silver corona halo
-  float distOutside = max(r - outerR, 0.0);
-  float halo = exp(-distOutside / 0.022) * 0.30 * mix(smoothstep(innerR - 0.02, innerR + 0.018, r), 1.0, uSpacesOpen);
-  col += vec3(0.45, 0.64, 1.0) * halo;
-  alpha = max(alpha, halo * 0.65);
-
-  // Orbiting Lightning Crimson laser arc along outer edge
-  float laserArc = exp(-distOuter / 0.0022) * pulseSweep * 0.94;
-  col += vec3(0.902, 0.180, 0.145) * laserArc;
-  alpha = max(alpha, laserArc * 0.9);
-
-  // Subtle shockwave pulse on tap
-  if (uSpacesOpen > 0.0 && uPulseAge < 1.35) {
-    float p = uPulseAge / 1.35;
-    float echoR = baseR * (1.0 + p * 0.62);
-    float wave = exp(-abs(r - echoR) / 0.0038) * (1.0 - p) * 0.44 * uSpacesOpen;
-    col += vec3(0.86, 0.92, 1.0) * wave;
-    alpha = max(alpha, wave);
-  }
-
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), clamp(alpha * uRingAlpha, 0.0, 1.0));
+  gl_FragColor = vec4(clamp(chromeCol, 0.0, 1.0), ringMask * uRingAlpha);
 }
