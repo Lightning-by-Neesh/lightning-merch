@@ -1,6 +1,6 @@
 # Lightning
 
-Bolt Space is a React and Vite storefront for the Lightning tee and tank. It uses a local catalog and saves the cart in the browser. Checkout records an order in Supabase and gives the buyer bank transfer details and a WhatsApp handoff.
+Bolt Space is a React and Vite site with a running timeline and a storefront for the Lightning tee and tank at `/#kits`. It uses a local catalog and saves the cart in the browser. Checkout records an order in Supabase and gives the buyer bank transfer details and a WhatsApp handoff.
 
 ## Develop and verify
 
@@ -26,6 +26,8 @@ Use the Vite preset. Vite builds the storefront and the four information pages t
 4. Review LKR prices in `lib/catalog.js` before each drop.
 
 Use `vercel dev` with the Supabase environment configured to exercise checkout locally. The Vite preview serves the static build.
+
+Space Pass reservations use the same Supabase environment and are saved by `/api/space-passes`. Apply `supabase/migrations/005_cgnat_rate_limit.sql` and `supabase/migrations/007_space_passes.sql` before enabling the route. Update the running calendar in `lib/spaces.js`; registration closes at each listed start time.
 
 ## Admin and Sheets
 

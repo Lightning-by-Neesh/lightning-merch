@@ -38,7 +38,10 @@ export function stickerPose(node, source = node) {
   if (!node || !source?.naturalWidth) return null;
   const bounds = node.getBoundingClientRect();
   if (!bounds.width || bounds.bottom < 0 || bounds.top > innerHeight) return null;
-  const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+  let matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+  if (node.classList.contains('art')) {
+    matrix = new DOMMatrixReadOnly(getComputedStyle(node.parentElement).transform).multiply(matrix);
+  }
   const scale = Math.hypot(matrix.a, matrix.b) *
     Math.min(node.offsetWidth / source.naturalWidth, node.offsetHeight / source.naturalHeight);
   return {

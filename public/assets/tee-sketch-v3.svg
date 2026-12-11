@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="450" viewBox="0 0 480 450" fill="none">
+  <defs>
+    <linearGradient id="cloth" x1="93" y1="60" x2="398" y2="419" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#526fcc"/>
+      <stop offset=".36" stop-color="#2b469e"/>
+      <stop offset=".72" stop-color="#152965"/>
+      <stop offset="1" stop-color="#253982"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="146" y1="45" x2="402" y2="407" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset=".61" stop-color="#d9e6ff"/>
+      <stop offset="1" stop-color="#8ba5ea"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="202" y1="163" x2="280" y2="328" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff7774"/>
+      <stop offset="1" stop-color="#de4048"/>
+    </linearGradient>
+    <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".57" fill="#dce8ff" opacity=".26"/>
+      <circle cx="3" cy="3" r=".51" fill="#102557" opacity=".55"/>
+    </pattern>
+    <path id="body" d="M174 57c22 12 43 17 65 17 24 0 43-6 65-17l63 25 70 57-49 79-44-25c-7 72-3 142 5 213-39 12-76 15-110 12-36 3-76-1-111-12 8-71 12-141 6-213l-44 25-48-79 70-57z"/>
+    <clipPath id="trim"><use href="#body"/></clipPath>
+  </defs>
+  <use href="#body" transform="translate(4 4)" stroke="#9baded" stroke-width="1.5" stroke-linejoin="round" opacity=".51"/>
+  <use href="#body" fill="url(#cloth)"/>
+  <g clip-path="url(#trim)">
+    <path d="M40 55h405v369H40z" fill="url(#mesh)" opacity=".85"/>
+    <path d="M139 190c-1 48 0 124-10 224l26 8c15-96 10-189-9-235zm200 0c1 48 0 124 10 224l-24 8c-15-96-10-189 7-235z" fill="#90aaf4" opacity=".14"/>
+    <path d="M153 360c35 16 63 21 87 23 40 2 62-6 90-20l8 42c-45 13-78 13-99 9-39 5-69-1-103-12z" fill="#0e2057" opacity=".33"/>
+    <path d="M171 57c7 33 33 61 68 61s63-29 68-61l-23-10h-88z" fill="#172858"/>
+    <path d="M129 395c44 12 81 13 110 10 31 3 68 2 109-10M53 132l45 71m329-71-45 71" stroke="#d8e4ff" stroke-width="2.2" opacity=".66"/>
+    <path d="M132 391c43 11 78 13 107 10 31 3 66 1 105-9M57 129l45 70m321-70-45 70M111 85c15 23 25 55 24 99m231-99c-15 23-25 55-24 99" stroke="#b1c6ff" stroke-width="1.5" stroke-dasharray="3 4" opacity=".78"/>
+    <path d="M172 61c7 33 33 57 67 57 35 0 62-25 68-56m-129 1c7 28 31 50 61 50s54-22 62-50" stroke="#ecf2ff" stroke-width="2.7" opacity=".91"/>
+    <path d="m242 165 37 6-40 45 39 4-33 34 26 3-79 77 35-60-36-3 36-40-34-4z" fill="#101e4b" opacity=".7" transform="translate(3 3)"/>
+    <path d="m242 165 37 6-40 45 39 4-33 34 26 3-79 77 35-60-36-3 36-40-34-4z" fill="url(#bolt)" stroke="#fff0f4" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m244 171 24 4m-25 45 24 4m-21 34 14 2" stroke="#ffb4be" stroke-width="1.25" stroke-linecap="round"/>
+    <path d="M150 344c-3 15-9 23-16 27m22-25c-1 14-4 25-9 34m162-29c3 12 10 24 18 31m-25-22 15 12m-196-245c7 9 10 18 12 24m-20-21 10 10m225-3c3-9 7-17 12-24" stroke="#c8d9ff" stroke-width="1.5" stroke-linecap="round" opacity=".56"/>
+  </g>
+  <use href="#body" stroke="url(#edge)" stroke-width="3.25" stroke-linejoin="round"/>
+  <path d="m52 145 38 61m251 198c-41 9-73 10-101 7M113 81l60-23m132 2 60 24" stroke="#fff" stroke-linecap="round" stroke-width="1.6" opacity=".76"/>
+</svg>

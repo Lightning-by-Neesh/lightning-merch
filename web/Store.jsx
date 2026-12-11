@@ -3,13 +3,14 @@ import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
 import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
+import BoltSpace from './BoltSpace.jsx';
 import './store.css';
 
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
 const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
-const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': '' };
+const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': 'kits', board: 'kits' };
 const productsById = new Map(products.map(product => [product.id, product]));
 const measurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
 
@@ -182,10 +183,12 @@ export default function Store() {
   const navigation = useRef(null);
   const returnFocus = useRef();
   const hoverTimer = useRef();
+  const previousView = useRef();
   const object = products.find(product => product.slug === key);
   const checkout = key === 'checkout';
   const confirmed = key === 'order-confirmed' && receipt;
   const visible = Boolean(object || key === 'cart' || checkout || confirmed);
+  const view = ['spaces', 'about'].includes(key) ? key : (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'home');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   useEffect(() => {
@@ -199,11 +202,13 @@ export default function Store() {
     };
     hashChange();
     window.addEventListener('hashchange', hashChange);
+    window.addEventListener('popstate', hashChange);
     window.addEventListener('storage', storage);
     return () => {
       clearTimeout(hoverTimer.current);
       finishFlight();
       window.removeEventListener('hashchange', hashChange);
+      window.removeEventListener('popstate', hashChange);
       window.removeEventListener('storage', storage);
     };
   }, []);
@@ -227,14 +232,36 @@ export default function Store() {
       opening.current = null;
     } else if (surface.open) {
       surface.close();
-      (returnFocus.current?.isConnected ? returnFocus.current : document.querySelector('.item, .cart-button'))?.focus({ preventScroll: true });
+      if (view === 'kits') {
+        const trigger = returnFocus.current;
+        (trigger?.isConnected && !trigger.closest('[inert]') ? trigger : document.querySelector('#kits-title'))?.focus({ preventScroll: true });
+      }
       if (opening.current) {
         const { pose, source } = opening.current;
         flySticker(pose, stickerPose(source), source, surface, false);
       }
       opening.current = null;
     }
-  }, [key, visible]);
+  }, [key, view, visible]);
+
+  useLayoutEffect(() => {
+    if (previousView.current && previousView.current !== view && !visible) {
+      const heading = document.querySelector('.bolt-layer[data-active="true"] h1');
+      heading?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    previousView.current = view;
+  }, [view, visible]);
+
+  function navigate(event, target) {
+    if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (target === view) return;
+    wash(null);
+    const next = target === 'home' ? '' : target;
+    history.pushState(null, '', location.pathname + location.search + (next ? '#' + next : ''));
+    setKey(next);
+  }
 
   function open(next, event, product) {
     if (next === key) return;
@@ -257,8 +284,8 @@ export default function Store() {
     if (confirmed) {
       clearReceipt();
       setReceipt(null);
-      history.replaceState(null, '', location.pathname + location.search);
-      setKey('');
+      history.replaceState(null, '', '#kits');
+      setKey('kits');
       return;
     }
     const source = tiles.current.get(object?.id)?.querySelector('.art');
@@ -267,8 +294,8 @@ export default function Store() {
     };
     if (history.state?.lightning) history.back();
     else {
-      history.replaceState(null, '', location.pathname + location.search);
-      setKey('');
+      history.replaceState(null, '', '#kits');
+      setKey('kits');
     }
   }
 
@@ -319,30 +346,38 @@ export default function Store() {
       ref={node => { if (node) tiles.current.set(product.id, node); else tiles.current.delete(product.id); }}
       onClick={event => open(product.slug, event, product)}
       onPointerEnter={event => { if (event.pointerType !== 'touch') wash(product.id); }}
-      onPointerLeave={event => { event.currentTarget.style.removeProperty('--dx'); wash(null); }}
+      onPointerLeave={event => {
+        event.currentTarget.style.removeProperty('--tilt-x');
+        event.currentTarget.style.removeProperty('--tilt-y');
+        wash(null);
+      }}
       onFocus={event => { if (event.currentTarget.matches(':focus-visible')) wash(product.id); }}
       onBlur={() => wash(null)}
       onPointerMove={event => {
         if (event.pointerType !== 'mouse' || motionsOff.matches) return;
         const bounds = event.currentTarget.getBoundingClientRect();
-        event.currentTarget.style.setProperty('--dx', ((event.clientX - bounds.left) / bounds.width - .5) * 8 + 'px');
+        event.currentTarget.style.setProperty('--tilt-x', ((event.clientY - bounds.top) / bounds.height - .5) * -16 + 'deg');
+        event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - .5) * 21 + 'deg');
       }}>
-      <img src={product.art} alt="" className="art" draggable="false" />
+      <span className="kit-float">
+        <img src={product.art} alt="" className="art" draggable="false" />
+      </span>
+      <span className="kit-shadow" aria-hidden="true" />
     </button>;
   }
 
   return <>
-    {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
-      className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
-    <a className="skip" href="#board">skip to collection</a>
-    <main id="board" tabIndex="-1" aria-labelledby="welcome" itemScope itemType="https://schema.org/OnlineStore">
-      <meta itemProp="name" content="lightning merch" />
-      <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
-      {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
-      <div className="board-title"><h1 id="welcome"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" /></h1></div>
-      {products.map(tile)}
-    </main>
-    <Footer />
+    <BoltSpace view={view} navigate={navigate} footer={<Footer />}>
+      <div id="board" itemScope itemType="https://schema.org/OnlineStore">
+        <meta itemProp="name" content="lightning kits" />
+        <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
+        <h1 id="kits-title" className="sr-only" tabIndex="-1">kits</h1>
+        {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
+        {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
+          className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
+        <div className="kit-grid">{products.map(tile)}</div>
+      </div>
+    </BoltSpace>
     <dialog ref={dialog} className={object ? 'is-themed' : undefined} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
       onKeyDown={event => {
         if (!object || event.altKey || event.ctrlKey || event.metaKey ||
@@ -353,7 +388,7 @@ export default function Store() {
       {!confirmed && <div className="dialog-bar">
         <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>
       </div>}
-      <section id="panel" className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
+      <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} count={count} openCart={() => open('cart')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
         {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}

@@ -1,0 +1,59 @@
+import { useRef, useState } from 'react';
+import SonicRing from './SonicRing.jsx';
+import Spaces from './Spaces.jsx';
+import './bolt-space.css';
+
+const navigation = ['spaces', 'kits', 'about'];
+
+export default function BoltSpace({ view, navigate, children, footer }) {
+  const main = useRef();
+  const [pulse, setPulse] = useState(0);
+  const ripple = () => setPulse(value => value + 1);
+
+  function link(target, content, className) {
+    return <a href={target === 'home' ? '#' : '#' + target} onClick={event => navigate(event, target)}
+      className={className} aria-current={view === target ? 'page' : undefined} key={target}>{content}</a>;
+  }
+
+  return <div className="bolt-site" data-view={view}
+    onKeyDown={event => {
+      if (view !== 'home' && event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+        navigate(event, 'home');
+      }
+    }}>
+    <SonicRing view={view} pulse={pulse} />
+    <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>
+    <header className="bolt-header">
+      {view !== 'home' && link('home', <><span aria-hidden="true">←</span> back</>, 'bolt-nav-link bolt-back')}
+      <nav className="bolt-nav" aria-label="primary">
+        {view !== 'home' && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
+        {link('about', 'about', 'bolt-nav-link')}
+      </nav>
+    </header>
+    <main className="bolt-main" id="main-content" ref={main}>
+      <section className="bolt-layer bolt-welcome" data-active={view === 'home'} inert={view !== 'home'} aria-labelledby="welcome"
+        onClick={event => { if (!event.target.closest('a')) ripple(); }}>
+        <div className="welcome-content">
+          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" fetchPriority="high" /></h1>
+          <nav className="welcome-actions" aria-label="explore Bolt Space">
+            {link('spaces', 'spaces', 'bolt-pill')}
+            {link('kits', 'kits', 'bolt-pill')}
+          </nav>
+        </div>
+      </section>
+      <section className="bolt-layer bolt-spaces" data-active={view === 'spaces'} inert={view !== 'spaces'} aria-labelledby="spaces-title">
+        <Spaces active={view === 'spaces'} onPulse={ripple} />
+      </section>
+      <section className="bolt-layer" data-active={view === 'kits'} inert={view !== 'kits'} aria-labelledby="kits-title">
+        {children}
+      </section>
+      <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">
+        <div className="about-content">
+          <h1 id="about-title" tabIndex="-1">about bolt space<span>.</span></h1>
+          <p>A Colombo running collective built on night miles, dawn pace packs, and kinetic movement.</p>
+        </div>
+      </section>
+    </main>
+    {footer}
+  </div>;
+}
