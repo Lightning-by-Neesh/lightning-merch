@@ -357,8 +357,8 @@ export default function Store() {
       onPointerMove={event => {
         if (event.pointerType !== 'mouse' || motionsOff.matches) return;
         const bounds = event.currentTarget.getBoundingClientRect();
-        event.currentTarget.style.setProperty('--tilt-x', ((event.clientY - bounds.top) / bounds.height - .5) * -16 + 'deg');
-        event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - .5) * 21 + 'deg');
+        event.currentTarget.style.setProperty('--tilt-x', ((event.clientY - bounds.top) / bounds.height - .5) * -23 + 'deg');
+        event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - .5) * 32 + 'deg');
       }}>
       <span className="kit-float">
         <img src={product.art} alt="" className="art" draggable="false" />

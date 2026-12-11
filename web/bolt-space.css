@@ -339,7 +339,7 @@
   align-items: center;
   width: 100%;
   aspect-ratio: 1.067;
-  animation: kit-float 7s ease-in-out infinite paused;
+  animation: kit-float 5.8s ease-in-out infinite paused;
 }
 .art {
   display: block;
@@ -354,14 +354,14 @@
   transition: transform .28s var(--arrival), filter .26s ease;
 }
 .bolt-layer[data-active="true"] .kit-float { animation-play-state: running; }
-.item[data-product-id="0"] .kit-float { animation-name: tank-float; animation-delay: -3.5s; }
+.item[data-product-id="0"] .kit-float { animation-name: tank-float; animation-delay: -2.9s; }
 @keyframes tank-float {
-  0%, 100% { transform: translateY(0) rotate(7deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
+  0%, 100% { transform: translate(-8px, 10px) rotate(10deg); }
+  50% { transform: translate(10px, -19px) rotate(-4deg); }
 }
 @keyframes kit-float {
-  0%, 100% { transform: translateY(0) rotate(-7deg); }
-  50% { transform: translateY(-13px) rotate(-2deg); }
+  0%, 100% { transform: translate(-9px, 9px) rotate(-10deg); }
+  50% { transform: translate(10px, -21px) rotate(3deg); }
 }
 .kit-shadow {
   width: 48%;
@@ -369,9 +369,16 @@
   margin: 2px 0;
   background: radial-gradient(ellipse, #091d6a86, transparent 70%);
   filter: blur(4px);
+  animation: kit-shadow 5.8s ease-in-out infinite paused;
+}
+.bolt-kits[data-active="true"] .kit-shadow { animation-play-state: running; }
+.item[data-product-id="0"] .kit-shadow { animation-delay: -2.9s; }
+@keyframes kit-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .82; }
+  50% { transform: scaleX(.7); opacity: .35; }
 }
 .item:is(:hover, :focus-visible) .art {
-  --kit-lift: 1.035;
+  --kit-lift: 1.07;
   filter: drop-shadow(0 15px 19px #050e3792) drop-shadow(0 0 13px #d0dfff70);
 }
 .item:active .art { scale: .97; }
@@ -583,4 +590,8 @@
   .item[data-product-id="0"] { --kit-y: 57%; --kit-width: 45svh; }
   .bolt-spaces { min-height: max(210px, calc(100svh - 54px)); padding: 0; }
   .space-event-date { font-size: clamp(30px, 11svh, 60px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item:is(:hover, :focus-visible) .art { --kit-lift: 1; }
 }
