@@ -188,7 +188,8 @@ export default function Store() {
   const checkout = key === 'checkout';
   const confirmed = key === 'order-confirmed' && receipt;
   const visible = Boolean(object || key === 'cart' || checkout || confirmed);
-  const view = ['spaces', 'about'].includes(key) ? key : (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'home');
+  const view = ['bolt-space', 'spaces', 'about'].includes(key) ? key :
+    (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   useEffect(() => {
@@ -258,7 +259,7 @@ export default function Store() {
     event.preventDefault();
     if (target === view) return;
     wash(null);
-    const next = target === 'home' ? '' : target;
+    const next = target === 'entry' ? '' : target;
     history.pushState(null, '', location.pathname + location.search + (next ? '#' + next : ''));
     setKey(next);
   }

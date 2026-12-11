@@ -73,9 +73,9 @@ void main() {
 
   // Skip the expensive chrome lighting for pixels far from the ring.
   if (r < baseR * 0.72 || r > baseR * 1.17) {
-    float interior = 1.0 - smoothstep(baseR * 0.15, baseR * 0.87, r);
+    float interior = (1.0 - smoothstep(baseR * 0.15, baseR * 0.87, r)) * uSpacesOpen;
     float p = min(uPulseAge / 1.35, 1.0);
-    float wave = exp(-abs(r - baseR * (1.0 + p * 0.62)) / 0.0038) * (1.0 - p) * 0.44;
+    float wave = exp(-abs(r - baseR * (1.0 + p * 0.62)) / 0.0038) * (1.0 - p) * 0.44 * uSpacesOpen;
     gl_FragColor = vec4(vec3(0.015, 0.038, 0.12) + vec3(0.86, 0.92, 1.0) * wave,
       (interior * 0.36 + wave) * uRingAlpha);
     return;
@@ -85,7 +85,9 @@ void main() {
   float innerR = baseR * 0.855;
 
   float aa = 0.0022;
-  float ringMask = (1.0 - smoothstep(outerR - aa, outerR + aa, r)) * smoothstep(innerR - aa, innerR + aa, r);
+  float innerFeather = mix(0.012, aa, uSpacesOpen);
+  float ringMask = (1.0 - smoothstep(outerR - aa, outerR + aa, r)) *
+    smoothstep(innerR - innerFeather, innerR + innerFeather, r);
 
   float eps = 0.0022;
   float hC = evalRingHeight(r, ang, innerR, baseR, uTime, mouseAng, mouseInf, uSpacesOpen);
@@ -107,8 +109,8 @@ void main() {
   vec3 col = vec3(0.0);
   float alpha = 0.0;
 
-  // Calm midnight-navy interior field so white typography pops cleanly
-  float interior = (1.0 - smoothstep(innerR * 0.15, innerR * 1.02, r));
+  // Shade the inside of the ring on Spaces so the event details stay readable.
+  float interior = (1.0 - smoothstep(innerR * 0.15, innerR * 1.02, r)) * uSpacesOpen;
   col += vec3(0.015, 0.038, 0.12) * interior * 0.62;
   alpha += interior * 0.36;
 
@@ -120,13 +122,13 @@ void main() {
   float distOuter = abs(r - outerR);
   float distInner = abs(r - innerR);
   float outerRim = exp(-distOuter / 0.00145) * (0.72 + 0.28 * N.y);
-  float innerRim = exp(-distInner / 0.00125) * 0.45;
+  float innerRim = exp(-distInner / 0.00125) * 0.45 * uSpacesOpen;
   col += vec3(0.95, 0.98, 1.0) * (outerRim + innerRim);
   alpha = max(alpha, clamp(outerRim + innerRim, 0.0, 1.0));
 
   // Volumetric navy-silver corona halo
   float distOutside = max(r - outerR, 0.0);
-  float halo = exp(-distOutside / 0.022) * 0.30;
+  float halo = exp(-distOutside / 0.022) * 0.30 * mix(smoothstep(innerR - 0.02, innerR + 0.018, r), 1.0, uSpacesOpen);
   col += vec3(0.45, 0.64, 1.0) * halo;
   alpha = max(alpha, halo * 0.65);
 
@@ -136,10 +138,10 @@ void main() {
   alpha = max(alpha, laserArc * 0.9);
 
   // Subtle shockwave pulse on tap
-  if (uPulseAge < 1.35) {
+  if (uSpacesOpen > 0.0 && uPulseAge < 1.35) {
     float p = uPulseAge / 1.35;
     float echoR = baseR * (1.0 + p * 0.62);
-    float wave = exp(-abs(r - echoR) / 0.0038) * (1.0 - p) * 0.44;
+    float wave = exp(-abs(r - echoR) / 0.0038) * (1.0 - p) * 0.44 * uSpacesOpen;
     col += vec3(0.86, 0.92, 1.0) * wave;
     alpha = max(alpha, wave);
   }

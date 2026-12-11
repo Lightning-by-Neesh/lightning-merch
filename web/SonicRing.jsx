@@ -57,6 +57,7 @@ function createRenderer(canvas) {
 function ringPose(view, compact, spacePose) {
   if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
+  if (view === 'entry') return [.5, compact ? .45 : .5, .8, 0, 0];
   if (view === 'about') return [.5, .5, 1.23, .23, 0];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
 }
@@ -70,6 +71,7 @@ export default function SonicRing({ view, pulse }) {
     const layer = field.current;
     const canvas = surface.current;
     let renderer;
+    let canvasInitialized = false;
     let frame;
     let lastTime = 0;
     let time = 0;
@@ -99,7 +101,7 @@ export default function SonicRing({ view, pulse }) {
       time += dt;
       pulseAge += dt;
       renderer.draw(pose, time, pointer, pulseAge);
-      if (currentView !== 'kits' || pose[3] > .002) frame = requestAnimationFrame(draw);
+      if (target[3] > 0 || pose[3] > .002) frame = requestAnimationFrame(draw);
     }
 
     function refresh() {
@@ -122,6 +124,7 @@ export default function SonicRing({ view, pulse }) {
     }
 
     function initialize() {
+      canvasInitialized = true;
       renderer = createRenderer(canvas);
       layer.classList.toggle('has-webgl', Boolean(renderer));
       resize();
@@ -152,10 +155,11 @@ export default function SonicRing({ view, pulse }) {
 
     update.current = next => {
       currentView = next;
-      pulseAge = next === 'kits' ? 2 : 0;
+      pulseAge = next === 'spaces' ? 0 : 2;
+      if (!canvasInitialized && ringPose(next, width <= 760, spacePose)[3] > 0) initialize();
       refresh();
     };
-    initialize();
+    resize();
     canvas.addEventListener('webglcontextlost', loseContext);
     canvas.addEventListener('webglcontextrestored', initialize);
     window.addEventListener('pointermove', track);
@@ -181,6 +185,7 @@ export default function SonicRing({ view, pulse }) {
   useEffect(() => { update.current(view); }, [view, pulse]);
 
   return <div className="sonic-field" data-view={view} ref={field} aria-hidden="true">
+    <div className="sonic-brand" />
     <div className="sonic-fallback" />
     <canvas className="sonic-canvas" ref={surface} />
     <div className="sonic-grain" />
