@@ -110,8 +110,9 @@ export default function SonicRing({ view, pulse }) {
       width = layer.clientWidth;
       height = layer.clientHeight;
       const layout = getComputedStyle(layer);
-      spacePose = ['--space-x', '--space-y', '--space-scale'].map(property => Number(layout.getPropertyValue(property)));
-      spacePose.push(.88, 1);
+      spacePose = ['--space-x', '--space-y', '--space-scale', '--space-alpha']
+        .map(property => Number(layout.getPropertyValue(property)));
+      spacePose.push(1);
       pose ??= ringPose(currentView, width <= 760, spacePose);
       // The full-screen shader shades every pixel, so cap its backing resolution on retina displays.
       const ratio = Math.min(devicePixelRatio, 1.5, 1080 / Math.max(width, height, 1));
