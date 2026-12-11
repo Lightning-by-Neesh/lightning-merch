@@ -15,7 +15,9 @@
 .policy-header .date { margin-bottom: 18px; }
 .policy-header > p:not(.date) { font-size: 16px; margin-bottom: 0; }
 .policy-sections {
-  display: grid; gap: clamp(21px, 4vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(21px, 4vw, 32px);
   padding-top: 48px;
 }
 .policy-sections h2 {
@@ -75,7 +77,7 @@
   .contact-details { padding-top: 24px; }
 }
 
-.policy-table-scroll { overflow-x: auto; margin: 16px 0; }
+.policy-table-scroll { max-width: 100%; overflow-x: auto; margin: 16px 0; }
 .policy-table-scroll table { width: 100%; min-width: 480px; border-collapse: collapse; }
 .policy-table-scroll th, .policy-table-scroll td {
   border-bottom: 1px solid var(--rule);
