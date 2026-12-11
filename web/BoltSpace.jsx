@@ -44,7 +44,7 @@ export default function BoltSpace({ view, navigate, children, footer }) {
       <section className="bolt-layer bolt-spaces" data-active={view === 'spaces'} inert={view !== 'spaces'} aria-labelledby="spaces-title">
         <Spaces active={view === 'spaces'} onPulse={ripple} />
       </section>
-      <section className="bolt-layer" data-active={view === 'kits'} inert={view !== 'kits'} aria-labelledby="kits-title">
+      <section className="bolt-layer bolt-kits" data-active={view === 'kits'} inert={view !== 'kits'} aria-labelledby="kits-title">
         {children}
       </section>
       <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">

@@ -173,10 +173,12 @@ export default function Spaces({ active, onPulse }) {
     <div className="space-orbits">
       {spaces.map((event, index) => {
         const offset = index - selected;
+        const preview = offset !== 0 && offset >= -2 && offset <= 3;
         return <button type="button" key={event.id} className="space-orbit"
-          hidden={offset === 0 || offset < -1 || offset > 3} tabIndex={-1} aria-label={event.name + ' on ' + event.date}
+          tabIndex={-1} aria-hidden={!preview} aria-label={event.name + ' on ' + event.date}
           style={{ '--orbit-offset': offset, '--orbit-distance': Math.abs(offset) }}
-          data-past={offset < 0} onClick={() => select(index)}>
+          data-past={offset < 0} data-preview={preview} data-current={offset === 0}
+          onClick={() => select(index)}>
           <span>{event.date}</span><small>{event.name}</small>
         </button>;
       })}

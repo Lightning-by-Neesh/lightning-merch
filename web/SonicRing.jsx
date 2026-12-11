@@ -54,8 +54,8 @@ function createRenderer(canvas) {
   };
 }
 
-function ringPose(view, compact) {
-  if (view === 'spaces') return compact ? [.5, .42, .91, .82, 1] : [.25, .5, .73, .88, 1];
+function ringPose(view, compact, spacePose) {
+  if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
   if (view === 'about') return [.5, .5, 1.23, .23, 0];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
@@ -79,14 +79,15 @@ export default function SonicRing({ view, pulse }) {
     let height = 0;
     const pointer = [0, 0];
     const destination = [0, 0];
-    let pose = ringPose(currentView, innerWidth <= 760);
+    let spacePose;
+    let pose;
 
     function draw(now) {
       frame = undefined;
       if (!renderer || document.hidden) return;
       const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
       lastTime = now;
-      const target = ringPose(currentView, width <= 760);
+      const target = ringPose(currentView, width <= 760, spacePose);
       if (motionsOff.matches) {
         pose = target;
         renderer.draw(pose, 0, [0, 0], 2);
@@ -108,6 +109,10 @@ export default function SonicRing({ view, pulse }) {
     function resize() {
       width = layer.clientWidth;
       height = layer.clientHeight;
+      const layout = getComputedStyle(layer);
+      spacePose = ['--space-x', '--space-y', '--space-scale'].map(property => Number(layout.getPropertyValue(property)));
+      spacePose.push(.88, 1);
+      pose ??= ringPose(currentView, width <= 760, spacePose);
       // The full-screen shader shades every pixel, so cap its backing resolution on retina displays.
       const ratio = Math.min(devicePixelRatio, 1.5, 1080 / Math.max(width, height, 1));
       canvas.width = Math.max(1, Math.round(width * ratio));
@@ -146,7 +151,7 @@ export default function SonicRing({ view, pulse }) {
 
     update.current = next => {
       currentView = next;
-      pulseAge = 0;
+      pulseAge = next === 'kits' ? 2 : 0;
       refresh();
     };
     initialize();
