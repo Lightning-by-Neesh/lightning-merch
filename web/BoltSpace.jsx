@@ -5,7 +5,7 @@ import './bolt-space.css';
 
 const navigation = ['spaces', 'kits', 'about'];
 
-export default function BoltSpace({ view, navigate, children, footer }) {
+export default function BoltSpace({ view, navigate, children, footer, kitPalette }) {
   const main = useRef();
   const [pulse, setPulse] = useState(0);
   const ripple = () => setPulse(value => value + 1);
@@ -44,7 +44,8 @@ export default function BoltSpace({ view, navigate, children, footer }) {
       <section className="bolt-layer bolt-spaces" data-active={view === 'spaces'} inert={view !== 'spaces'} aria-labelledby="spaces-title">
         <Spaces active={view === 'spaces'} onPulse={ripple} />
       </section>
-      <section className="bolt-layer bolt-kits" data-active={view === 'kits'} inert={view !== 'kits'} aria-labelledby="kits-title">
+      <section className="bolt-layer bolt-kits" data-active={view === 'kits'} data-kit-palette={kitPalette}
+        inert={view !== 'kits'} aria-labelledby="kits-title">
         {children}
       </section>
       <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">

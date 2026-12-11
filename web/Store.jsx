@@ -367,14 +367,12 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace view={view} navigate={navigate} footer={<Footer />}>
+    <BoltSpace view={view} navigate={navigate} footer={<Footer />} kitPalette={productsById.get(theme)?.palette}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />
         <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
         <h1 id="kits-title" className="sr-only" tabIndex="-1">kits</h1>
         {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
-        {products.map(product => <div key={product.id} aria-hidden="true" data-palette={product.palette}
-          className={'product-wash' + (theme === product.id ? ' is-active' : '')} />)}
         <div className="kit-grid">{products.map(tile)}</div>
       </div>
     </BoltSpace>
