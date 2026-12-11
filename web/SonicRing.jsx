@@ -206,7 +206,6 @@ export default function SonicRing({ view }) {
   useEffect(() => { update.current(view); }, [view]);
 
   return <div className="sonic-field" data-view={view} ref={field} aria-hidden="true">
-    <div className="sonic-brand" />
     <div className="sonic-fallback" />
     <canvas className="sonic-canvas" ref={surface} />
     <div className="sonic-grain" />

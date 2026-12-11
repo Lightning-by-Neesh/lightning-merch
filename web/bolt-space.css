@@ -1,4 +1,4 @@
-.bolt-document { background: #040a1f; color-scheme: dark; }
+.bolt-document { background: var(--blue-edge); color-scheme: dark; }
 .bolt-document .shop-page > #root > dialog { color-scheme: light; }
 .bolt-document body::before, .bolt-document body::after {
   content: '';
@@ -6,7 +6,7 @@
   inset-inline: 0;
   z-index: 9;
   pointer-events: none;
-  background: #040a1f;
+  background: var(--blue-edge);
 }
 .bolt-document body::before { top: 0; height: env(safe-area-inset-top); }
 .bolt-document body::after { bottom: 0; height: env(safe-area-inset-bottom); }
@@ -26,7 +26,7 @@
   display: flex;
   flex-direction: column;
   color: #fff;
-  background: #040a1f;
+  background: var(--blue-edge);
 }
 .bolt-site :is(a, button):focus-visible, .space-pass :is(a, button, input, select):focus-visible {
   outline: 2px solid var(--ice);
@@ -41,29 +41,8 @@
   max-height: 100svh;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #1c3a8a 0%, #10245e 38%, #09153a 72%, #040a1f 100%);
+  background: var(--blue-gradient);
 }
-.sonic-field::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 32% 34%, #78a8ff73, transparent 49%),
-    radial-gradient(ellipse at 70% 61%, #4d7af380, transparent 46%),
-    radial-gradient(ellipse at 50% 42%, var(--blue) 5%, #142f8a 52%, #0b1a4b 78%, #050b26 100%);
-  opacity: 0;
-  transition: opacity .66s var(--view-fade);
-}
-.sonic-field[data-view="kits"]::before { opacity: 1; }
-.sonic-brand {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 46%,
-    var(--blue) 0%, var(--blue) 14%, #173794 39%, #0a1948 68%, #040b24 91%, #030716 100%);
-  opacity: 0;
-  transition: opacity .66s var(--view-fade);
-}
-[data-view="entry"] .sonic-brand, [data-view="bolt-space"] .sonic-brand { opacity: 1; }
 .sonic-canvas, .sonic-grain { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sonic-canvas { opacity: 0; }
 .has-webgl .sonic-canvas { opacity: 1; }
@@ -238,7 +217,7 @@
   padding: 10px clamp(22px, 3.5vw, 44px);
   border: 1px solid #c7d6ff91;
   border-radius: 999px;
-  background: #040a1f5e;
+  background: var(--blue-edge)5e;
   box-shadow: inset 0 1px #ffffff24, 0 14px 35px #040a1f57;
   backdrop-filter: blur(12px);
   color: #fff;
@@ -265,7 +244,7 @@
 }
 #store-footer::before {
   border-color: #d6e4ff36;
-  background: #040a1f45;
+  background: var(--blue-edge)45;
 }
 #store-footer a { color: #edf3ff; }
 #store-footer a:hover { color: #fff; }
