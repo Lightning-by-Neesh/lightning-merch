@@ -83,7 +83,7 @@
   animation: ring-reflection 28s linear infinite;
 }
 @keyframes ring-reflection { to { rotate: 1turn; } }
-[data-view="entry"] .sonic-canvas, [data-view="entry"] .sonic-fallback {
+.sonic-field:not([data-view="bolt-space"], [data-view="spaces"]) :is(.sonic-canvas, .sonic-fallback) {
   visibility: hidden;
   opacity: 0;
   transition: none;

@@ -53,6 +53,10 @@ function createRenderer(canvas) {
   };
 }
 
+function showsRing(view) {
+  return view === 'bolt-space' || view === 'spaces';
+}
+
 function ringPose(view, compact, spacePose) {
   if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
@@ -85,7 +89,7 @@ export default function SonicRing({ view }) {
 
     function draw(now) {
       frame = undefined;
-      if (!renderer || document.hidden || currentView === 'entry') return;
+      if (!renderer || document.hidden || !showsRing(currentView)) return;
       const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : 0;
       lastTime = now;
       const target = ringPose(currentView, width <= 760, spacePose);
@@ -156,7 +160,7 @@ export default function SonicRing({ view }) {
 
     update.current = next => {
       currentView = next;
-      if (next === 'entry') {
+      if (!showsRing(next)) {
         cancelAnimationFrame(frame);
         frame = undefined;
         lastTime = 0;
