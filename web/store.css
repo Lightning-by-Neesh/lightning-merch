@@ -69,11 +69,11 @@
   --paper: #091733;
   --muted: #d4def4;
   --rule: #657da9;
-  --red: #ffad91;
+  --red: #ffb5aa;
   --blue-wash: #25457b;
   color-scheme: dark;
   color: var(--ink);
-  background: radial-gradient(ellipse at 48% 30%, #193c88, #10285a 62%, var(--blue-edge));
+  background: radial-gradient(ellipse at 48% 30%, #193b81, #0d2450 62%, var(--blue-edge));
 }
 .shop-page > #root > dialog.shop-dialog::backdrop,
 .shop-page .sticker-flight-veil { background: var(--blue-edge); }
@@ -88,7 +88,7 @@
 .shop-dialog .detail, .shop-dialog .cart { margin-block: auto; }
 .shop-dialog .dialog-foot::before { background: transparent; border-color: #ffffff28; }
 .shop-dialog .dialog-foot a { color: #f0f4ff; }
-.shop-dialog .checkout-card, .shop-dialog .detail .order { background: #10254c; border-color: var(--rule); border-radius: 10px; }
+.shop-dialog .checkout-card, .shop-dialog .detail .order { background: #10254c; border-color: #425d89; border-radius: 15px; }
 .shop-dialog :is(.checkout-flow > h1, .cart h1, .receipt-code, .size-guide summary, .continue-link, .actions button, .checkout-copy, .checkout-consent a, .cart-button) { color: #e4edff; }
 .shop-dialog .checkout-form :is(input:not([type="checkbox"]), textarea) { background: #091933; color: var(--ink); border-color: #7991bb; border-radius: 6px; }
 .shop-dialog .sizes [aria-pressed="true"] { background: #e2ebff; color: #091733; }
@@ -101,3 +101,6 @@
   .bolt-site .bolt-nav { gap: 10px; }
   .shop-dialog .cart .line { flex-wrap: wrap; }
 }
+
+.shop-dialog .pre-reserve-intro h2 { color: var(--ink); }
+.shop-dialog .buy { border-radius: 8px; font-weight: 700; }

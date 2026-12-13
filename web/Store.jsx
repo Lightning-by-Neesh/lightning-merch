@@ -71,7 +71,7 @@ function CartButton({ count, onClick, compact = false }) {
   </button>;
 }
 
-function Product({ product, browse, add, count, openCart }) {
+function Product({ product, add, count, openCart }) {
   const [selected, select] = useState(null);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
@@ -102,10 +102,6 @@ function Product({ product, browse, add, count, openCart }) {
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
           onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
       </div>}
-      <nav className="piece-nav" aria-label="browse the collection">
-        <button type="button" onClick={() => browse(-1)} aria-label="previous item">previous</button>
-        <button type="button" onClick={() => browse(1)} aria-label="next item">next</button>
-      </nav>
     </div>
     <div className="order">
       <div className="size-label">select size</div>
@@ -183,7 +179,6 @@ export default function Store() {
   const back = useRef();
   const tiles = useRef(new Map());
   const opening = useRef(null);
-  const navigation = useRef(null);
   const returnFocus = useRef();
   const hoverTimer = useRef();
   const previousView = useRef();
@@ -223,12 +218,7 @@ export default function Store() {
     if (visible) {
       if (!surface.open) surface.showModal();
       surface.scrollTop = 0;
-      if (navigation.current) {
-        surface.querySelector(`.piece-nav button:${navigation.current < 0 ? 'first' : 'last'}-child`)?.focus({ preventScroll: true });
-        navigation.current = null;
-      } else {
-        (back.current || surface.querySelector('#title'))?.focus({ preventScroll: true });
-      }
+      (back.current || surface.querySelector("#title"))?.focus({ preventScroll: true });
       const target = surface.querySelector('.hero.illustration');
       if (opening.current && target) {
         flySticker(opening.current.pose, stickerPose(target, opening.current.source), target, surface, true);
@@ -303,14 +293,6 @@ export default function Store() {
     }
   }
 
-  function browse(step) {
-    const index = products.indexOf(object);
-    const next = products[(index + step + products.length) % products.length].slug;
-    history.replaceState(history.state, '', '#' + next);
-    navigation.current = step;
-    setKey(next);
-  }
-
   function changeQuantity(id, size, change) {
     const existing = cart.find(row => row.id === id && row.size === size);
     const qty = change === null ? 0 : Math.min(20, (existing?.qty || 0) + change);
@@ -381,18 +363,12 @@ export default function Store() {
         <div className="kit-grid">{products.map(tile)}</div>
       </div>
     </BoltSpace>
-    <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
-      onKeyDown={event => {
-        if (!object || event.altKey || event.ctrlKey || event.metaKey ||
-            event.target.closest('.gallery-tabs') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-        event.preventDefault();
-        browse(event.key === 'ArrowLeft' ? -1 : 1);
-      }}>
+    <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
       {!confirmed && <div className="dialog-bar">
         <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>
       </div>}
       <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
-        {object && <Product key={object.id} product={object} browse={browse} add={changeQuantity} count={count} openCart={() => open('cart')} />}
+        {object && <Product key={object.id} product={object} add={changeQuantity} count={count} openCart={() => open('cart')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
         {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {

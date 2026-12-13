@@ -61,7 +61,7 @@ function ringPose(view, compact, spacePose) {
   if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
   if (view === 'entry') return [.5, .5, .12, 0, 0];
-  if (view === 'about') return [.5, .49, compact ? 1.04 : .94, .92, .65];
+  if (view === 'about') return [.5, .49, compact ? 1.36 : 1.44, .92, .65];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
 }
 
@@ -99,7 +99,7 @@ export default function SonicRing({ view }) {
         return;
       }
       const amount = 1 - Math.exp(-9 * dt);
-      const ringAmount = currentView === 'bolt-space' ? 1 - Math.exp(-4.8 * dt) : amount;
+      const ringAmount = ['bolt-space', 'about'].includes(currentView) ? 1 - Math.exp(-4.8 * dt) : amount;
       pose = pose.map((value, index) => value + (target[index] - value) * ringAmount);
       pointer.forEach((value, index) => { pointer[index] = value + (destination[index] - value) * amount; });
       time += dt;

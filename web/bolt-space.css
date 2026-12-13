@@ -16,8 +16,8 @@
   --ice: #c8d7ff;
   --arrival: cubic-bezier(.22, 1, .36, 1);
   --view-fade: cubic-bezier(.3, .65, .3, 1);
-  --space-x: .29;
-  --space-y: .55;
+  --space-x: .28;
+  --space-y: .57;
   --space-scale: .82;
   --space-alpha: .9;
   --shell-edge: clamp(21px, 5vw, 70px);
@@ -71,12 +71,12 @@
 [data-view="entry"] .sonic-fallback { top: 50%; scale: .12; }
 [data-view="bolt-space"] .sonic-fallback { transition-duration: .75s; }
 [data-view="kits"] .sonic-fallback { scale: 1.36; opacity: 0; transition-duration: .66s; }
-[data-view="about"] .sonic-fallback { top: 49%; scale: .94; opacity: .92; }
+[data-view="about"] .sonic-fallback { top: 49%; scale: 1.44; opacity: .92; }
 .sonic-field[data-view="about"] {
-  --about-radius: min(41.36vw, 36.66svh);
+  --about-radius: min(63.36vw, 56.16svh);
   background: radial-gradient(circle var(--about-radius) at 50% 49%, #4568aa 0%, #385b9a 88%, #071329 96%, #040a1f 150%);
 }
-.bolt-welcome .bolt-pill { border-radius: 20px; }
+
 [data-view="spaces"] .sonic-fallback {
   top: calc(100% * var(--space-y));
   left: calc(100% * var(--space-x));
@@ -395,7 +395,7 @@
 .space-event { animation: view-arrive .42s var(--arrival) both; }
 .space-event-status, .space-event-name, .space-event-stats { margin: 0; }
 .space-event-status {
-  color: #ffd4d5;
+  color: #dce8ff;
   font-size: 10px;
   font-weight: 850;
   letter-spacing: .22em;
@@ -536,11 +536,11 @@
 @keyframes panel-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
-  .sonic-field[data-view="about"] { --about-radius: min(45.76vw, 40.56svh); }
-  [data-view="about"] .sonic-fallback { scale: 1.04; }
+  .sonic-field[data-view="about"] { --about-radius: min(59.84vw, 53.04svh); }
+  [data-view="about"] .sonic-fallback { scale: 1.36; }
   .bolt-site {
-    --space-x: .42;
-    --space-y: .55;
+    --space-x: .39;
+    --space-y: .57;
     --space-scale: .84;
     --space-alpha: .86;
   }
@@ -584,3 +584,20 @@
 @media (prefers-reduced-motion: reduce) {
   .item:is(:hover, :focus-visible) .art { --kit-lift: 1; }
 }
+
+
+.welcome-actions .bolt-pill {
+  width: min(141px, 38vw);
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 15px;
+  border-color: #e5edff;
+  background: #123e9566;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: capitalize;
+}
+.welcome-actions .bolt-pill:last-child { background: linear-gradient(115deg, #d73940, #a91824); }
+.welcome-actions .bolt-pill:hover { border-color: white; filter: brightness(1.12); }
