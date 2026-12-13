@@ -9,8 +9,8 @@ export default function useSoundtrack(inSite) {
     if (!audio.current) {
       const track = new Audio('/assets/doomsday-instrumental.mp3');
       track.loop = true;
-      track.volume = .18;
-      track.onplay = () => setPlaying(true);
+      track.volume = .35;
+      track.onplaying = () => setPlaying(true);
       track.onpause = () => setPlaying(false);
       audio.current = track;
     }
@@ -19,7 +19,6 @@ export default function useSoundtrack(inSite) {
   }
 
   function enter() {
-    try { if (localStorage.getItem('bolt-music') === 'off') return; } catch { /* Storage is optional. */ }
     play();
   }
 

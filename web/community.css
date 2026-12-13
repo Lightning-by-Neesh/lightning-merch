@@ -21,3 +21,10 @@
 .sonic-field[data-view="community"]::after { opacity: 1; }
 .bolt-community { background: transparent; }
 .bolt-site[data-view="community"] #store-footer .sound-toggle { color: #14213b; }
+.globe-tile img { transition: scale .25s ease, box-shadow .25s ease, filter .25s ease; }
+@media (hover: hover) {
+  .photo-globe:has(.globe-tile:hover) { animation-play-state: paused !important; }
+  .globe-tile:hover img { scale: 1.65; box-shadow: 0 6px 16px #10244940; filter: saturate(1.2); }
+}
+.globe-tile:focus-visible img { scale: 1.65; }
+.photo-globe:focus-within { animation-play-state: paused !important; }

@@ -611,3 +611,12 @@
 }
 
 [data-view="community"] .sonic-fallback { scale: .88; opacity: 0; }
+#welcome img { mix-blend-mode: screen; filter: none; }
+.welcome-actions { flex-wrap: nowrap; }
+.welcome-actions .bolt-pill { width: clamp(112px, 30vw, 141px); max-width: 42vw; flex-shrink: 1; }
+@media (max-width: 760px) {
+  .bolt-header { padding-inline: 16px; }
+  .bolt-nav { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .bolt-nav-link { letter-spacing: .07em; font-size: 10px; }
+  #welcome img { width: min(85vw, 440px); }
+}

@@ -35,8 +35,8 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
       {view === 'bolt-space' && link('community', 'our community', 'bolt-nav-link')}
-      {inside && link('bolt-space', <><span aria-hidden="true">←</span> back</>, 'bolt-nav-link bolt-back')}
       <nav className="bolt-nav" aria-label="primary">
+        {inside && link('bolt-space', 'bolt space', 'bolt-nav-link')}
         {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
         {link('about', 'about', 'bolt-nav-link')}
         {view === 'kits' && cartControl}
@@ -49,7 +49,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
         <div className="welcome-content" onAnimationEnd={event => { if (event.animationName === 'entry-wordmark') setLaunching(false); }}>
-          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-wordmark.webp" alt="you have entered bolt space." width="1200" height="321" fetchPriority="high" /></h1>
+          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-client.png" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Bolt Space">
             {link('spaces', 'spaces', 'bolt-pill')}
             {link('kits', 'kits', 'bolt-pill')}
