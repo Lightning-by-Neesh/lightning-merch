@@ -635,3 +635,22 @@
   .welcome-actions { width: min(290px, 65vw); margin-top: 12px; }
   .welcome-actions .bolt-pill { min-height: 44px; }
 }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .bolt-welcome .welcome-content {
+    position: absolute;
+    top: 45svh;
+    left: 50%;
+    width: min(68vw, 58svh);
+    transform: translate(-50%, -50%);
+  }
+  .bolt-welcome #welcome img { width: 100%; }
+  .bolt-welcome .welcome-actions { width: 92%; margin-top: clamp(14px, 3svh, 24px); gap: 10px; }
+  .bolt-welcome .welcome-actions .bolt-pill { min-height: 44px; padding: 8px 6px; font-size: 14px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .bolt-welcome .welcome-content { position: absolute; top: 50svh; left: 50%; width: min(48svh, 45vw); transform: translate(-50%, -50%); }
+  .bolt-welcome #welcome img { width: 100%; }
+  .bolt-welcome .welcome-actions { width: 100%; gap: 8px; margin-top: 10px; }
+  .bolt-welcome .welcome-actions .bolt-pill { min-height: 44px; padding: 6px; font-size: 12px; }
+}
