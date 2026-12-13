@@ -178,3 +178,28 @@
   .shop-foot:has(.sound-toggle) { gap: 0; }
   .shop-foot:has(.sound-toggle) nav { width: auto; flex: 1; }
 }
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #a8bfdf70;
+  border-radius: 999px;
+  background: #1a3152;
+  color: #f3f7ff;
+  transition: background .2s ease, border-color .2s ease;
+}
+.sound-toggle:hover { background: #284469; border-color: #d4e4ff; }
+.bolt-site[data-view="community"] #store-footer .sound-toggle {
+  background: #e6ebee;
+  border-color: #9ba8b8;
+  color: #14213b;
+}
+.shop-foot:has(.sound-toggle) { gap: 8px; padding-block: 8px; }
+@media (max-width: 600px) {
+  .shop-foot:has(.sound-toggle) nav { flex-basis: 100%; }
+  .shop-foot:has(.sound-toggle) { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+}
