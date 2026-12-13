@@ -1,0 +1,23 @@
+.bolt-community { color: #14213b; background: #f6f6f1; padding: 72px 12px 12px; align-content: center; gap: 8px; }
+.bolt-community h1 { font-size: 12px; text-transform: uppercase; letter-spacing: .17em; margin: 0; }
+.bolt-community[data-active="true"] { animation: community-arrive .85s both; }
+@keyframes community-arrive { 0%, 12% { opacity: 0; transform: scale(.95); } 100% { opacity: 1; transform: none; } }
+.globe-stage { --size: min(82vw, 63svh, 650px); --radius: calc(var(--size) * .48); width: var(--size); height: var(--size); position: relative; }
+.photo-globe { position: absolute; inset: 0; transform-style: preserve-3d; animation: community-spin 70s linear infinite; }
+@keyframes community-spin { from { transform: rotateZ(-9deg) rotateX(-8deg) rotateY(0); } to { transform: rotateZ(-9deg) rotateX(-8deg) rotateY(360deg); } }
+.globe-tile { padding: 0; position: absolute; left: 50%; top: 50%; width: 5%; height: 7%; margin: -3.5% 0 0 -2.5%; backface-visibility: hidden; }
+.globe-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.globe-tile::after { content: ''; position: absolute; inset: -5px; }
+.bolt-site[data-view="community"], [data-view="community"] #store-footer { background: #f6f6f1; }
+[data-view="community"] :is(.bolt-header .bolt-nav-link, #store-footer a, #store-footer .sound-toggle) { color: #14213b; }
+[data-view="community"] #store-footer::before { background: transparent; }
+.community-viewer[open] { background: #080f20; color: white; padding: max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+.gallery-bar,.gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.community-viewer button { min-height: 44px; min-width: 44px; color: white; }
+.gallery-image { min-height: 0; flex: 1; display: grid; place-items: center; touch-action: pan-y; }
+.gallery-image img { width: min(100%, 76svh); height: 100%; min-height: 0; object-fit: contain; }
+.gallery-controls { justify-content: center; font-size: 14px; }
+.sonic-field::after { content: ''; position: absolute; inset: 0; background: #f6f6f1; opacity: 0; transition: opacity .75s ease; }
+.sonic-field[data-view="community"]::after { opacity: 1; }
+.bolt-community { background: transparent; }
+.bolt-site[data-view="community"] #store-footer .sound-toggle { color: #14213b; }

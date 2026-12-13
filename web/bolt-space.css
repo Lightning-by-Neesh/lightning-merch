@@ -63,7 +63,7 @@
   animation: ring-reflection 28s linear infinite;
 }
 @keyframes ring-reflection { to { rotate: 1turn; } }
-.sonic-field:not([data-view="bolt-space"], [data-view="spaces"], [data-view="about"]) :is(.sonic-canvas, .sonic-fallback) {
+.sonic-field:not([data-view="bolt-space"], [data-view="spaces"], [data-view="about"], [data-view="community"]) :is(.sonic-canvas, .sonic-fallback) {
   visibility: hidden;
   opacity: 0;
   transition: none;
@@ -609,3 +609,5 @@
 @media (hover: hover) {
   .welcome-actions .bolt-pill:hover { background: #b6252a; border-color: white; }
 }
+
+[data-view="community"] .sonic-fallback { scale: .88; opacity: 0; }

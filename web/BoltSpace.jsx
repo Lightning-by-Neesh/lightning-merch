@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import SonicRing from './SonicRing.jsx';
+import Community from './Community.jsx';
 import Spaces from './Spaces.jsx';
 import { motionsOff } from './sticker.js';
 import './bolt-space.css';
 
 const navigation = ['spaces', 'kits', 'about'];
 
-export default function BoltSpace({ view, navigate, children, footer, kitPalette, cartControl }) {
+export default function BoltSpace({ view, navigate, children, footer, kitPalette, cartControl, soundControl }) {
   const main = useRef();
   const [launching, setLaunching] = useState(false);
   const inside = view !== 'entry' && view !== 'bolt-space';
@@ -33,6 +34,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     <SonicRing view={view} />
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
+      {view === 'bolt-space' && link('community', 'our community', 'bolt-nav-link')}
       {inside && link('bolt-space', <><span aria-hidden="true">←</span> back</>, 'bolt-nav-link bolt-back')}
       <nav className="bolt-nav" aria-label="primary">
         {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
@@ -60,6 +62,9 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       <section className="bolt-layer bolt-kits" data-active={view === 'kits'} data-kit-palette={kitPalette}
         inert={view !== 'kits'} aria-labelledby="kits-title">
         {children}
+      </section>
+      <section className="bolt-layer bolt-community" data-active={view === 'community'} inert={view !== 'community'} aria-labelledby="community-title">
+        {view === 'community' && <Community soundControl={soundControl} />}
       </section>
       <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">
         <div className="about-content">

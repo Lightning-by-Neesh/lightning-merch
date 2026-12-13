@@ -3,6 +3,7 @@ import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
 import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
+import useSoundtrack from './useSoundtrack.js';
 import BoltSpace from './BoltSpace.jsx';
 import './store.css';
 
@@ -52,11 +53,12 @@ function readCart() {
   }
 }
 
-function Footer({ inside = false }) {
+function Footer({ inside = false, soundControl }) {
   return <footer id={inside ? undefined : 'store-footer'} className={'shop-foot' + (inside ? ' dialog-foot' : '')}>
     <nav aria-label="shop information">
       {links.map(([slug, label]) => <a key={slug} href={'/info/' + slug + '.html'}>{label}</a>)}
     </nav>
+    {soundControl}
   </footer>;
 }
 
@@ -185,7 +187,7 @@ export default function Store() {
   const checkout = key === 'checkout';
   const confirmed = key === 'order-confirmed' && receipt;
   const visible = Boolean(object || key === 'cart' || checkout || confirmed);
-  const view = ['bolt-space', 'spaces', 'about'].includes(key) ? key :
+  const view = ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
     (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
@@ -246,10 +248,16 @@ export default function Store() {
     previousView.current = view;
   }, [view, visible]);
 
+  const soundtrack = useSoundtrack(view !== 'entry');
+  const soundControl = <button type="button" className="sound-toggle" aria-label="Background music" aria-pressed={soundtrack.playing} onClick={soundtrack.toggle}>
+    {soundtrack.playing ? 'Sound on' : 'Sound off'}
+  </button>;
+
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (target === view) return;
+    if (view === 'entry' && target === 'bolt-space') soundtrack.enter();
     wash(null);
     const next = target === 'entry' ? '' : target;
     history.pushState(null, '', location.pathname + location.search + (next ? '#' + next : ''));
@@ -352,7 +360,7 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace view={view} navigate={navigate} footer={<Footer />} kitPalette={productsById.get(theme)?.palette}
+    <BoltSpace view={view} navigate={navigate} footer={<Footer soundControl={soundControl} />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
       cartControl={<CartButton count={count} onClick={() => open('cart')} compact />}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />
@@ -363,6 +371,7 @@ export default function Store() {
       </div>
     </BoltSpace>
     <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
+      {confirmed && <div className="dialog-bar">{soundControl}</div>}
       {!confirmed && <div className="dialog-bar">
         <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>
       </div>}
@@ -376,7 +385,7 @@ export default function Store() {
           })} />}
         {confirmed && <OrderConfirmed {...receipt} close={close} />}
       </section>
-      {!confirmed && <Footer inside />}
+      {!confirmed && <Footer inside soundControl={soundControl} />}
     </dialog>
   </>;
 }

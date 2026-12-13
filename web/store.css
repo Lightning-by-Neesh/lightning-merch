@@ -165,3 +165,16 @@
   .shop-dialog .product-actions .cart-button { min-height: 46px; }
   .shop-dialog .actions { margin-left: 0; }
 }
+
+.shop-dialog .media-well:has(.illustration) {
+  background: radial-gradient(ellipse at 48% 40%, #26446c, #162b48 58%, #101e33);
+  border: 1px solid #42577a;
+  box-shadow: inset 0 1px #ffffff12;
+}
+.shop-dialog .hero.illustration { transform: rotate(-3deg); filter: drop-shadow(0 10px 8px #040c1f59); }
+.sound-toggle { min-height: 44px; padding-inline: 10px; color: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#store-footer .sound-toggle, .shop-dialog .sound-toggle { color: #e6ecff; }
+@media (max-width: 600px) {
+  .shop-foot:has(.sound-toggle) { gap: 0; }
+  .shop-foot:has(.sound-toggle) nav { width: auto; flex: 1; }
+}
