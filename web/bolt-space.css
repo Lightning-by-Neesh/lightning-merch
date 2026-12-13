@@ -611,7 +611,7 @@
 }
 
 [data-view="community"] .sonic-fallback { scale: .88; opacity: 0; }
-#welcome img { mix-blend-mode: screen; filter: none; }
+#welcome img { filter: url(#welcome-transparency); }
 .welcome-actions { flex-wrap: nowrap; }
 .welcome-actions .bolt-pill { width: clamp(112px, 30vw, 141px); max-width: 42vw; flex-shrink: 1; }
 @media (max-width: 760px) {

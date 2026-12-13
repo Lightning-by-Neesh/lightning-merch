@@ -31,6 +31,13 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         navigate(event, inside ? 'bolt-space' : 'entry');
       }
     }}>
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <defs>
+        <filter id="welcome-transparency" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 1.5 1.5 0 0" />
+        </filter>
+      </defs>
+    </svg>
     <SonicRing view={view} />
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
