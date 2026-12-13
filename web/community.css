@@ -27,3 +27,8 @@
 }
 .globe-tile:focus-visible img { scale: 1.65; }
 .photo-globe:has(.globe-tile:focus-visible) { animation-play-state: paused; }
+@media (max-width: 600px) {
+  .gallery-controls { gap: 4px; font-size: 12px; }
+  .gallery-image img { max-width: 100%; }
+  .globe-stage { --size: min(86vw, 60svh); }
+}
