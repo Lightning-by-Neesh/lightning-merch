@@ -84,7 +84,6 @@
 .shop-dialog .dialog-foot a { color: #f0f4ff; }
 .shop-dialog .checkout-card { background: #f8faff; border-radius: 10px; }
 .bolt-nav .cart-compact { gap: 5px; min-width: 44px; padding-inline: 7px; border-radius: 12px; }
-.bolt-nav .cart-compact .cart-sketch { width: 25px; }
 @media (max-width: 420px) {
   .bolt-site .bolt-nav { gap: 10px; }
   .shop-dialog .cart .line { flex-wrap: wrap; }
