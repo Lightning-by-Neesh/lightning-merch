@@ -47,6 +47,7 @@ export default function Community({ soundControl }) {
       await modal.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.catch(() => {});
     }
     modal.current?.close();
+    document.getElementById("community-title")?.focus({ preventScroll: true });
     select(null);
     closing.current = false;
   }
