@@ -63,9 +63,17 @@
 .receipt-next p { margin: 0; }
 .receipt-card { background: #f3f7ff; border-color: #cddaf2; border-radius: 8px; }
 
-/* Keep the blue stage continuous while the shopping panels stay light. */
+/* Keep the storefront stage behind the entire purchase flow. */
 .shop-page > #root > dialog.shop-dialog {
-  background: var(--blue-gradient) fixed;
+  --ink: #f5f8ff;
+  --paper: #091733;
+  --muted: #d4def4;
+  --rule: #657da9;
+  --red: #ffad91;
+  --blue-wash: #25457b;
+  color-scheme: dark;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 48% 30%, #193c88, #10285a 62%, var(--blue-edge));
 }
 .shop-page > #root > dialog.shop-dialog::backdrop,
 .shop-page .sticker-flight-veil { background: var(--blue-edge); }
@@ -73,16 +81,21 @@
 .shop-dialog #back:focus-visible { outline-color: white; }
 .shop-dialog #back:hover { color: white; background: #ffffff18; }
 .shop-dialog .detail, .shop-dialog .cart, .shop-dialog .checkout-flow {
-  background: #eff4ff;
-  border: 1px solid #d5e0f7;
-  border-radius: 16px;
+  background: transparent;
   padding: clamp(16px, 3vw, 34px);
   margin-block: 8px 24px;
 }
 .shop-dialog .detail, .shop-dialog .cart { margin-block: auto; }
 .shop-dialog .dialog-foot::before { background: transparent; border-color: #ffffff28; }
 .shop-dialog .dialog-foot a { color: #f0f4ff; }
-.shop-dialog .checkout-card { background: #f8faff; border-radius: 10px; }
+.shop-dialog .checkout-card, .shop-dialog .detail .order { background: #10254c; border-color: var(--rule); border-radius: 10px; }
+.shop-dialog :is(.checkout-flow > h1, .cart h1, .receipt-code, .size-guide summary, .continue-link, .actions button, .checkout-copy, .checkout-consent a, .cart-button) { color: #e4edff; }
+.shop-dialog .checkout-form :is(input:not([type="checkbox"]), textarea) { background: #091933; color: var(--ink); border-color: #7991bb; border-radius: 6px; }
+.shop-dialog .sizes [aria-pressed="true"] { background: #e2ebff; color: #091733; }
+.shop-dialog .size-guide :is(thead, .selected-size) { background: #25457b; }
+.shop-dialog :is(.buy, .primary-link):hover { background: #3157bd; }
+.shop-dialog :focus-visible { outline: 2px solid #ffd7a8; outline-offset: 2px; }
+.shop-dialog .media-well { background-color: #122d62; }
 .bolt-nav .cart-compact { gap: 5px; min-width: 44px; padding-inline: 7px; border-radius: 12px; }
 @media (max-width: 420px) {
   .bolt-site .bolt-nav { gap: 10px; }

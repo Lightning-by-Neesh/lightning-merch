@@ -63,10 +63,10 @@ function Footer({ inside = false }) {
 function CartButton({ count, onClick, compact = false }) {
   const label = 'go to cart' + (count > 0 ? ` (${count})` : '');
   return <button type="button" className={'cart-button' + (compact ? ' cart-compact' : '')} aria-label={label} onClick={onClick}>
-    {compact ? <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 4h3l2.5 11h11l2-7H6" />
       <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
-    </svg> : <span className="cart-sketch" aria-hidden="true" />}
+    </svg>
     {compact ? (count > 0 && <span aria-hidden="true">{count}</span>) : label}
   </button>;
 }

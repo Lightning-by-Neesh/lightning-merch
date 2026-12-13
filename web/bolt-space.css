@@ -73,7 +73,8 @@
 [data-view="kits"] .sonic-fallback { scale: 1.36; opacity: 0; transition-duration: .66s; }
 [data-view="about"] .sonic-fallback { top: 49%; scale: .94; opacity: .92; }
 .sonic-field[data-view="about"] {
-  background: radial-gradient(circle min(38vw, 34svh) at 50% 49%, #4168bc 0%, #214693 75%, #081836 100%);
+  --about-radius: min(41.36vw, 36.66svh);
+  background: radial-gradient(circle var(--about-radius) at 50% 49%, #4568aa 0%, #385b9a 88%, #071329 96%, #040a1f 150%);
 }
 .bolt-welcome .bolt-pill { border-radius: 20px; }
 [data-view="spaces"] .sonic-fallback {
@@ -262,7 +263,7 @@
   line-height: 1;
 }
 .about-content h1 { font-size: clamp(27px, 5.2vw, 72px); }
-.about-content h1 span { color: var(--crimson); }
+.about-content h1 span { color: #fff; }
 .about-content p {
   max-width: 34ch;
   margin: 22px auto 0;
@@ -341,7 +342,8 @@
 .item[data-product-id="0"] .kit-float { animation-name: tank-float; animation-duration: 8.6s; animation-delay: -2.1s; }
 @keyframes tank-float {
   0%, 100% { transform: translate(-4px, 4px) rotate(6deg); }
-  50% { transform: translate(6px, -10px) rotate(-1deg); }
+  38% { transform: translate(9px, -6px) rotate(-1deg); }
+  70% { transform: translate(1px, -12px) rotate(2deg); }
 }
 @keyframes kit-float {
   0%, 100% { transform: translate(-5px, 6px) rotate(-7deg); }
@@ -534,6 +536,7 @@
 @keyframes panel-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
+  .sonic-field[data-view="about"] { --about-radius: min(45.76vw, 40.56svh); }
   [data-view="about"] .sonic-fallback { scale: 1.04; }
   .bolt-site {
     --space-x: .42;
