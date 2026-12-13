@@ -6,7 +6,7 @@ import './bolt-space.css';
 
 const navigation = ['spaces', 'kits', 'about'];
 
-export default function BoltSpace({ view, navigate, children, footer, kitPalette }) {
+export default function BoltSpace({ view, navigate, children, footer, kitPalette, cartControl }) {
   const main = useRef();
   const [launching, setLaunching] = useState(false);
   const inside = view !== 'entry' && view !== 'bolt-space';
@@ -37,6 +37,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       <nav className="bolt-nav" aria-label="primary">
         {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
         {link('about', 'about', 'bolt-nav-link')}
+        {view === 'kits' && cartControl}
       </nav>
     </header>
     <main className="bolt-main" id="main-content" ref={main}>

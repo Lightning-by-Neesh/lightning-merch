@@ -60,11 +60,11 @@ function Footer({ inside = false }) {
   </footer>;
 }
 
-function CartButton({ count, onClick }) {
+function CartButton({ count, onClick, compact = false }) {
   const label = 'go to cart' + (count > 0 ? ` (${count})` : '');
-  return <button type="button" className="cart-button" onClick={onClick}>
+  return <button type="button" className={'cart-button' + (compact ? ' cart-compact' : '')} aria-label={label} onClick={onClick}>
     <span className="cart-sketch" aria-hidden="true" />
-    {label}
+    {compact ? (count > 0 && <span aria-hidden="true">{count}</span>) : label}
   </button>;
 }
 
@@ -368,7 +368,8 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace view={view} navigate={navigate} footer={<Footer />} kitPalette={productsById.get(theme)?.palette}>
+    <BoltSpace view={view} navigate={navigate} footer={<Footer />} kitPalette={productsById.get(theme)?.palette}
+      cartControl={<CartButton count={count} onClick={() => open('cart')} compact />}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />
         <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
@@ -377,7 +378,7 @@ export default function Store() {
         <div className="kit-grid">{products.map(tile)}</div>
       </div>
     </BoltSpace>
-    <dialog ref={dialog} className={object ? 'is-themed' : undefined} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
+    <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}
       onKeyDown={event => {
         if (!object || event.altKey || event.ctrlKey || event.metaKey ||
             event.target.closest('.gallery-tabs') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;

@@ -62,3 +62,30 @@
 .receipt-next { display: grid; gap: 8px; line-height: 1.45; }
 .receipt-next p { margin: 0; }
 .receipt-card { background: #f3f7ff; border-color: #cddaf2; border-radius: 8px; }
+
+/* Keep the blue stage continuous while the shopping panels stay light. */
+.shop-page > #root > dialog.shop-dialog {
+  background: var(--blue-gradient) fixed;
+}
+.shop-page > #root > dialog.shop-dialog::backdrop,
+.shop-page .sticker-flight-veil { background: var(--blue-edge); }
+.shop-dialog #back { color: white; }
+.shop-dialog #back:focus-visible { outline-color: white; }
+.shop-dialog #back:hover { color: white; background: #ffffff18; }
+.shop-dialog .detail, .shop-dialog .cart, .shop-dialog .checkout-flow {
+  background: #eff4ff;
+  border: 1px solid #d5e0f7;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 34px);
+  margin-block: 8px 24px;
+}
+.shop-dialog .detail, .shop-dialog .cart { margin-block: auto; }
+.shop-dialog .dialog-foot::before { background: transparent; border-color: #ffffff28; }
+.shop-dialog .dialog-foot a { color: #f0f4ff; }
+.shop-dialog .checkout-card { background: #f8faff; border-radius: 10px; }
+.bolt-nav .cart-compact { gap: 5px; min-width: 44px; padding-inline: 7px; border-radius: 12px; }
+.bolt-nav .cart-compact .cart-sketch { width: 25px; }
+@media (max-width: 420px) {
+  .bolt-site .bolt-nav { gap: 10px; }
+  .shop-dialog .cart .line { flex-wrap: wrap; }
+}

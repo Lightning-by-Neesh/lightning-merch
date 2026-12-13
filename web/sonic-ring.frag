@@ -8,98 +8,35 @@ uniform float uScale;
 uniform float uRingAlpha;
 uniform float uSpacesOpen;
 
-#define PI 3.14159265359
 #define TAU 6.28318530718
 
-vec2 getSonicProfile(float ang, float t, float mouseAng, float mouseInf, float spacesOpen) {
-  float pull = 1.0 + 0.032 * mouseInf * pow(max(cos(ang - mouseAng), 0.0001), 3.0);
-  float w1 = sin(ang * 12.0 + t * 2.1) * cos(ang * 4.0 - t * 1.1);
-  float w2 = sin(ang * 24.0 - t * 3.2) * 0.35;
-  float env = 0.62 + 0.38 * sin(ang * 3.0 + t * 0.85);
-  float amp = mix(0.068, 0.036, spacesOpen);
-  float rMult = (0.965 + amp * (w1 + w2) * env) * pull;
-  float crease = clamp(0.5 + 0.5 * w1, 0.0, 1.0);
-  return vec2(rMult, crease);
-}
-
-float evalRingHeight(float r, float ang, float innerR, float baseR, float t, float mouseAng, float mouseInf, float spacesOpen) {
-  vec2 prof = getSonicProfile(ang, t, mouseAng, mouseInf, spacesOpen);
-  float outerR = baseR * prof.x;
-  float bandW = max(outerR - innerR, 0.001);
-  float u = clamp((r - innerR) / bandW, 0.0, 1.0);
-  float cushion = pow(max(sin(u * PI), 0.0001), 0.68);
-  float ridge = 1.0 + 0.28 * prof.y * smoothstep(0.35, 0.92, u);
-  return cushion * ridge;
-}
-
-vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
-  float y = refl.y;
-  float x = refl.x;
-
-  float topBox = smoothstep(0.26, 0.78, y) * (1.0 - smoothstep(0.18, 0.95, abs(x)));
-  float horizonDark = (1.0 - smoothstep(0.0, 0.25, abs(y + 0.05)));
-
-  vec3 skyCol = vec3(0.66, 0.80, 1.0);
-  vec3 floorCol = vec3(0.05, 0.13, 0.36);
-  vec3 env = mix(floorCol, skyCol, smoothstep(-0.45, 0.45, y));
-
-  env = mix(env, vec3(0.02, 0.06, 0.19), horizonDark * 0.82);
-  env = mix(env, vec3(1.0, 1.0, 1.0), topBox * 0.97);
-
-  float rimBox = (1.0 - smoothstep(-0.78, -0.32, y)) * smoothstep(0.10, 0.65, -x);
-  env += vec3(0.74, 0.84, 1.0) * rimBox * 0.48;
-
-  // Lightning Crimson studio reflection & traveling laser pulse
-  float crimsonBounce = (1.0 - smoothstep(-0.75, -0.12, y)) * smoothstep(0.05, 0.70, x);
-  env += vec3(0.902, 0.180, 0.145) * crimsonBounce * 0.56;
-  env += vec3(0.94, 0.22, 0.18) * pulseSweep * 0.92;
-  return env;
-}
-
 void main() {
-  vec2 st = gl_FragCoord.xy / uRes.xy;
-  float aspect = uRes.x / max(uRes.y, 1.0);
-
-  vec2 centerPos = uCenter - uMouse * vec2(0.014, 0.016);
-  vec2 uv = (st - centerPos) * vec2(aspect, 1.0);
+  vec2 uv = (gl_FragCoord.xy - (uCenter - uMouse * vec2(0.012, 0.013)) * uRes) / uRes.y;
+  float radius = min(uRes.x / uRes.y * 0.44, 0.39) * uScale;
   float r = length(uv);
-  float baseR = min(aspect * 0.44, 0.39) * uScale;
-  float ang = atan(uv.y, uv.x);
-
-  float pulseAng = uTime * 0.48 - PI * 0.5;
-  float mouseAng = atan(-uMouse.y, uMouse.x);
-  float mouseInf = clamp(length(uMouse) * 2.2, 0.0, 1.0);
-
-  vec2 prof = getSonicProfile(ang, uTime, mouseAng, mouseInf, uSpacesOpen);
-  float outerR = baseR * prof.x;
-  float innerR = baseR * 0.855;
-
-  float aa = 0.0022;
-  float innerFeather = mix(0.012, aa, uSpacesOpen);
-  float ringMask = (1.0 - smoothstep(outerR - aa, outerR + aa, r)) *
-    smoothstep(innerR - innerFeather, innerR + innerFeather, r);
-
-  if (ringMask <= 0.0) {
+  if (abs(r - radius * 0.92) > radius * 0.13 + 2.0 / uRes.y) {
     gl_FragColor = vec4(0.0);
     return;
   }
 
-  float eps = 0.0022;
-  float hC = evalRingHeight(r, ang, innerR, baseR, uTime, mouseAng, mouseInf, uSpacesOpen);
-  float hX = evalRingHeight(length(uv + vec2(eps, 0.0)), atan(uv.y, uv.x + eps), innerR, baseR, uTime, mouseAng, mouseInf, uSpacesOpen);
-  float hY = evalRingHeight(length(uv + vec2(0.0, eps)), atan(uv.y + eps, uv.x), innerR, baseR, uTime, mouseAng, mouseInf, uSpacesOpen);
+  float angle = atan(uv.y, uv.x);
+  float ripple = sin(angle * 9.0 + uTime * 1.65) * cos(angle * 3.0 - uTime * 0.7);
+  float center = radius * (0.923 + ripple * mix(0.039, 0.026, uSpacesOpen));
+  float halfBand = radius * (0.056 + 0.008 * sin(angle * 6.0 - uTime));
+  float distance = r - center;
+  float feather = 1.3 / uRes.y;
+  float alpha = 1.0 - smoothstep(halfBand - feather, halfBand + feather, abs(distance));
 
-  vec2 grad = vec2(hX - hC, hY - hC) / eps;
-  vec3 N = normalize(vec3(-grad * 0.036, 1.0));
-  vec3 V = normalize(vec3(-uv * 0.45, 1.0));
-  vec3 R = reflect(-V, N);
+  // Light a rounded cross-section so both edges belong to the same band.
+  float across = clamp(distance / max(halfBand, 0.0001), -1.0, 1.0);
+  vec3 normal = vec3(uv / max(r, 0.0001) * across, sqrt(max(0.0, 1.0 - across * across)));
+  vec3 reflection = reflect(vec3(0.0, 0.0, -1.0), normal);
+  float light = smoothstep(-0.42, 0.67, reflection.y);
+  vec3 chrome = mix(vec3(0.07, 0.15, 0.37), vec3(0.78, 0.88, 0.99), light);
+  chrome = mix(chrome, vec3(0.98, 0.99, 1.0), smoothstep(0.6, 0.95, reflection.y) * 0.8);
 
-  float sweepDiff = mod(pulseAng - ang + TAU, TAU);
-  float pulseSweep = exp(-sweepDiff * 3.6) * step(sweepDiff, 1.25);
-
-  vec3 chromeCol = sampleChromeStudio(R, pulseSweep);
-  float fresnel = pow(max(1.0 - max(N.z, 0.0), 0.0001), 2.4);
-  chromeCol += vec3(0.88, 0.94, 1.0) * fresnel * 0.54;
-
-  gl_FragColor = vec4(clamp(chromeCol, 0.0, 1.0), ringMask * uRingAlpha);
+  const vec3 orange = vec3(1.0, 0.3451, 0.0431); // #ff580b
+  float sweep = mod(angle - uTime * 0.42 + TAU * 0.5, TAU) - TAU * 0.5;
+  float accent = exp(-sweep * sweep * 5.5) * (0.52 + 0.45 * normal.z);
+  gl_FragColor = vec4(mix(chrome, orange, accent), alpha * uRingAlpha);
 }

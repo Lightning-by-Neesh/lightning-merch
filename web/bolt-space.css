@@ -11,6 +11,7 @@
 .bolt-document body::before { top: 0; height: env(safe-area-inset-top); }
 .bolt-document body::after { bottom: 0; height: env(safe-area-inset-bottom); }
 .bolt-site {
+  --ring-orange: #ff580b;
   --crimson: #ef514e;
   --ice: #c8d7ff;
   --arrival: cubic-bezier(.22, 1, .36, 1);
@@ -56,13 +57,13 @@
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% -50%;
-  background: conic-gradient(from 44deg, #eaf4ff, #6686cf 12%, #142858 23%, #a5bdf5 36%, #d65767 49%, #6782bf 54%, #142858 68%, #7999e3 85%, #eaf4ff);
-  mask-image: radial-gradient(circle closest-side, transparent 83%, #000 85%, #000 97%, transparent);
+  background: conic-gradient(from 44deg, #eaf4ff, #6686cf 12%, #142858 23%, #a5bdf5 36%, var(--ring-orange) 49%, #6782bf 54%, #142858 68%, #7999e3 85%, #eaf4ff);
+  mask-image: radial-gradient(circle closest-side, transparent 84%, #000 86%, #000 96%, transparent 98%);
   transition: left .6s var(--arrival), top .6s var(--arrival), scale .6s var(--arrival), opacity .45s ease;
   animation: ring-reflection 28s linear infinite;
 }
 @keyframes ring-reflection { to { rotate: 1turn; } }
-.sonic-field:not([data-view="bolt-space"], [data-view="spaces"]) :is(.sonic-canvas, .sonic-fallback) {
+.sonic-field:not([data-view="bolt-space"], [data-view="spaces"], [data-view="about"]) :is(.sonic-canvas, .sonic-fallback) {
   visibility: hidden;
   opacity: 0;
   transition: none;
@@ -70,7 +71,11 @@
 [data-view="entry"] .sonic-fallback { top: 50%; scale: .12; }
 [data-view="bolt-space"] .sonic-fallback { transition-duration: .75s; }
 [data-view="kits"] .sonic-fallback { scale: 1.36; opacity: 0; transition-duration: .66s; }
-[data-view="about"] .sonic-fallback { scale: 1.23; opacity: 0; }
+[data-view="about"] .sonic-fallback { top: 49%; scale: .94; opacity: .92; }
+.sonic-field[data-view="about"] {
+  background: radial-gradient(circle min(38vw, 34svh) at 50% 49%, #4168bc 0%, #214693 75%, #081836 100%);
+}
+.bolt-welcome .bolt-pill { border-radius: 20px; }
 [data-view="spaces"] .sonic-fallback {
   top: calc(100% * var(--space-y));
   left: calc(100% * var(--space-x));
@@ -249,20 +254,20 @@
 #store-footer a { color: #edf3ff; }
 #store-footer a:hover { color: #fff; }
 
-.about-content { width: min(640px, 100%); }
+.about-content { width: min(580px, 62vw); transform: translateY(-18px); }
 .about-content h1 {
   margin: 0;
   font-weight: 950;
   letter-spacing: -.065em;
   line-height: 1;
 }
-.about-content h1 { font-size: clamp(44px, 8vw, 106px); }
+.about-content h1 { font-size: clamp(27px, 5.2vw, 72px); }
 .about-content h1 span { color: var(--crimson); }
 .about-content p {
   max-width: 34ch;
   margin: 22px auto 0;
   color: var(--ice);
-  font-size: clamp(17px, 2.35vw, 27px);
+  font-size: clamp(13px, 1.8vw, 22px);
   text-wrap: balance;
 }
 
@@ -304,12 +309,12 @@
 }
 .bolt-kits[data-active="true"] .item + .item { transition-delay: 125ms; }
 .item[data-product-id="5"] {
-  --kit-x: 34%;
+  --kit-x: 26%;
   --kit-y: 39%;
   --kit-width: clamp(200px, min(42vw, 49svh), 436px);
 }
 .item[data-product-id="0"] {
-  --kit-x: 67%;
+  --kit-x: 76%;
   --kit-y: 62%;
   --kit-width: clamp(158px, min(34vw, 40svh), 355px);
 }
@@ -318,7 +323,7 @@
   align-items: center;
   width: 100%;
   aspect-ratio: 1.067;
-  animation: kit-float 5.8s ease-in-out infinite paused;
+  animation: kit-float 7s ease-in-out infinite paused;
 }
 .art {
   display: block;
@@ -333,14 +338,14 @@
   transition: transform .28s var(--arrival), filter .26s ease;
 }
 .bolt-layer[data-active="true"] .kit-float { animation-play-state: running; }
-.item[data-product-id="0"] .kit-float { animation-name: tank-float; animation-delay: -2.9s; }
+.item[data-product-id="0"] .kit-float { animation-name: tank-float; animation-duration: 8.6s; animation-delay: -2.1s; }
 @keyframes tank-float {
-  0%, 100% { transform: translate(-8px, 10px) rotate(10deg); }
-  50% { transform: translate(10px, -19px) rotate(-4deg); }
+  0%, 100% { transform: translate(-4px, 4px) rotate(6deg); }
+  50% { transform: translate(6px, -10px) rotate(-1deg); }
 }
 @keyframes kit-float {
-  0%, 100% { transform: translate(-9px, 9px) rotate(-10deg); }
-  50% { transform: translate(10px, -21px) rotate(3deg); }
+  0%, 100% { transform: translate(-5px, 6px) rotate(-7deg); }
+  50% { transform: translate(5px, -12px) rotate(0deg); }
 }
 .kit-shadow {
   width: 48%;
@@ -348,10 +353,10 @@
   margin: 2px 0;
   background: radial-gradient(ellipse, #091d6a86, transparent 70%);
   filter: blur(4px);
-  animation: kit-shadow 5.8s ease-in-out infinite paused;
+  animation: kit-shadow 7s ease-in-out infinite paused;
 }
 .bolt-kits[data-active="true"] .kit-shadow { animation-play-state: running; }
-.item[data-product-id="0"] .kit-shadow { animation-delay: -2.9s; }
+.item[data-product-id="0"] .kit-shadow { animation-duration: 8.6s; animation-delay: -2.1s; }
 @keyframes kit-shadow {
   0%, 100% { transform: scaleX(1); opacity: .82; }
   50% { transform: scaleX(.7); opacity: .35; }
@@ -485,6 +490,7 @@
 
 .space-pass {
   --ice: #c8d7ff;
+  --ring-orange: #ff580b;
   --crimson: #ee4b46;
   --arrival: cubic-bezier(.22, 1, .36, 1);
   inset: 0;
@@ -528,6 +534,7 @@
 @keyframes panel-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
+  [data-view="about"] .sonic-fallback { scale: 1.04; }
   .bolt-site {
     --space-x: .42;
     --space-y: .55;
@@ -551,8 +558,8 @@
   .welcome-actions { gap: 12px; margin-top: 24px; }
   .welcome-actions .bolt-pill { min-height: 46px; padding-inline: 23px; letter-spacing: .20em; }
   .kit-grid { min-height: clamp(350px, calc(100svh - 178px), 590px); }
-  .item[data-product-id="5"] { --kit-x: 33%; --kit-y: 32%; --kit-width: min(66vw, 276px); }
-  .item[data-product-id="0"] { --kit-x: 66%; --kit-y: 70%; --kit-width: min(57vw, 238px); }
+  .item[data-product-id="5"] { --kit-x: 31%; --kit-y: 32%; --kit-width: min(59vw, 258px); }
+  .item[data-product-id="0"] { --kit-x: 69%; --kit-y: 70%; --kit-width: min(51vw, 221px); }
   #store-footer { min-height: 52px; padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
   #store-footer nav { grid-template-columns: 1.7fr 1fr .85fr 1fr; }
 }

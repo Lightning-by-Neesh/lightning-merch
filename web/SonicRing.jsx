@@ -54,14 +54,14 @@ function createRenderer(canvas) {
 }
 
 function showsRing(view) {
-  return view === 'bolt-space' || view === 'spaces';
+  return ['bolt-space', 'spaces', 'about'].includes(view);
 }
 
 function ringPose(view, compact, spacePose) {
   if (view === 'spaces') return spacePose;
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
   if (view === 'entry') return [.5, .5, .12, 0, 0];
-  if (view === 'about') return [.5, .5, 1.23, 0, 0];
+  if (view === 'about') return [.5, .49, compact ? 1.04 : .94, .92, .65];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
 }
 
