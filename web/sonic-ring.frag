@@ -49,11 +49,11 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
   float rimBox = (1.0 - smoothstep(-0.78, -0.32, y)) * smoothstep(0.10, 0.65, -x);
   env += vec3(0.74, 0.84, 1.0) * rimBox * 0.48;
 
-  // Tint the reflection without clipping its orange highlight to pink.
+  // Tint the reflection without clipping its red highlight to pink.
   float crimsonBounce = (1.0 - smoothstep(-0.75, -0.12, y)) * smoothstep(0.05, 0.70, x);
-  vec3 orange = vec3(1.0, 0.3451, 0.0431);
-  env = mix(env, orange, crimsonBounce * 0.56);
-  env = mix(env, orange, pulseSweep * 0.92);
+  vec3 brandRed = vec3(0.77647, 0.18039, 0.18039);
+  env = mix(env, brandRed, crimsonBounce * 0.56);
+  env = mix(env, brandRed, pulseSweep * 0.92);
   return env;
 }
 
