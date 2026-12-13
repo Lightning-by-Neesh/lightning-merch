@@ -83,12 +83,12 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
   }
 
   return <section className="checkout-flow">
+    <h1 id="title">checkout</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
-      <h2 id="pre-reserve-heading">this is how pre-reserves work</h2>
-      <p>choose your kit and place a reservation below. we’ll text you the bank transfer details. use your order code as the transfer reference and reply with your payment receipt.</p>
+      <h2 id="pre-reserve-heading">payment and collection</h2>
+      <p>after you reserve, we’ll text you the bank transfer details. use your order code as the reference and reply with your payment receipt.</p>
       <p>we’ll let you know when your kit is ready and which lightning space to collect it from.</p>
     </section>
-    <h1 id="title">checkout</h1>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
     <form className="checkout-card checkout-form" onSubmit={submit}>
       <h2>your details</h2>
@@ -170,10 +170,10 @@ function CopyButton({ value, label, copied }) {
 
 export function OrderConfirmed({ order, close }) {
   return <section className="checkout-flow final-step">
-    <h1 id="title" tabIndex={-1}>final step</h1>
+    <h1 id="title" tabIndex={-1}>reservation saved</h1>
     <div className="receipt-next">
-      <p>your order is saved, only payment is pending to absolutely confirm this</p>
-      <p>we'll text you deets make sure you screenshot your order code</p>
+      <p>payment is pending. we’ll text you the transfer details.</p>
+      <p>save your order code below to use as your payment reference.</p>
     </div>
     <section className="checkout-card receipt-card" aria-label="order code">
       <h2>order code</h2>

@@ -72,11 +72,18 @@
 [data-view="bolt-space"] .sonic-fallback { transition-duration: .75s; }
 [data-view="kits"] .sonic-fallback { scale: 1.36; opacity: 0; transition-duration: .66s; }
 [data-view="about"] .sonic-fallback { top: 49%; scale: 1.44; opacity: .92; }
-.sonic-field[data-view="about"] {
+.sonic-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .72s ease-in-out;
   --about-radius: min(63.36vw, 56.16svh);
   background: radial-gradient(circle var(--about-radius) at 50% 49%, #4568aa 0%, #385b9a 88%, #071329 96%, #040a1f 150%);
 }
 
+.sonic-field[data-view="about"]::before { opacity: 1; }
+.bolt-about[data-active="true"] { transition: opacity .55s .15s ease, transform .7s var(--arrival); }
 [data-view="spaces"] .sonic-fallback {
   top: calc(100% * var(--space-y));
   left: calc(100% * var(--space-x));
@@ -536,7 +543,7 @@
 @keyframes panel-appear { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
-  .sonic-field[data-view="about"] { --about-radius: min(59.84vw, 53.04svh); }
+  .sonic-field::before { --about-radius: min(59.84vw, 53.04svh); }
   [data-view="about"] .sonic-fallback { scale: 1.36; }
   .bolt-site {
     --space-x: .39;
@@ -599,5 +606,6 @@
   letter-spacing: normal;
   text-transform: capitalize;
 }
-.welcome-actions .bolt-pill:last-child { background: linear-gradient(115deg, #d73940, #a91824); }
-.welcome-actions .bolt-pill:hover { border-color: white; filter: brightness(1.12); }
+@media (hover: hover) {
+  .welcome-actions .bolt-pill:hover { background: #b6252a; border-color: white; }
+}

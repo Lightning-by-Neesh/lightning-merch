@@ -86,8 +86,7 @@ function Product({ product, add, count, openCart }) {
     <div className="info">
       <h1 id="title">{product.name.toLowerCase()}</h1>
       {product.description && <p>{product.description}</p>}
-      <p className="drop-label">reserve before anyone else</p>
-      <p className="price">price: {money(product.priceLkr)}</p>
+      <p className="price">{money(product.priceLkr)}</p>
     </div>
     <div className="stage">
       <figure className="media-frame">
@@ -96,7 +95,7 @@ function Product({ product, add, count, openCart }) {
             alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
-        <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
+        <figcaption>{photoVisible ? photo.alt : "kit illustration"}</figcaption>
       </figure>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
