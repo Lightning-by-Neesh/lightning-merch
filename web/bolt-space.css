@@ -87,11 +87,13 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity .72s ease-in-out;
-  background: radial-gradient(ellipse at 50% 48%,
-    color-mix(in srgb, #b5caff 24%, transparent) 0%,
-    color-mix(in srgb, #93b2ff 15%, transparent) 31%,
-    color-mix(in srgb, var(--blue) 12%, transparent) 74%);
+  transition: opacity .8s var(--arrival);
+  background:
+    radial-gradient(ellipse min(40vw, 53svh) min(max(180px, 32vw), 43svh) at 50% 48%,
+      #a7bdff52 0%, #91adfa3b 42%, #6887e319 73%, transparent 100%),
+    radial-gradient(ellipse min(38vw, 48svh) min(24vw, 36svh) at 43% 35%,
+      #88d7ff22, transparent 78%),
+    radial-gradient(ellipse at 50% 48%, #5475df22, #1b46c214 76%);
 }
 
 .sonic-field[data-view="about"]::before { opacity: 1; }
