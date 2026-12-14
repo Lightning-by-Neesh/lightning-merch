@@ -713,3 +713,18 @@
   .bolt-nav-links .bolt-nav-link[aria-current="page"] { background: #203d73; border-radius: 8px; }
   .bolt-nav-links .bolt-nav-link::after { display: none; }
 }
+
+@media (max-width: 700px) {
+  [data-view="bolt-space"] .bolt-menu-toggle,
+  [data-view="bolt-space"] .bolt-nav-inner { display: none; }
+  [data-view="bolt-space"] .bolt-nav-links {
+    display: flex;
+    order: -1;
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
