@@ -653,16 +653,6 @@
 }
 
 .bolt-brand { display: grid; place-items: center; flex: none; width: 48px; height: 48px; }
-.about-content {
-  padding: clamp(16px, 3vw, 32px);
-  border-radius: 20px;
-  background: #07152dea;
-}
-.about-content p {
-  color: #fff;
-  font-size: clamp(14px, 1.65vw, 19px);
-  line-height: 1.65;
-}
 .bolt-enter { animation: enter-breathe 3.6s ease-in-out infinite; }
 @keyframes enter-breathe {
   0%, 100% { transform: scale(1); text-shadow: 0 1px 9px #050f37, 0 0 18px #a9caff52; }
@@ -681,11 +671,8 @@
   font-weight: 650;
   letter-spacing: .025em;
   padding-inline: clamp(6px, 1.1vw, 14px);
-  background: #081735;
-  border-radius: 8px;
 }
 .bolt-header .bolt-nav-link::after { inset-inline: 6px; background: #b9ceff; }
-.bolt-header .bolt-nav-link:is(:hover, [aria-current]) { background: #203d73; }
 .bolt-header :is(.cart-compact, .sound-toggle) {
   color: #fff;
   border: 1px solid #9ab3e5;
