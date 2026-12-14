@@ -206,3 +206,15 @@
   .shop-dialog .detail .media-well { height: min(62svh, 560px); }
   .shop-dialog .detail .gallery-tabs img { width: 44px; height: 52px; }
 }
+
+.shop-page > #root > dialog.shop-dialog.is-themed {
+  background: radial-gradient(ellipse at 46% 43%, #1b46a5 0%, #173b87 26%, #102755 66%, #070f21 100%);
+  background-attachment: fixed;
+}
+.shop-dialog .dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  justify-content: space-between;
+}
+.shop-dialog .dialog-bar .sound-toggle { margin-left: auto; }
