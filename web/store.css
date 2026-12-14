@@ -172,52 +172,22 @@
   box-shadow: inset 0 1px #ffffff12;
 }
 .shop-dialog .hero.illustration { transform: rotate(-3deg); filter: drop-shadow(0 10px 8px #040c1f59); }
-.sound-toggle { min-height: 44px; padding-inline: 10px; color: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; }
-#store-footer .sound-toggle, .shop-dialog .sound-toggle { color: #e6ecff; }
-@media (max-width: 600px) {
-  .shop-foot:has(.sound-toggle) { gap: 0; }
-  .shop-foot:has(.sound-toggle) nav { width: auto; flex: 1; }
-}
-
 .sound-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  position: relative;
-  min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: #edf3ff;
-  font: 800 10px var(--type);
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #edf3ff38;
+  border-radius: 50%;
+  background: #080f204d;
+  color: #fff;
 }
-.sound-toggle::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 5px;
-  height: 1px;
-  background: #ef514e;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .25s ease;
-}
-.sound-toggle:hover::after, .sound-toggle:focus-visible::after { transform: scaleX(1); }
-.sound-levels { height: 14px; display: flex; align-items: center; gap: 3px; }
-.sound-levels i { display: block; width: 2px; height: 3px; background: currentColor; border-radius: 1px; }
-.sound-toggle[aria-pressed="true"] .sound-levels i { animation: sound-level .85s ease-in-out infinite alternate; }
-.sound-levels i:nth-child(2) { animation-delay: -.55s !important; }
-.sound-levels i:nth-child(3) { animation-delay: -.2s !important; }
-.sound-levels i:nth-child(4) { animation-delay: -.7s !important; }
-@keyframes sound-level { from { height: 3px; } to { height: 14px; } }
-.bolt-site[data-view="community"] #store-footer .sound-toggle { color: #14213b; }
-.shop-foot:has(.sound-toggle) { gap: 20px; padding-block: 6px; }
-@media (max-width: 600px) {
-  .shop-foot:has(.sound-toggle) { gap: 0 12px; }
-  .shop-foot:has(.sound-toggle) nav { flex-basis: 100%; }
-  .shop-foot:has(.sound-toggle) { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+.sound-toggle:hover { background: #080f2080; }
+.sound-toggle svg { width: 20px; height: 20px; }
+[data-view="community"] .bolt-header .sound-toggle {
+  color: #14213b;
+  border-color: #14213b33;
+  background: #fff8;
 }

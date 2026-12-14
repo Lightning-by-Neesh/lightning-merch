@@ -47,6 +47,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
         {link('about', 'about', 'bolt-nav-link')}
         {view === 'kits' && cartControl}
+        {view !== 'entry' && soundControl}
       </nav>
     </header>
     <main className="bolt-main" id="main-content" ref={main}>

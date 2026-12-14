@@ -249,9 +249,13 @@ export default function Store() {
   }, [view, visible]);
 
   const soundtrack = useSoundtrack(view !== 'entry');
-  const soundControl = <button type="button" className="sound-toggle" aria-label="Background music" aria-pressed={soundtrack.playing} onClick={soundtrack.toggle}>
-    <span className="sound-levels" aria-hidden="true"><i /><i /><i /><i /></span>
-    {soundtrack.playing ? 'Sound off' : 'Sound on'}
+  const soundControl = <button type="button" className="sound-toggle" aria-label="Background music"
+    aria-pressed={soundtrack.enabled} title={soundtrack.enabled ? 'Mute music' : 'Play music'} onClick={soundtrack.toggle}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z" />
+      <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+        d={soundtrack.enabled ? 'M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12' : 'm16 10 5 5m0-5-5 5'} />
+    </svg>
   </button>;
 
   function navigate(event, target) {
@@ -361,7 +365,7 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace view={view} navigate={navigate} footer={<Footer soundControl={soundControl} />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
+    <BoltSpace view={view} navigate={navigate} footer={<Footer />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
       cartControl={<CartButton count={count} onClick={() => open('cart')} compact />}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />

@@ -57,6 +57,32 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
   return env;
 }
 
+float lightningDistance(vec2 p) {
+  vec2 points[6];
+  points[0] = vec2(0.98, 0.18);
+  points[1] = vec2(0.09, -0.09);
+  points[2] = vec2(0.28, -0.34);
+  points[3] = vec2(-0.98, -0.16);
+  points[4] = vec2(-0.13, 0.08);
+  points[5] = vec2(-0.34, 0.34);
+  float distanceSquared = 10.0;
+  float signDistance = 1.0;
+  vec2 previous = points[5];
+  for (int i = 0; i < 6; i++) {
+    vec2 current = points[i];
+    vec2 edge = current - previous;
+    vec2 offset = p - previous;
+    vec2 nearest = offset - edge * clamp(dot(offset, edge) / dot(edge, edge), 0.0, 1.0);
+    distanceSquared = min(distanceSquared, dot(nearest, nearest));
+    if ((p.y >= previous.y) != (p.y >= current.y) &&
+        (edge.x * offset.y > edge.y * offset.x) == (edge.y > 0.0)) {
+      signDistance = -signDistance;
+    }
+    previous = current;
+  }
+  return signDistance * sqrt(distanceSquared);
+}
+
 void main() {
   vec2 st = gl_FragCoord.xy / uRes.xy;
   float aspect = uRes.x / max(uRes.y, 1.0);
@@ -95,12 +121,28 @@ void main() {
   vec3 V = normalize(vec3(-uv * 0.45, 1.0));
   vec3 R = reflect(-V, N);
 
-  float sweepDiff = mod(pulseAng - ang + TAU, TAU);
-  float pulseSweep = exp(-sweepDiff * 3.6) * step(sweepDiff, 1.25);
+  float along = mod(ang - pulseAng + PI, TAU) - PI;
+  float bandWidth = max(outerR - innerR, 0.001);
+  float across = (r - innerR) / bandWidth - 0.5;
+  float trailing = max(-along, 0.0);
+  float trailWidth = mix(0.34, 0.10, smoothstep(0.0, 0.85, trailing));
+  float pulseSweep = 0.66 * exp(-trailing * 4.2) * (1.0 - smoothstep(0.60, 1.05, trailing))
+    * (1.0 - smoothstep(-0.055, 0.03, along)) * (1.0 - smoothstep(0.0, trailWidth, abs(across)));
 
   vec3 chromeCol = sampleChromeStudio(R, pulseSweep);
   float fresnel = pow(max(1.0 - max(N.z, 0.0), 0.0001), 2.4);
   chromeCol += vec3(0.88, 0.94, 1.0) * fresnel * 0.54 * (1.0 - pulseSweep);
+  if (abs(along) < 0.23) {
+    vec2 bolt = vec2(along * 5.8, across);
+    float edgeWidth = clamp(aa / bandWidth, 0.012, 0.10);
+    float distanceToBolt = lightningDistance(bolt);
+    float halo = 1.0 - smoothstep(0.0, 0.13, distanceToBolt);
+    float silhouette = 1.0 - smoothstep(-edgeWidth, edgeWidth, distanceToBolt);
+    float bevel = smoothstep(-0.12, 0.0, distanceToBolt);
+    vec3 boltCore = mix(vec3(1.0, 0.58, 0.43), vec3(1.0, 0.90, 0.75), smoothstep(-0.25, 0.3, across));
+    chromeCol = mix(chromeCol, vec3(0.95, 0.12, 0.10), halo * 0.64);
+    chromeCol = mix(chromeCol, mix(boltCore, vec3(0.79, 0.13, 0.12), bevel * 0.75), silhouette);
+  }
 
   gl_FragColor = vec4(clamp(chromeCol, 0.0, 1.0), ringMask * uRingAlpha);
 }

@@ -1,44 +1,69 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export default function useSoundtrack(inSite) {
   const audio = useRef();
-  const wanted = useRef(false);
-  const [playing, setPlaying] = useState(false);
+  const requested = useRef(false);
+  const attempt = useRef(0);
+  const [enabled, setEnabled] = useState(false);
 
-  function play() {
+  const stop = useCallback(() => {
+    attempt.current += 1;
+    requested.current = false;
+    audio.current?.pause();
+    setEnabled(false);
+  }, []);
+
+  const play = useCallback(() => {
     if (!audio.current) {
       const track = new Audio('/assets/doomsday-instrumental.mp3');
       track.loop = true;
       track.volume = .35;
-      track.onplaying = () => setPlaying(true);
-      track.onpause = () => setPlaying(false);
       audio.current = track;
     }
-    wanted.current = true;
-    audio.current.play().catch(() => setPlaying(false));
-  }
+
+    const currentAttempt = ++attempt.current;
+    requested.current = true;
+    setEnabled(true);
+    audio.current.play().catch(() => {
+      if (currentAttempt === attempt.current && !document.hidden) stop();
+    });
+  }, [stop]);
 
   function enter() {
+    try {
+      if (localStorage.getItem('bolt-music') === 'off') return;
+    } catch { /* Storage is optional. */ }
     play();
   }
 
   function toggle() {
-    const on = !audio.current || audio.current.paused;
-    try { localStorage.setItem('bolt-music', on ? 'on' : 'off'); } catch { /* Storage is optional. */ }
-    if (on) play();
-    else { wanted.current = false; audio.current.pause(); }
+    const next = !requested.current;
+    try { localStorage.setItem('bolt-music', next ? 'on' : 'off'); } catch { /* Storage is optional. */ }
+    if (next) play();
+    else stop();
   }
 
   useEffect(() => {
-    if (!inSite) { wanted.current = false; audio.current?.pause(); }
     function visibility() {
-      if (document.hidden) audio.current?.pause();
-      else if (wanted.current && inSite) play();
+      if (document.hidden) {
+        attempt.current += 1;
+        audio.current?.pause();
+      } else if (requested.current && inSite) {
+        play();
+      }
     }
     document.addEventListener('visibilitychange', visibility);
     return () => document.removeEventListener('visibilitychange', visibility);
-  }, [inSite]);
+  }, [inSite, play]);
 
-  useEffect(() => () => { audio.current?.pause(); }, []);
-  return { enter, toggle, playing };
+  useEffect(() => {
+    if (!inSite && requested.current) stop();
+  }, [inSite, stop]);
+
+  useEffect(() => () => {
+    attempt.current += 1;
+    audio.current?.pause();
+  }, []);
+
+  return { enter, toggle, enabled };
 }

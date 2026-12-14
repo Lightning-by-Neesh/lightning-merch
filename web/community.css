@@ -9,7 +9,7 @@
 .globe-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .globe-tile::after { content: ''; position: absolute; inset: -5px; }
 .bolt-site[data-view="community"], [data-view="community"] #store-footer { background: #f6f6f1; }
-[data-view="community"] :is(.bolt-header .bolt-nav-link, #store-footer a, #store-footer .sound-toggle) { color: #14213b; }
+[data-view="community"] :is(.bolt-header .bolt-nav-link, #store-footer a) { color: #14213b; }
 [data-view="community"] #store-footer::before { background: transparent; }
 .community-viewer[open] { background: #080f20; color: white; padding: max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
 .gallery-bar,.gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -20,7 +20,6 @@
 .sonic-field::after { content: ''; position: absolute; inset: 0; background: #f6f6f1; opacity: 0; transition: opacity .75s ease; }
 .sonic-field[data-view="community"]::after { opacity: 1; }
 .bolt-community { background: transparent; }
-.bolt-site[data-view="community"] #store-footer .sound-toggle { color: #14213b; }
 .globe-tile img { transition: scale .25s ease, box-shadow .25s ease, filter .25s ease; }
 @media (hover: hover) {
   .globe-tile:hover img { scale: 1.65; box-shadow: 0 6px 16px #10244940; filter: saturate(1.2); }
