@@ -71,19 +71,18 @@ export function flySticker(from, to, destination, dialog, opening, crossfade = f
     transform: 'translate(' + (pose.x - from.width / 2) + 'px,' +
       (pose.y - from.height / 2) + 'px) rotate(' + pose.angle + 'deg) scale(' + pose.scale * multiplier + ')'
   });
-  const duration = opening ? 700 : 560;
+  const duration = opening ? 850 : 800;
   const animation = art.animate([
     frame(from, 0),
-    frame({ ...to, y: to.y - (opening ? 12 : 4), angle: to.angle + (opening ? 9 : -4) }, .76, opening ? 1.06 : .96),
     frame(to, 1)
-  ], { duration, easing: opening ? 'cubic-bezier(.2,.77,.22,1)' : 'cubic-bezier(.32,.04,.2,1)' });
-  const revealAt = opening ? .36 : .42;
+  ], { duration, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+  const revealAt = opening ? .48 : .5;
   const hide = destination.animate([
     { opacity: 0 },
     { opacity: 0, offset: revealAt },
     { opacity: crossfade ? 1 : 0 }
   ], { duration, easing: 'ease-in-out', fill: 'both' });
-  const dissolve = crossfade && overlay.animate([
+  const dissolve = crossfade && art.animate([
     { opacity: 1 },
     { opacity: 1, offset: revealAt },
     { opacity: 0 }
@@ -93,7 +92,7 @@ export function flySticker(from, to, destination, dialog, opening, crossfade = f
     const backdrop = document.createElement('div');
     backdrop.className = 'sticker-flight-veil';
     overlay.prepend(backdrop);
-    fade = backdrop.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+    fade = backdrop.animate([{ opacity: .9 }, { opacity: 0 }], { duration, easing: 'ease-in-out', fill: 'forwards' });
   }
   const cleanup = () => {
     overlay.remove();
