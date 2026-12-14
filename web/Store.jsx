@@ -387,10 +387,10 @@ export default function Store() {
       </div>
     </BoltSpace>
     <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} data-product-id={object?.id} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
-      {confirmed && <div className="dialog-bar">{soundControl}</div>}
-      {!confirmed && <div className="dialog-bar">
-        <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>
-      </div>}
+      <div className="dialog-bar">
+        {!confirmed && <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>}
+        {soundControl}
+      </div>
       <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} add={changeQuantity} count={count} openCart={() => open('cart')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
@@ -401,7 +401,7 @@ export default function Store() {
           })} />}
         {confirmed && <OrderConfirmed {...receipt} close={close} />}
       </section>
-      {!confirmed && <Footer inside soundControl={soundControl} />}
+      {!confirmed && <Footer inside />}
     </dialog>
   </>;
 }
