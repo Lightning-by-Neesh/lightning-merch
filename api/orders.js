@@ -121,8 +121,20 @@ export async function createOrder(supabase, payload) {
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
+  if (request.method === 'GET') {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return response.status(200).json({ available: false });
+    try {
+      client ||= createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { error } = await client.from('orders').select('id', { head: true }).limit(1);
+      return response.status(200).json({ available: !error });
+    } catch {
+      return response.status(200).json({ available: false });
+    }
+  }
   if (request.method !== 'POST') {
-    response.setHeader('Allow', 'POST');
+    response.setHeader('Allow', 'GET, POST');
     return response.status(405).json({ error: 'Use POST to place an order.' });
   }
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] || '')) {
