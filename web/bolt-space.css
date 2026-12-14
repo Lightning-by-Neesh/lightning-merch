@@ -29,7 +29,7 @@
   color: #fff;
   background: var(--blue-edge);
 }
-.bolt-site :is(a, button):focus-visible, .space-pass :is(a, button, input, select):focus-visible {
+.bolt-site :is(a, button):focus-visible {
   outline: 2px solid var(--ice);
   outline-offset: 4px;
 }
@@ -466,7 +466,14 @@
   text-transform: uppercase;
 }
 .space-event-stats span + span::before { content: '·'; margin-right: 8px; color: #a0baf4; }
-.space-event-actions { min-height: 44px; margin-top: 2px; }
+.space-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 16px;
+  min-height: 44px;
+  margin-top: 2px;
+}
 .space-event-actions :is(a, button) { pointer-events: auto; }
 .space-reserve { color: white; font-size: 10px; letter-spacing: .15em; }
 .space-reserve::after { transform: scaleX(.8); opacity: .65; }
@@ -528,45 +535,6 @@
 .space-orbit[data-preview="true"]:not(:disabled) { pointer-events: auto; }
 .space-orbit:not(:disabled):is(:hover, :focus-visible) { opacity: .9; }
 .space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape { filter: blur(3px); }
-
-.space-pass {
-  --ice: #c8d7ff;
-  --crimson: var(--red);
-  --arrival: cubic-bezier(.22, 1, .36, 1);
-  inset: 0;
-  margin: auto;
-  width: min(455px, calc(100% - 28px));
-  height: fit-content;
-  max-height: calc(100% - 28px);
-  border: 1px solid #91a7e36e;
-  border-radius: 18px;
-  background: #10204c;
-  color: #fff;
-  box-shadow: 0 25px 70px #0008;
-}
-.space-pass[open] { display: block; animation: view-arrive .32s var(--arrival) both; }
-.space-pass::backdrop { background: #04091ce0; backdrop-filter: blur(6px); }
-.space-pass-inner { padding: clamp(20px, 5vw, 34px); }
-.space-pass-close { min-height: 38px; float: right; }
-.space-pass h2 { clear: both; margin: 0; font-size: clamp(28px, 7vw, 39px); letter-spacing: -.045em; line-height: 1.08; }
-.space-pass-date { margin: 9px 0 16px; color: var(--ice); }
-.space-pass fieldset { display: grid; gap: 8px; padding: 0; margin: 0; border: 0; min-width: 0; }
-.space-pass input:not([type="checkbox"]), .space-pass select {
-  min-height: 44px;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px solid #91a7e36e;
-  border-radius: 5px;
-  background: #061337;
-  color: white;
-  font: inherit;
-}
-.space-consent { display: flex; align-items: start; gap: 6px; margin-top: 10px; font-size: 14px; }
-.space-consent input { min-width: 18px; min-height: 18px; margin-top: 0; }
-.space-privacy { justify-self: start; color: var(--ice); font-size: 13px; }
-.space-pass .bolt-pill { margin-top: 10px; }
-.space-pass-error { color: #ffb1b1; }
-.pass-confirmed strong { display: block; color: var(--ice); font-size: 28px; user-select: all; }
 
 .shop-page > #root > dialog #panel { animation: view-arrive .32s ease-out both; }
 .shop-page > #root > dialog #panel.detail { animation-name: panel-appear; }
