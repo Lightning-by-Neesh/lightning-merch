@@ -10,6 +10,7 @@ uniform float uSpacesOpen;
 
 #define PI 3.14159265359
 #define TAU 6.28318530718
+const vec3 brandRed = vec3(198.0, 46.0, 46.0) / 255.0; // #c62e2e
 
 vec2 getSonicProfile(float ang, float t, float mouseAng, float mouseInf, float spacesOpen) {
   float pull = 1.0 + 0.032 * mouseInf * pow(max(cos(ang - mouseAng), 0.0001), 3.0);
@@ -51,7 +52,6 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
 
   // Tint the reflection without clipping its red highlight to pink.
   float crimsonBounce = (1.0 - smoothstep(-0.75, -0.12, y)) * smoothstep(0.05, 0.70, x);
-  vec3 brandRed = vec3(0.77647, 0.18039, 0.18039);
   env = mix(env, brandRed, crimsonBounce * 0.56);
   env = mix(env, brandRed, pulseSweep * 0.92);
   return env;
@@ -99,7 +99,7 @@ void main() {
   float baseR = min(aspect * 0.44, 0.39) * uScale;
   float ang = atan(uv.y, uv.x);
 
-  float pulseAng = uTime * 0.48 - PI * 0.5;
+  float pulseAng = uTime * 0.34 - PI * 0.5;
   float mouseAng = atan(-uMouse.y, uMouse.x);
   float mouseInf = clamp(length(uMouse) * 2.2, 0.0, 1.0);
 
@@ -131,9 +131,9 @@ void main() {
   float bandWidth = max(outerR - innerR, 0.001);
   float across = (r - innerR) / bandWidth - 0.5;
   float trailing = max(-along, 0.0);
-  float trailWidth = mix(0.34, 0.10, smoothstep(0.0, 0.85, trailing));
-  float pulseSweep = 0.66 * exp(-trailing * 4.2) * (1.0 - smoothstep(0.60, 1.05, trailing))
-    * (1.0 - smoothstep(-0.055, 0.03, along)) * (1.0 - smoothstep(0.0, trailWidth, abs(across)));
+  float trailWidth = mix(0.29, 0.08, smoothstep(0.10, 0.85, trailing));
+  float pulseSweep = 0.66 * exp(-trailing * 3.5) * (1.0 - smoothstep(0.48, 0.95, trailing))
+    * (1.0 - smoothstep(-0.035, 0.045, along)) * (1.0 - smoothstep(0.02, trailWidth, abs(across)));
 
   vec3 chromeCol = sampleChromeStudio(R, pulseSweep);
   float fresnel = pow(max(1.0 - max(N.z, 0.0), 0.0001), 2.4);
@@ -141,15 +141,18 @@ void main() {
   float chromePeak = max(max(chromeCol.r, chromeCol.g), chromeCol.b);
   chromeCol *= 1.0 - 0.07 * smoothstep(0.68, 1.0, chromePeak);
   if (abs(along) < 0.23) {
-    vec2 bolt = vec2(along * 5.8, across);
+    // Anchor the shape to the band at the bolt's center so the chrome's
+    // individual ripples don't stretch each point independently.
+    float anchorBand = max(baseR * getSonicProfile(pulseAng, uTime, mouseAng, mouseInf, uSpacesOpen).x - innerR, 0.001);
+    float anchoredAcross = (r - innerR) / anchorBand - 0.5;
+    vec2 bolt = vec2(along * 5.8, mix(across, anchoredAcross, 0.58));
     float edgeWidth = clamp(aa / bandWidth, 0.012, 0.055);
     float distanceToBolt = lightningDistance(bolt);
     float halo = 1.0 - smoothstep(0.0, 0.10, distanceToBolt);
     float silhouette = 1.0 - smoothstep(-edgeWidth, edgeWidth, distanceToBolt);
-    float bevel = smoothstep(-0.12, 0.0, distanceToBolt);
-    vec3 boltCore = mix(vec3(1.0, 0.58, 0.43), vec3(1.0, 0.90, 0.75), smoothstep(-0.25, 0.3, across));
-    chromeCol = mix(chromeCol, vec3(0.95, 0.12, 0.10), halo * 0.50);
-    chromeCol = mix(chromeCol, mix(boltCore, vec3(0.79, 0.13, 0.12), bevel * 0.75), silhouette);
+    float bevel = smoothstep(-0.080, 0.0, distanceToBolt);
+    chromeCol = mix(chromeCol, brandRed, halo * 0.30);
+    chromeCol = mix(chromeCol, brandRed * (1.0 - 0.24 * bevel), silhouette);
   }
 
   gl_FragColor = vec4(clamp(chromeCol, 0.0, 1.0), ringMask * uRingAlpha);

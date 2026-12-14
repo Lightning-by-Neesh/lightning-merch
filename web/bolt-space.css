@@ -11,8 +11,8 @@
 .bolt-document body::before { top: 0; height: env(safe-area-inset-top); }
 .bolt-document body::after { bottom: 0; height: env(safe-area-inset-bottom); }
 .bolt-site {
-  --ring-accent: #c62e2e;
-  --crimson: #c62e2e;
+  --ring-accent: var(--red);
+  --crimson: var(--red);
   --ice: #c8d7ff;
   --arrival: cubic-bezier(.22, 1, .36, 1);
   --view-fade: cubic-bezier(.3, .65, .3, 1);
@@ -400,7 +400,7 @@
   text-shadow: 0 2px 12px #040a1f;
   translate: -50% -50%;
 }
-.space-event { animation: view-arrive .42s var(--arrival) both; }
+.space-event { animation: view-arrive .85s .1s var(--arrival) both; }
 .space-event-status, .space-event-name, .space-event-stats { margin: 0; }
 .space-event-status {
   color: #dce8ff;
@@ -446,6 +446,8 @@
 .space-link span { color: var(--crimson); font-size: 15px; line-height: 1; }
 
 .space-orbits {
+  --orbit-duration: 1.2s;
+  --orbit-easing: cubic-bezier(.32, .05, .2, 1);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -461,8 +463,9 @@
   translate: -50% -50%;
   opacity: 0;
   visibility: hidden;
-  transition: left .7s var(--arrival), top .7s var(--arrival), width .7s var(--arrival),
-    opacity .45s var(--view-fade), visibility 0s .7s;
+  transition: left var(--orbit-duration) var(--orbit-easing), top var(--orbit-duration) var(--orbit-easing),
+    width var(--orbit-duration) var(--orbit-easing), opacity .8s var(--orbit-easing),
+    visibility 0s var(--orbit-duration);
 }
 .space-orbit-shape {
   display: grid;
@@ -478,7 +481,7 @@
   font-weight: 900;
   text-transform: uppercase;
   filter: blur(calc(4px + 2px * var(--orbit-distance)));
-  transition: filter .35s var(--view-fade);
+  transition: filter .7s var(--orbit-easing);
 }
 .space-orbit[data-past="true"] {
   left: calc(25% + 12% * var(--orbit-offset));
@@ -500,8 +503,7 @@
 
 .space-pass {
   --ice: #c8d7ff;
-  --ring-accent: #c62e2e;
-  --crimson: #c62e2e;
+  --crimson: var(--red);
   --arrival: cubic-bezier(.22, 1, .36, 1);
   inset: 0;
   margin: auto;
