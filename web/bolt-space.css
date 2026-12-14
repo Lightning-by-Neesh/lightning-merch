@@ -678,3 +678,38 @@
   border: 1px solid #9ab3e5;
   background: #081735;
 }
+
+.bolt-nav-links { display: flex; align-items: center; gap: inherit; }
+.bolt-menu-toggle { display: none; }
+@media (min-width: 701px) {
+  .bolt-nav-links { order: -1; }
+  [data-view="bolt-space"] .bolt-nav-inner { display: none; }
+}
+@media (max-width: 700px) {
+  .bolt-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: white;
+    background: #081735;
+    border: 1px solid #9ab3e5;
+    border-radius: 12px;
+  }
+  .bolt-nav-links {
+    display: none;
+    position: absolute;
+    inset-block-start: calc(100% - 8px);
+    inset-inline-end: max(var(--shell-edge), env(safe-area-inset-right));
+    width: min(230px, calc(100vw - 42px));
+    padding: 8px;
+    border: 1px solid #52698e;
+    border-radius: 14px;
+    background: #081735;
+    box-shadow: 0 12px 30px #040a1f80;
+  }
+  .bolt-nav-links[data-open="true"] { display: grid; gap: 0; }
+  .bolt-nav-links .bolt-nav-link { padding-inline: 12px; font-size: 15px; }
+  .bolt-nav-links .bolt-nav-link[aria-current="page"] { background: #203d73; border-radius: 8px; }
+  .bolt-nav-links .bolt-nav-link::after { display: none; }
+}

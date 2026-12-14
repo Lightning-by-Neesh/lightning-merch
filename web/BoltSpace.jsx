@@ -9,17 +9,34 @@ const navigation = ['spaces', 'kits', 'about'];
 
 export default function BoltSpace({ view, navigate, children, footer, kitPalette, cartControl, soundControl }) {
   const main = useRef();
+  const header = useRef();
+  const menuButton = useRef();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
   const inside = view !== 'entry' && view !== 'bolt-space';
   const showLaunch = launching && view === 'bolt-space';
 
   useEffect(() => {
+    setMenuOpen(false);
     if (view !== 'bolt-space') setLaunching(false);
   }, [view]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event) {
+      if (!header.current?.contains(event.target)) setMenuOpen(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [menuOpen]);
 
   function link(target, content, className) {
     return <a href={target === 'entry' ? '#' : '#' + target} onClick={event => {
       navigate(event, target);
+      if (event.defaultPrevented && menuOpen) {
+        if (target === view) menuButton.current?.focus();
+        setMenuOpen(false);
+      }
       if (event.defaultPrevented && view === 'entry' && target === 'bolt-space' && !motionsOff.matches) setLaunching(true);
     }}
       className={className} aria-current={view === target ? 'page' : undefined} key={target}>{content}</a>;
@@ -27,6 +44,12 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
 
   return <div className="bolt-site" data-view={view} data-launching={showLaunch || undefined}
     onKeyDown={event => {
+      if (event.key === 'Escape' && menuOpen) {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButton.current?.focus();
+        return;
+      }
       if (view !== 'entry' && event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
         navigate(event, inside ? 'bolt-space' : 'entry');
       }
@@ -45,18 +68,26 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     </svg>
     <SonicRing view={view} />
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
-    <header className="bolt-header" inert={view === 'entry'}>
+    <header ref={header} className="bolt-header" inert={view === 'entry'}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
         <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
           <image href="/assets/lightning-logo.png" width="48" height="48" filter="url(#lightning-logo-transparency)" />
         </svg>
       </a>
       <nav className="bolt-nav" aria-label="primary">
-        {inside && link('bolt-space', 'bolt space', 'bolt-nav-link')}
-        {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
-        {link('about', 'about', 'bolt-nav-link')}
         {view === 'kits' && cartControl}
         {view !== 'entry' && soundControl}
+        <button ref={menuButton} type="button" className="bolt-menu-toggle" aria-label={menuOpen ? 'close navigation' : 'open navigation'}
+          aria-controls="bolt-nav-links" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16'} />
+          </svg>
+        </button>
+        <div id="bolt-nav-links" className="bolt-nav-links" data-open={menuOpen}>
+          {link('bolt-space', 'bolt space', 'bolt-nav-link bolt-nav-inner')}
+          {navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link bolt-nav-inner'))}
+          {link('about', 'about', 'bolt-nav-link')}
+        </div>
       </nav>
     </header>
     <main className="bolt-main" id="main-content" ref={main}>
