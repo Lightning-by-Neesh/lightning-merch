@@ -223,3 +223,23 @@
 body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, option, .receipt-code) {
   text-transform: lowercase;
 }
+
+.shop-dialog .detail .media-well { position: relative; isolation: isolate; }
+.shop-dialog .detail .media-well::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8ebcff30, #5b8dff12 45%, transparent 72%);
+  animation: product-glow 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes product-glow {
+  from { transform: scale(.9); opacity: .55; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-dialog .detail .media-well::before { animation: none; }
+}
