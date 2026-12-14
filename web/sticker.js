@@ -92,7 +92,7 @@ export function flySticker(from, to, destination, dialog, opening, crossfade = f
     const backdrop = document.createElement('div');
     backdrop.className = 'sticker-flight-veil';
     overlay.prepend(backdrop);
-    fade = backdrop.animate([{ opacity: .9 }, { opacity: 0 }], { duration, easing: 'ease-in-out', fill: 'forwards' });
+    fade = backdrop.animate([{ opacity: .65 }, { opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
   }
   const cleanup = () => {
     overlay.remove();

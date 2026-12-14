@@ -651,3 +651,16 @@
   .bolt-welcome .welcome-actions { width: 100%; gap: 8px; margin-top: 10px; }
   .bolt-welcome .welcome-actions .bolt-pill { min-height: 44px; padding: 6px; font-size: 12px; }
 }
+
+.bolt-brand { display: block; flex: none; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; }
+.bolt-brand img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bolt-enter { animation: enter-breathe 3.6s ease-in-out infinite; }
+@keyframes enter-breathe {
+  0%, 100% { transform: scale(1); text-shadow: 0 1px 9px #050f37, 0 0 18px #a9caff52; }
+  50% { transform: scale(1.045); text-shadow: 0 1px 9px #050f37, 0 0 26px #a9caffb0; }
+}
+@media (max-width: 600px) {
+  .bolt-brand { width: 42px; height: 42px; }
+  .bolt-nav { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .bolt-enter { animation: none; } }

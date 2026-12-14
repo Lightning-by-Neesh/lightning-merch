@@ -41,6 +41,9 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     <SonicRing view={view} />
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
+      <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
+        <img src="/assets/lightning-logo.png" alt="" width="56" height="56" />
+      </a>
       <nav className="bolt-nav" aria-label="primary">
         {inside && link('bolt-space', 'bolt space', 'bolt-nav-link')}
         {inside && navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link'))}
