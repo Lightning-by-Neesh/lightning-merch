@@ -38,12 +38,14 @@ export function stickerPose(node, source = node) {
   if (!node || !source?.naturalWidth) return null;
   const bounds = node.getBoundingClientRect();
   if (!bounds.width || bounds.bottom < 0 || bounds.top > innerHeight) return null;
-  let matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+  const style = getComputedStyle(node);
+  let matrix = new DOMMatrixReadOnly(style.transform);
   if (node.classList.contains('art')) {
     matrix = new DOMMatrixReadOnly(getComputedStyle(node.parentElement).transform).multiply(matrix);
   }
+  const fit = style.objectFit === 'cover' ? Math.max : Math.min;
   const scale = Math.hypot(matrix.a, matrix.b) *
-    Math.min(node.offsetWidth / source.naturalWidth, node.offsetHeight / source.naturalHeight);
+    fit(node.offsetWidth / source.naturalWidth, node.offsetHeight / source.naturalHeight);
   return {
     src: source.currentSrc || source.src, width: source.naturalWidth, height: source.naturalHeight,
     x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2,
