@@ -1,0 +1,9 @@
+:root {
+  --type: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  font-family: var(--type);
+  font-optical-sizing: auto;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}

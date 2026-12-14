@@ -1,10 +1,4 @@
-@font-face {
-  font-family: "Nunito";
-  src: url("/assets/nunito-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 1000;
-  font-display: swap;
-}
+@import "./typography.css";
 :root {
   color-scheme: light;
   font-synthesis: none;
@@ -19,7 +13,6 @@
   --muted: #515b70;
   --paper: #faf9f5;
   --rule: #d8dbe1;
-  --type: "JA Jayagiri Sans", "Nunito", Arial, sans-serif;
   --edge: clamp(17px, 4vw, 64px);
   --blue-wash: color-mix(in srgb, var(--blue) 12%, var(--paper));
   --red-wash: color-mix(in srgb, var(--red) 12%, var(--paper));

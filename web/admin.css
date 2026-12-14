@@ -1,5 +1,6 @@
+@import "../typography.css";
+
 :root {
-  font-family:Arial,sans-serif;
   color:#172443;
   background:#f5f6fa;
   font-size:16px;
