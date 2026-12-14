@@ -160,7 +160,7 @@ function Cart({ rows, edit, close, checkout }) {
           const product = productsById.get(id);
           const label = product.name.toLowerCase() + ', ' + size.toLowerCase();
           return <li className="line" key={id + ':' + size}>
-            <img src={product.art} alt="" />
+            <img src={product.photos[0]?.src ?? product.art} alt="" />
             <div className="line-summary">
               <div className="line-name">{product.name.toLowerCase()}</div><small>size / {size.toLowerCase()}</small>
               <small>{money(product.priceLkr * qty)}</small>
