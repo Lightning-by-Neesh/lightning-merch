@@ -33,17 +33,39 @@ function createRenderer(canvas) {
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   const uniforms = Object.fromEntries(['uRes', 'uTime', 'uMouse', 'uCenter', 'uScale', 'uRingAlpha', 'uSpacesOpen']
     .map(name => [name, gl.getUniformLocation(program, name)]));
+  const maxViewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+  const maxBufferSize = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
 
   return {
+    pixelRatio(width, height) {
+      return Math.min(devicePixelRatio,
+        Math.min(maxViewport[0], maxBufferSize) / Math.max(width, 1),
+        Math.min(maxViewport[1], maxBufferSize) / Math.max(height, 1));
+    },
     draw([x, y, scale, alpha, spacesOpen], time, [mouseX, mouseY]) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
+      const width = gl.drawingBufferWidth;
+      const height = gl.drawingBufferHeight;
+      gl.viewport(0, 0, width, height);
+      gl.uniform2f(uniforms.uRes, width, height);
       gl.uniform2f(uniforms.uCenter, x, 1 - y);
       gl.uniform2f(uniforms.uMouse, mouseX, mouseY);
       gl.uniform1f(uniforms.uTime, time);
       gl.uniform1f(uniforms.uScale, scale);
       gl.uniform1f(uniforms.uRingAlpha, alpha);
       gl.uniform1f(uniforms.uSpacesOpen, spacesOpen);
+      // Clear the previous pose, then shade only the ring's bounds. The shader's
+      // maximum outer radius is below 1.1 times its base radius, plus feathering.
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const radius = Math.min(width * .44, height * .39) * scale * 1.1 + 2;
+      const centerX = (x - mouseX * .014) * width;
+      const centerY = (1 - y - mouseY * .016) * height;
+      const left = Math.max(0, Math.floor(centerX - radius));
+      const bottom = Math.max(0, Math.floor(centerY - radius));
+      const right = Math.min(width, Math.ceil(centerX + radius));
+      const top = Math.min(height, Math.ceil(centerY + radius));
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
@@ -120,11 +142,14 @@ export default function SonicRing({ view }) {
         .map(property => Number(layout.getPropertyValue(property)));
       spacePose.push(1);
       pose ??= ringPose(currentView, width <= 760, spacePose);
-      // The full-screen shader shades every pixel, so cap its backing resolution on retina displays.
-      const compact = width <= 760;
-      const ratio = Math.min(devicePixelRatio, compact ? 1.2 : 1.5, (compact ? 760 : 1080) / Math.max(width, height, 1));
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      if (!renderer) return;
+      const mobile = width <= 760 || (height <= 760 && matchMedia('(pointer: coarse)').matches);
+      const nativeRatio = renderer.pixelRatio(width, height);
+      const ratio = mobile ? nativeRatio : Math.min(nativeRatio, 1.5, 1080 / Math.max(width, height, 1));
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       refresh();
     }
 
