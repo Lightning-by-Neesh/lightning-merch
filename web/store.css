@@ -314,3 +314,29 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 @media (max-width: 680px) {
   .product-zoom img { width: 145%; max-width: none; margin: 0; }
 }
+
+@media (max-width: 680px) {
+  .shop-dialog.is-themed .detail {
+    width: calc(100% - 24px);
+    max-width: 500px;
+    margin-block: 0 20px;
+    padding-block: 0;
+    gap: 12px;
+  }
+  .shop-dialog .detail .media-well {
+    height: auto;
+    aspect-ratio: 1.06;
+  }
+  .shop-dialog .detail .hero:not(.illustration) {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+  }
+  .shop-dialog[data-product-id="0"] .detail .hero:not(.illustration) {
+    transform: scale(1.12);
+  }
+  .shop-dialog .detail .gallery-tabs img { width: 40px; height: 44px; }
+  .shop-dialog .detail .info,
+  .shop-dialog .detail .order { margin-inline: 4px; }
+  .shop-dialog .detail .order { margin-top: 0; }
+}
