@@ -65,11 +65,13 @@ function Footer({ inside = false, soundControl }) {
 function CartButton({ count, onClick, compact = false }) {
   const label = 'go to cart' + (count > 0 ? ` (${count})` : '');
   return <button type="button" className={'cart-button' + (compact ? ' cart-compact' : '')} aria-label={label} onClick={onClick}>
-    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 4h3l2.5 11h11l2-7H6" />
-      <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
-    </svg>
-    {compact ? (count > 0 && <span aria-hidden="true">{count}</span>) : label}
+    <span className="cart-bag" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 0 1 6 0v4" />
+      </svg>
+      <span className="cart-badge">{count}</span>
+    </span>
+    {!compact && 'go to cart'}
   </button>;
 }
 
@@ -80,6 +82,7 @@ function Product({ product, add, count, openCart }) {
   const [feedbackText, setFeedbackText] = useState('');
   const needsSize = feedbackText === 'select a size first.';
   const feedback = useRef();
+  const zoomDialog = useRef();
   useEffect(() => () => clearTimeout(feedback.current), []);
   const photo = product.photos[photoIndex];
   const photoVisible = photo && !failedPhotos.includes(photoIndex);
@@ -93,12 +96,26 @@ function Product({ product, add, count, openCart }) {
     <div className="stage">
       <figure className="media-frame">
         <div className="media-well">
+          {photoVisible && <button type="button" className="product-zoom-button" aria-label="enlarge product photo"
+            onClick={() => zoomDialog.current.showModal()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5m-12-9.5h5m-2.5-2.5v5" />
+            </svg>
+          </button>}
           <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
             alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
             onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
         </div>
         <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
       </figure>
+      <dialog className="product-zoom" ref={zoomDialog} aria-label="enlarged product photo" onCancel={event => {
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.close();
+      }}>
+        <button type="button" className="product-zoom-button" onClick={() => zoomDialog.current.close()}>close <span aria-hidden="true">×</span></button>
+        {photoVisible && <img src={photo.src} alt={photo.alt} />}
+      </dialog>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
           onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={entry.alt}><img src={entry.src} alt="" /><span>{entry.label}</span></button>)}

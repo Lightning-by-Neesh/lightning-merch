@@ -56,11 +56,6 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     }}>
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
       <defs>
-        <filter id="lightning-logo-transparency" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          <feColorMatrix in="SourceGraphic" type="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  12.75 0 -12.75 0 8.25" />
-          <feComposite in2="SourceGraphic" operator="in" />
-        </filter>
         <filter id="welcome-transparency" colorInterpolationFilters="sRGB">
           <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 1.5 1.5 0 0" />
         </filter>
@@ -70,8 +65,8 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header ref={header} className="bolt-header" inert={view === 'entry'}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
-        <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-          <image href="/assets/lightning-logo.png" width="48" height="48" filter="url(#lightning-logo-transparency)" />
+        <svg viewBox="204 784 1557 346" width="92" height="21" aria-hidden="true">
+          <image href="/assets/lightning-header-wordmark.png" width="2000" height="2000" />
         </svg>
       </a>
       <nav className="bolt-nav" aria-label="primary">
@@ -100,7 +95,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
           <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-welcome.png" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Bolt Space">
             {link('spaces', 'spaces', 'bolt-pill')}
-            {link('kits', 'kits', 'bolt-pill')}
+            {link('kits', 'kits', 'bolt-pill bolt-pill-kits')}
           </nav>
         </div>
       </section>
