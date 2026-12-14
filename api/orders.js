@@ -126,10 +126,27 @@ export async function createOrder(supabase, payload) {
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const settings = payHereConfig();
+  if (request.method === 'GET') {
+    if (!settings || !url || !key || request.headers.host !== new URL(settings.origin).host) {
+      return response.status(200).json({ available: false });
+    }
+    try {
+      client ||= createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { data, error } = await client.rpc('payhere_checkout_ready');
+      return response.status(200).json({ available: !error && data === true });
+    } catch {
+      return response.status(200).json({ available: false });
+    }
+  }
   if (request.method !== 'POST') {
-    response.setHeader('Allow', 'POST');
+    response.setHeader('Allow', 'GET, POST');
     return response.status(405).json({ error: 'Use POST to place an order.' });
   }
+  if (!settings || !url || !key) return response.status(503).json({ error: 'PayHere Sandbox is not configured on this staging site.' });
+  if (request.headers.origin !== settings.origin) return response.status(403).json({ error: 'Open the storefront on its payment domain.' });
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] || '')) {
     return response.status(415).json({ error: 'Send order details as JSON.' });
   }
@@ -151,13 +168,8 @@ export default async function handler(request, response) {
   }
 
   try {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const settings = payHereConfig();
-    if (!settings || !url || !key) return response.status(503).json({ error: 'Checkout is temporarily unavailable.' });
-    if (request.headers.origin !== settings.origin) return response.status(403).json({ error: 'Open the storefront on its payment domain.' });
     client ||= createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-    const forwarded = request.headers['x-vercel-forwarded-for'] || request.headers['x-forwarded-for'] || request.socket?.remoteAddress || '';
+    const forwarded = request.headers['x-vercel-forwarded-for'] || request.socket?.remoteAddress || '';
     const ip = String(forwarded).split(',')[0].trim();
     if (!isIP(ip)) return response.status(400).json({ error: 'We could not verify your connection. Please try again.' });
     const order = validateOrder(payload);

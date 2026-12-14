@@ -30,15 +30,10 @@ export default async function handler(request, response) {
       return response.status(200).json(payHereForm(settings, data));
     }
 
-    const { data, error } = await db.from('orders').select('id,payment_status')
-      .eq('request_id', token).eq('payment_method', 'payhere').maybeSingle();
+    const { data, error } = await db.rpc('get_payhere_payment', { p_request_id: token });
     if (error) throw error;
     if (!data) return response.status(404).json({ error: 'Order not found.' });
-    const { count, error: attemptsError } = await db.from('payhere_attempts').select('id', { count: 'exact', head: true })
-      .eq('order_id', data.id).eq('status', 'pending');
-    if (attemptsError) throw attemptsError;
-    const canPay = Boolean(settings) && !count && ['pending_payment', 'failed'].includes(data.payment_status);
-    return response.status(200).json({ status: data.payment_status, canPay });
+    return response.status(200).json({ status: data.status, canPay: Boolean(settings) && data.canPay });
   } catch (error) {
     console.error('PayHere checkout request failed', error.code || 'UNKNOWN');
     return response.status(503).json({ error: 'Payment status is temporarily unavailable.' });

@@ -71,6 +71,9 @@ export default async function handler(req, res) {
       const { data, error } = await db.rpc('edit_admin_order', {
         p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update
       });
+      if (error?.code === '23514' && error.message === 'Wait for PayHere to confirm payment before fulfillment.') {
+        return res.status(409).json({ error: error.message });
+      }
       if (error) throw error;
       if (data.status === 409) return res.status(409).json({ error: 'This order was updated by someone else. Refresh orders and try again.' });
       if (data.status === 404) return res.status(404).json({ error: 'Order not found.' });

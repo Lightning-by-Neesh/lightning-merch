@@ -10,6 +10,7 @@ Use Node.js 22.12 or later.
 npm ci
 npm run dev
 npm run lint
+npm test
 npm run build
 npm run preview
 ```
@@ -31,11 +32,13 @@ Space Pass reservations use the same Supabase environment and are saved by `/api
 
 ## PayHere staging
 
-1. Create a dedicated staging Supabase project. Apply the base schema and migrations there, including `008_payhere.sql`. Point the staging Vercel environment at that database. Leave the production deployment, domain, database, and variables as they are.
+1. Create a dedicated staging Supabase project. Apply the base schema and migrations there, including `008_payhere.sql` and `009_payhere_readiness.sql`. Point the staging Vercel environment at that database. Leave the production deployment, domain, database, and variables as they are.
 2. Create a PayHere Sandbox merchant account. Register the staging HTTPS domain in Integrations and obtain its sandbox Merchant ID and Merchant Secret. PayHere must be able to post directly to `/api/payhere-notify` on this domain. A preview behind Vercel sign-in cannot receive the callback without a staging-specific access setup.
 3. Set `PAYHERE_MODE=sandbox`, `PAYHERE_SITE_URL` to the staging origin, and `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` as staging server variables. Redeploy staging. Use `PAYHERE_SITE_URL` as the storefront URL during the test, since checkout enforces that exact origin.
 4. Place test orders using [PayHere’s sandbox cards](https://support.payhere.lk/sandbox-and-testing). Verify successful, declined, and cancelled payments, receipt reload, and a retry after a confirmed failure. Confirm that the order is marked paid in staging admin only after the signed callback. An attempt without a confirmed result stays pending so checkout cannot start a second charge.
 5. Before merchant review, attach the final product photos or listings, confirm the published business details and policies, and supply an accessible staging review URL. This branch accepts sandbox credentials only.
+
+The optional PostgreSQL concurrency test requires `psql`, a local Unix socket, and a fresh empty database named `payhere_test_*`. Set `PAYHERE_TEST_PG_SOCKET`, `PAYHERE_TEST_PG_DATABASE`, and, if needed, `PAYHERE_TEST_PG_PORT` before running `npm test`. The suite creates its fixtures in that disposable database.
 
 ## Admin and Sheets
 

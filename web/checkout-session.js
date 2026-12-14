@@ -61,6 +61,14 @@ export function finishRequest(request, readCart) {
 
 
 const receiptKey = 'lightning-merch-receipt-v1';
+const receiptHistoryKey = 'lightning-merch-receipt-history';
+
+function receiptHistory(storage) {
+  try {
+    const saved = JSON.parse(storage.getItem(receiptHistoryKey));
+    return Array.isArray(saved) ? saved : [];
+  } catch { return []; }
+}
 
 function receiptStores(action) {
   for (const name of ['sessionStorage', 'localStorage']) {
@@ -75,9 +83,13 @@ function receiptStores(action) {
 export function saveReceipt(order, accessToken) {
   const { orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt } = order;
   const lines = items.map(({ slug, name, size, quantity, lineTotalLkr }) => ({ slug, name, size, quantity, lineTotalLkr }));
-  const value = JSON.stringify({ orderCode, items: lines, totalLkr, paymentMethod, paymentStatus, createdAt, accessToken });
-  // Mirror the receipt so it can survive the loss of a tab session.
-  receiptStores(storage => { storage.setItem(receiptKey, value); });
+  const value = { orderCode, items: lines, totalLkr, paymentMethod, paymentStatus, createdAt, accessToken };
+  // Preserve the order opened in each tab, as another tab may place a newer order.
+  receiptStores(storage => {
+    storage.setItem(receiptKey, JSON.stringify(value));
+    const history = receiptHistory(storage).filter(saved => saved?.orderCode !== orderCode);
+    storage.setItem(receiptHistoryKey, JSON.stringify([value, ...history].slice(0, 10)));
+  });
 }
 
 export function clearReceipt() {
@@ -85,8 +97,12 @@ export function clearReceipt() {
 }
 
 export function readReceipt() {
+  const requested = new URLSearchParams(location.search).get('order');
+  if (requested !== null && !/^LTG-\d+$/.test(requested)) return null;
   return receiptStores(storage => {
-    const order = JSON.parse(storage.getItem(receiptKey));
+    const latest = JSON.parse(storage.getItem(receiptKey));
+    const order = !requested || latest?.orderCode === requested ? latest
+      : receiptHistory(storage).find(saved => saved?.orderCode === requested);
     return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) &&
       Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order, accessToken: order.accessToken } : null;
   });

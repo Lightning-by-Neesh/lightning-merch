@@ -19,6 +19,16 @@ function Review({ items, total }) {
 
 export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy, draft, setDraft }) {
   const [submitting, setSubmitting] = useState(false);
+  const [availability, setAvailability] = useState('checking');
+  const [availabilityRetry, setAvailabilityRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/orders', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) })
+      .then(async response => response.ok && (await response.json()).available === true)
+      .then(available => { if (!controller.signal.aborted) setAvailability(available ? 'ready' : 'unavailable'); })
+      .catch(() => { if (!controller.signal.aborted) setAvailability('unavailable'); });
+    return () => controller.abort();
+  }, [availabilityRetry]);
   const consent = draft.consentGiven;
   const [error, setError] = useState('');
   const errorAlert = useRef(null);
@@ -34,7 +44,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
 
   async function submit(event) {
     event.preventDefault();
-    if (inFlight.current || !consent || invalidUnits || !items.length) return;
+    if (inFlight.current || availability !== 'ready' || !consent || invalidUnits || !items.length) return;
 
     const fields = new FormData(event.currentTarget);
     const buyer = {
@@ -88,23 +98,31 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
       <p>this staging checkout uses PayHere’s sandbox for simulated payments in LKR.</p>
-      <p>we’ll let you know when your kit is ready and which lightning space to collect it from.</p>
+      <p><strong>pickup only at Lightning points.</strong> we’ll message you with your pickup location and time once your kit is ready. home delivery is unavailable.</p>
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
     <form className="checkout-card checkout-form" onSubmit={submit}>
       <h2>your details</h2>
-      <fieldset disabled={submitting}>
+      {availability === 'checking' && <p role="status">checking PayHere Sandbox…</p>}
+      {availability === 'unavailable' && <div role="status">
+        <p>PayHere Sandbox is unavailable on this staging site. Your cart is still saved.</p>
+        <button type="button" className="continue-link" onClick={() => {
+          setAvailability('checking');
+          setAvailabilityRetry(value => value + 1);
+        }}>check again</button>
+      </div>}
+      <fieldset disabled={submitting || availability !== 'ready'}>
         <label htmlFor="customer-name">full name</label>
         <input id="customer-name" name="customerName" value={draft.customerName} onChange={change} autoComplete="name" required minLength={2} maxLength={120} />
         <label htmlFor="customer-phone">phone / whatsapp number</label>
         <input id="customer-phone" name="phone" value={draft.phone} onChange={change} type="tel" autoComplete="tel" required minLength={7} maxLength={30} />
         <label htmlFor="customer-email">email address</label>
         <input id="customer-email" name="email" value={draft.email} onChange={change} type="email" autoComplete="email" required maxLength={254} />
-        <label htmlFor="residential-address">residential address</label>
-        <textarea id="residential-address" name="residentialAddress" value={draft.residentialAddress} onChange={change} autoComplete="street-address"
+        <label htmlFor="residential-address">billing address for PayHere</label>
+        <textarea id="residential-address" name="residentialAddress" value={draft.residentialAddress} onChange={change} autoComplete="billing street-address"
           required minLength={5} maxLength={500} rows={3} />
         <label htmlFor="customer-city">city</label>
-        <input id="customer-city" name="city" value={draft.city} onChange={change} autoComplete="address-level2" required minLength={2} maxLength={80} />
+        <input id="customer-city" name="city" value={draft.city} onChange={change} autoComplete="billing address-level2" required minLength={2} maxLength={80} />
         <div hidden aria-hidden="true">
           <label htmlFor="company">company</label>
           <input id="company" name="company" tabIndex={-1} autoComplete="off" />
@@ -120,7 +138,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       </fieldset>
       {invalidUnits && <p className="checkout-error" role="alert">return to the cart and reduce each product and size to 20 items or fewer.</p>}
       {error && <p className="checkout-error" role="alert" ref={errorAlert}>{error}</p>}
-      <button type="submit" className="buy" disabled={submitting || !consent || invalidUnits}>
+      <button type="submit" className="buy" disabled={submitting || availability !== 'ready' || !consent || invalidUnits}>
         {submitting ? 'placing your order…' : 'place order'}
       </button>
     </form>
@@ -191,7 +209,7 @@ function submitPayHere(form) {
 }
 
 const paymentMessages = {
-  paid: 'payment confirmed. we’ll message you when your kit is ready for collection.',
+  paid: 'payment confirmed. we’ll message you when your kit is ready.',
   failed: 'PayHere reported an unsuccessful payment. you can try again below.',
   refunded: 'your payment has been marked refunded.',
   charged_back: 'PayHere reported a chargeback. contact Lightning with your order code for help.',
@@ -271,6 +289,13 @@ function PayHerePayment({ order, accessToken }) {
 }
 
 export function OrderConfirmed({ order, accessToken, close }) {
+  if (!order) return <section className="checkout-flow final-step">
+    <h1 id="title" tabIndex={-1}>check your order</h1>
+    <p>Open the receipt in the browser you used to check out, or contact Lightning with your order code for help.</p>
+    <a className="continue-link" href="/info/contact.html">contact Lightning</a>
+    <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
+  </section>;
+
   return <section className="checkout-flow final-step">
     <h1 id="title" tabIndex={-1}>{order.paymentMethod === 'payhere' ? 'order and payment' : 'reservation saved'}</h1>
     {order.paymentMethod === 'payhere' ? <PayHerePayment order={order} accessToken={accessToken} /> : <div className="receipt-next">
@@ -283,6 +308,7 @@ export function OrderConfirmed({ order, accessToken, close }) {
       <CopyButton value={order.orderCode} label="copy code" copied="order code copied." />
     </section>
     <Review items={order.items} total={order.totalLkr} />
+    <p><strong>pickup only at Lightning points.</strong> wait for a message confirming the location and time, then bring your order code.</p>
     <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
   </section>;
 }

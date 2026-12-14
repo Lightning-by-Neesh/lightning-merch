@@ -10,7 +10,7 @@ import './store.css';
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
 const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', city: '', consentGiven: false };
-const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
+const links = [['delivery-returns', 'Pickup & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': 'kits', board: 'kits' };
 const productsById = new Map(products.map(product => [product.id, product]));
 const measurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
@@ -161,6 +161,7 @@ function Cart({ rows, edit, close, checkout }) {
       <aside className="cart-summary">
         <h2>order summary</h2>
         <p className="cart-total"><span>subtotal</span><strong>{money(total)}</strong></p>
+        <p>pickup only at Lightning points. we’ll message you with the location and time.</p>
         <button type="button" className="buy" onClick={checkout}>checkout</button>
         <button type="button" className="continue-link" onClick={close}>keep browsing</button>
       </aside>
@@ -185,7 +186,7 @@ export default function Store() {
   const previousView = useRef();
   const object = products.find(product => product.slug === key);
   const checkout = key === 'checkout';
-  const confirmed = key === 'order-confirmed' && receipt;
+  const confirmed = key === 'order-confirmed';
   const visible = Boolean(object || key === 'cart' || checkout || confirmed);
   const view = ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
     (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
@@ -288,7 +289,7 @@ export default function Store() {
   function close() {
     if (busyRef.current) return;
     if (confirmed) {
-      if (receipt.order.paymentMethod !== 'payhere') {
+      if (receipt && receipt.order.paymentMethod !== 'payhere') {
         clearReceipt();
         setReceipt(null);
       }
