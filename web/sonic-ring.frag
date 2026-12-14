@@ -44,7 +44,7 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
   vec3 env = mix(floorCol, skyCol, smoothstep(-0.45, 0.45, y));
 
   env = mix(env, vec3(0.02, 0.06, 0.19), horizonDark * 0.82);
-  env = mix(env, vec3(1.0, 1.0, 1.0), topBox * 0.97);
+  env = mix(env, vec3(0.87, 0.93, 0.99), topBox * 0.90);
 
   float rimBox = (1.0 - smoothstep(-0.78, -0.32, y)) * smoothstep(0.10, 0.65, -x);
   env += vec3(0.74, 0.84, 1.0) * rimBox * 0.48;
@@ -58,17 +58,18 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
 }
 
 float lightningDistance(vec2 p) {
-  vec2 points[6];
-  points[0] = vec2(0.98, 0.18);
-  points[1] = vec2(0.09, -0.09);
-  points[2] = vec2(0.28, -0.34);
-  points[3] = vec2(-0.98, -0.16);
-  points[4] = vec2(-0.13, 0.08);
-  points[5] = vec2(-0.34, 0.34);
+  vec2 points[7];
+  points[0] = vec2(-1.02, -0.14);
+  points[1] = vec2(0.63, -0.44);
+  points[2] = vec2(0.25, -0.16);
+  points[3] = vec2(1.02, -0.02);
+  points[4] = vec2(0.21, 0.10);
+  points[5] = vec2(0.52, 0.43);
+  points[6] = vec2(-0.36, 0.22);
   float distanceSquared = 10.0;
   float signDistance = 1.0;
-  vec2 previous = points[5];
-  for (int i = 0; i < 6; i++) {
+  vec2 previous = points[6];
+  for (int i = 0; i < 7; i++) {
     vec2 current = points[i];
     vec2 edge = current - previous;
     vec2 offset = p - previous;
@@ -131,16 +132,18 @@ void main() {
 
   vec3 chromeCol = sampleChromeStudio(R, pulseSweep);
   float fresnel = pow(max(1.0 - max(N.z, 0.0), 0.0001), 2.4);
-  chromeCol += vec3(0.88, 0.94, 1.0) * fresnel * 0.54 * (1.0 - pulseSweep);
+  chromeCol += vec3(0.88, 0.94, 1.0) * fresnel * 0.43 * (1.0 - pulseSweep);
+  float chromePeak = max(max(chromeCol.r, chromeCol.g), chromeCol.b);
+  chromeCol *= 1.0 - 0.07 * smoothstep(0.68, 1.0, chromePeak);
   if (abs(along) < 0.23) {
     vec2 bolt = vec2(along * 5.8, across);
-    float edgeWidth = clamp(aa / bandWidth, 0.012, 0.10);
+    float edgeWidth = clamp(aa / bandWidth, 0.012, 0.055);
     float distanceToBolt = lightningDistance(bolt);
-    float halo = 1.0 - smoothstep(0.0, 0.13, distanceToBolt);
+    float halo = 1.0 - smoothstep(0.0, 0.10, distanceToBolt);
     float silhouette = 1.0 - smoothstep(-edgeWidth, edgeWidth, distanceToBolt);
     float bevel = smoothstep(-0.12, 0.0, distanceToBolt);
     vec3 boltCore = mix(vec3(1.0, 0.58, 0.43), vec3(1.0, 0.90, 0.75), smoothstep(-0.25, 0.3, across));
-    chromeCol = mix(chromeCol, vec3(0.95, 0.12, 0.10), halo * 0.64);
+    chromeCol = mix(chromeCol, vec3(0.95, 0.12, 0.10), halo * 0.50);
     chromeCol = mix(chromeCol, mix(boltCore, vec3(0.79, 0.13, 0.12), bevel * 0.75), silhouette);
   }
 
