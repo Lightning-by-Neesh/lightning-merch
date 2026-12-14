@@ -58,19 +58,23 @@ vec3 sampleChromeStudio(vec3 refl, float pulseSweep) {
 }
 
 float lightningDistance(vec2 p) {
-  vec2 points[7];
-  // Trace the club emblem's slanted crown, staggered elbows, and single tip.
-  points[0] = vec2(-0.68, -0.37);
-  points[1] = vec2(-0.91, 0.19);
-  points[2] = vec2(-0.34, 0.10);
-  points[3] = vec2(-0.41, 0.42);
-  points[4] = vec2(1.05, -0.05);
-  points[5] = vec2(0.12, -0.13);
-  points[6] = vec2(0.15, -0.43);
+  // The supplied bolt outline, with its long tip facing the direction of travel.
+  vec2 points[11];
+  points[0] = vec2(-1.050, 0.074);
+  points[1] = vec2(-0.981, 0.393);
+  points[2] = vec2(-0.421, 0.065);
+  points[3] = vec2(-0.375, 0.420);
+  points[4] = vec2(0.041, 0.092);
+  points[5] = vec2(0.094, 0.341);
+  points[6] = vec2(1.050, -0.420);
+  points[7] = vec2(0.344, -0.066);
+  points[8] = vec2(0.298, -0.402);
+  points[9] = vec2(-0.153, -0.099);
+  points[10] = vec2(-0.211, -0.420);
   float distanceSquared = 10.0;
   float signDistance = 1.0;
-  vec2 previous = points[6];
-  for (int i = 0; i < 7; i++) {
+  vec2 previous = points[10];
+  for (int i = 0; i < 11; i++) {
     vec2 current = points[i];
     vec2 edge = current - previous;
     vec2 offset = p - previous;
