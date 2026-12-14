@@ -272,11 +272,12 @@
 .about-content h1 { font-size: clamp(27px, 5.2vw, 72px); }
 .about-content h1 span { color: #fff; }
 .about-content p {
-  max-width: 34ch;
+  max-width: 52ch;
   margin: 22px auto 0;
   color: var(--ice);
   font-size: clamp(13px, 1.8vw, 22px);
-  text-wrap: balance;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 #board { position: relative; width: min(100%, 1120px); }
@@ -627,7 +628,7 @@
   .welcome-actions .bolt-pill { flex: 1; width: auto; max-width: none; min-width: 0; min-height: 48px; padding: 10px 12px; font-size: 16px; letter-spacing: normal; }
   .bolt-nav { column-gap: 14px; row-gap: 0; }
   .about-content { width: min(78vw, 460px); }
-  .about-content p { font-size: clamp(15px, 3.9vw, 20px); line-height: 1.5; }
+  .about-content p { font-size: clamp(15px, 3.9vw, 20px); }
   .space-reserve { min-height: 44px; display: inline-flex; align-items: center; }
 }
 @media (max-height: 510px) and (orientation: landscape) {

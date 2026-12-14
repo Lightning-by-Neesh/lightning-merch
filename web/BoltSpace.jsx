@@ -75,8 +75,13 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       </section>
       <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">
         <div className="about-content">
-          <h1 id="about-title" tabIndex="-1">about bolt space<span>.</span></h1>
-          <p>A Colombo running collective built on night miles, dawn pace packs, and kinetic movement.</p>
+          <h1 id="about-title" tabIndex="-1">about us<span>.</span></h1>
+          <p>
+            as the news calls us; culture shifting📣📣📣 you’ve alr seen us signs of us EVERYWHERE, a run club that
+            hyper-scaled to a multi-format multi-purpose multi-city third space bcs the lightning bolts here PUT
+            THEMSELVES OUT THERE significantly increasing our chances for success, luck, oppurtunity, relationships,
+            experiences EVERYTHING
+          </p>
         </div>
       </section>
     </main>
