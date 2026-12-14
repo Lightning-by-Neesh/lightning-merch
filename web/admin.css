@@ -198,3 +198,6 @@ fieldset {
 }
 .outreach-actions button { width: 100%; }
 .clipboard-buffer { position: fixed; inset: 0 auto auto -9999px; }
+
+body { text-transform: lowercase; }
+input, textarea, select { text-transform: none; }
