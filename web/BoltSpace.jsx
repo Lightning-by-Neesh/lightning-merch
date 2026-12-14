@@ -65,7 +65,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         </div>
       </section>
       <section className="bolt-layer bolt-spaces" data-active={view === 'spaces'} inert={view !== 'spaces'} aria-labelledby="spaces-title">
-        <Spaces active={view === 'spaces'} />
+        <Spaces />
       </section>
       <section className="bolt-layer bolt-kits" data-active={view === 'kits'} data-kit-palette={kitPalette}
         inert={view !== 'kits'} aria-labelledby="kits-title">
