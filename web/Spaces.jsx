@@ -1,22 +1,26 @@
 import { useRef, useState } from 'react';
-import { spaceRegistrationUrl, spaces } from '../lib/spaces.js';
+import { spaceHasPassed, spaceRegistrationUrl, spaces } from '../lib/spaces.js';
 
 export default function Spaces() {
   const now = Date.now();
-  const next = spaces.findIndex(space => Date.parse(space.startsAt) > now);
-  const [selected, setSelected] = useState(() => next < 0 ? spaces.length - 1 : next);
+  const schedule = spaces.filter(space => !space.tentative || !spaceHasPassed(space, now));
+  const next = schedule.findIndex(space => !spaceHasPassed(space, now));
+  const initial = next < 0 ? schedule.length - 1 : next;
+  const [selection, setSelection] = useState(() => schedule[initial].id);
+  const index = schedule.findIndex(space => space.id === selection);
+  const selected = index < 0 ? initial : index;
   const title = useRef();
   const swipe = useRef();
   const lastWheel = useRef(0);
-  const space = spaces[selected];
+  const space = schedule[selected];
   const past = next < 0 || selected < next;
 
   const registrationUrl = spaceRegistrationUrl(space, now);
 
   function select(index) {
-    const target = Math.max(0, Math.min(spaces.length - 1, index));
+    const target = Math.max(0, Math.min(schedule.length - 1, index));
     if (selected === target) return;
-    setSelected(target);
+    setSelection(schedule[target].id);
   }
 
   return <div className="spaces-timeline" role="group" aria-label="space timeline"
@@ -47,7 +51,7 @@ export default function Spaces() {
     }}>
     <h1 id="spaces-title" className="sr-only" tabIndex="-1" ref={title}>spaces</h1>
     <div className="space-orbits">
-      {spaces.map((event, index) => {
+      {schedule.map((event, index) => {
         const offset = index - selected;
         const distance = Math.abs(offset);
         const adjacent = distance === 1;
@@ -66,17 +70,21 @@ export default function Spaces() {
     <div className="space-orbit-details">
       <div aria-live="polite">
         <div className="space-event" key={space.id}>
-          <p className="space-event-status" data-past={past}>{past ? 'past space' : selected === next ? 'next space' : 'upcoming'}</p>
+          <p className="space-event-status" data-past={past}>
+            {past ? 'past space' : space.tentative ? 'tentative' : selected === next ? 'next space' : 'upcoming'}
+          </p>
           <time className="space-event-date" dateTime={space.startsAt}>{space.date}</time>
           <h2 className="space-event-name">{space.name}</h2>
           <p className="space-event-stats">
-            {[space.distance, space.time, space.location].filter(Boolean).map(detail => <span key={detail}>{detail}</span>)}
+            {[space.category, space.distance, space.time, space.location, space.note].filter(Boolean).map(detail => <span key={detail}>{detail}</span>)}
           </p>
         </div>
       </div>
       <div className="space-event-actions">
         {registrationUrl && <a className="space-link space-reserve" href={registrationUrl}>reserve spot</a>}
-        {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>read about this run</a>}
+        {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>
+          {space.category ? 'read about this event' : 'read about this run'}
+        </a>}
         {past && next >= 0 && <button type="button" className="space-link space-reserve" onClick={() => {
           select(next);
           title.current.focus({ preventScroll: true });
