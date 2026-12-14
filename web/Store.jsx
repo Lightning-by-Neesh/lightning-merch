@@ -101,7 +101,7 @@ function Product({ product, add, count, openCart }) {
       </figure>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
-          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={'show ' + entry.alt}><img src={entry.src} alt="" /></button>)}
+          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={entry.alt}><img src={entry.src} alt="" /><span>{entry.label}</span></button>)}
       </div>}
     </div>
     <div className="order">
@@ -192,11 +192,24 @@ export default function Store() {
     (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
+  function captureProductReturn() {
+    const surface = dialog.current;
+    if (!surface?.open || motionsOff.matches) return;
+    const hero = surface.querySelector('.hero');
+    const source = tiles.current.get(Number(surface.dataset.productId))?.querySelector('.art');
+    if (!hero || !source) return;
+    const photo = !hero.classList.contains('illustration');
+    const image = photo ? hero : source;
+    opening.current = { source, image, pose: stickerPose(hero, image), photo };
+  }
+
   useEffect(() => {
     const hashChange = () => {
       const hash = location.hash.slice(1);
       if (Object.hasOwn(legacy, hash)) history.replaceState(history.state, '', location.pathname + location.search + (route() ? '#' + route() : ''));
-      setKey(route());
+      const next = route();
+      if (next === 'kits') captureProductReturn();
+      setKey(next);
     };
     const storage = event => {
       if (event.key === cartKey || event.key === null) setCart(readCart());
@@ -221,9 +234,9 @@ export default function Store() {
       if (!surface.open) surface.showModal();
       surface.scrollTop = 0;
       (back.current || surface.querySelector("#title"))?.focus({ preventScroll: true });
-      const target = surface.querySelector('.hero.illustration');
+      const target = surface.querySelector('.hero');
       if (opening.current && target) {
-        flySticker(opening.current.pose, stickerPose(target, opening.current.source), target, surface, true);
+        flySticker(opening.current.pose, stickerPose(target, opening.current.source), target, surface, true, !target.classList.contains('illustration'));
       }
       opening.current = null;
     } else if (surface.open) {
@@ -233,8 +246,8 @@ export default function Store() {
         (trigger?.isConnected && !trigger.closest('[inert]') ? trigger : document.querySelector('#kits-title'))?.focus({ preventScroll: true });
       }
       if (opening.current) {
-        const { pose, source } = opening.current;
-        flySticker(pose, stickerPose(source), source, surface, false);
+        const { pose, source, image, photo } = opening.current;
+        flySticker(pose, stickerPose(source, image), source, surface, false, photo);
       }
       opening.current = null;
     }
@@ -297,12 +310,9 @@ export default function Store() {
       setKey('kits');
       return;
     }
-    const source = tiles.current.get(object?.id)?.querySelector('.art');
-    if (source && !motionsOff.matches) opening.current = {
-      source, pose: stickerPose(dialog.current.querySelector('.hero.illustration'), source)
-    };
     if (history.state?.lightning) history.back();
     else {
+      captureProductReturn();
       history.replaceState(null, '', '#kits');
       setKey('kits');
     }
@@ -378,7 +388,7 @@ export default function Store() {
         <div className="kit-grid">{products.map(tile)}</div>
       </div>
     </BoltSpace>
-    <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
+    <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} data-product-id={object?.id} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
       {confirmed && <div className="dialog-bar">{soundControl}</div>}
       {!confirmed && <div className="dialog-bar">
         <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>

@@ -83,7 +83,7 @@ export default function Spaces() {
       <div className="space-event-actions">
         {registrationUrl && <a className="space-link space-reserve" href={registrationUrl}>reserve spot</a>}
         {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>
-          {space.category ? 'read about this event' : 'read about this run'}
+          {space.category === 'Archive feature' ? 'read the feature' : space.category ? 'read about this event' : 'read about this run'}
         </a>}
         {past && next >= 0 && <button type="button" className="space-link space-reserve" onClick={() => {
           select(next);

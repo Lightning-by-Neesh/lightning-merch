@@ -51,7 +51,7 @@ export function stickerPose(node, source = node) {
   };
 }
 
-export function flySticker(from, to, destination, dialog, opening) {
+export function flySticker(from, to, destination, dialog, opening, crossfade = false) {
   if (!from || !to || motionsOff.matches) return;
   cancelFlight?.();
   const overlay = document.createElement('div');
@@ -77,7 +77,17 @@ export function flySticker(from, to, destination, dialog, opening) {
     frame({ ...to, y: to.y - (opening ? 12 : 4), angle: to.angle + (opening ? 9 : -4) }, .76, opening ? 1.06 : .96),
     frame(to, 1)
   ], { duration, easing: opening ? 'cubic-bezier(.2,.77,.22,1)' : 'cubic-bezier(.32,.04,.2,1)' });
-  const hide = destination.animate([{ opacity: 0 }, { opacity: 0 }], { duration });
+  const revealAt = opening ? .36 : .42;
+  const hide = destination.animate([
+    { opacity: 0 },
+    { opacity: 0, offset: revealAt },
+    { opacity: crossfade ? 1 : 0 }
+  ], { duration, easing: 'ease-in-out', fill: 'both' });
+  const dissolve = crossfade && overlay.animate([
+    { opacity: 1 },
+    { opacity: 1, offset: revealAt },
+    { opacity: 0 }
+  ], { duration, easing: 'ease-in-out', fill: 'both' });
   let fade;
   if (!opening) {
     const backdrop = document.createElement('div');
@@ -88,6 +98,7 @@ export function flySticker(from, to, destination, dialog, opening) {
   const cleanup = () => {
     overlay.remove();
     hide.cancel();
+    if (dissolve) dissolve.cancel();
     fade?.cancel();
     cancelFlight = undefined;
   };
