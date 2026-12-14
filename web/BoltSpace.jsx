@@ -33,6 +33,10 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     }}>
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
       <defs>
+        <filter id="lightning-logo-transparency" colorInterpolationFilters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  12.75 0 -12.75 0 8.25" />
+        </filter>
         <filter id="welcome-transparency" colorInterpolationFilters="sRGB">
           <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 1.5 1.5 0 0" />
         </filter>
