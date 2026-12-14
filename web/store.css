@@ -243,3 +243,22 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 @media (prefers-reduced-motion: reduce) {
   .shop-dialog .detail .media-well::before { animation: none; }
 }
+
+.shop-dialog .detail .media-well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, #d6e8ff20 49%, transparent 60%);
+  background-size: 220% 100%;
+  animation: product-shimmer 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes product-shimmer {
+  0%, 20% { background-position: 150% 0; }
+  70%, 100% { background-position: -150% 0; }
+}
+.shop-dialog .gallery-tabs button { min-width: 60px; color: #fff; }
+.shop-dialog .detail .gallery-tabs button[aria-pressed="true"] { background: #d9e7ff; color: #0c1a36; border-color: #fff; }
+.shop-dialog .product-actions .cart-button { background: #172e51; color: #fff; }
+.shop-dialog .product-actions .cart-button:hover { background: #294a79; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .shop-dialog .detail .media-well::after { animation: none; } }
