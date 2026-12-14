@@ -42,8 +42,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header className="bolt-header" inert={view === 'entry'}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
-        <span className="bolt-brand-mark" aria-hidden="true" />
-        lightning
+        <img src="/assets/lightning-logo.png" alt="" width="48" height="48" />
       </a>
       <nav className="bolt-nav" aria-label="primary">
         {inside && link('bolt-space', 'bolt space', 'bolt-nav-link')}
