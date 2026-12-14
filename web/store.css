@@ -218,3 +218,8 @@
   justify-content: space-between;
 }
 .shop-dialog .dialog-bar .sound-toggle { margin-left: auto; }
+
+/* Lowercase the storefront interface while preserving entered customer details. */
+body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, option, .receipt-code) {
+  text-transform: lowercase;
+}
