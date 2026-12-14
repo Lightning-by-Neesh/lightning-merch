@@ -3,9 +3,33 @@ import fragment from './sonic-ring.frag?raw';
 import { motionsOff } from './sticker.js';
 
 const vertex = `
-  attribute vec2 aPos;
-  void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+  attribute vec3 aRingVertex;
+  uniform vec2 uRes;
+  uniform vec2 uMouse;
+  uniform vec2 uCenter;
+  uniform float uScale;
+
+  void main() {
+    float baseRadius = min(uRes.x * 0.44, uRes.y * 0.39) * uScale;
+    // The strip covers the widest possible profile and its antialiased edge.
+    // Its inner edge sits inside the always-transparent center.
+    float inner = max(0.0, baseRadius * 0.855 - 1.0);
+    float outer = baseRadius * 1.1 + 2.0;
+    float radius = mix(inner, outer, aRingVertex.z);
+    vec2 center = uCenter - uMouse * vec2(0.014, 0.016);
+    vec2 position = center + aRingVertex.xy * radius / uRes;
+    gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);
+  }
 `;
+
+const segments = 64;
+const ringVertices = new Float32Array((segments + 1) * 6);
+for (let index = 0; index <= segments; index += 1) {
+  const angle = (index % segments) * 2 * Math.PI / segments;
+  const x = Math.cos(angle);
+  const y = Math.sin(angle);
+  ringVertices.set([x, y, 0, x, y, 1], index * 6);
+}
 
 function createRenderer(canvas) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false });
@@ -27,10 +51,10 @@ function createRenderer(canvas) {
   gl.useProgram(program);
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, 'aPos');
+  gl.bufferData(gl.ARRAY_BUFFER, ringVertices, gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'aRingVertex');
   gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
   const uniforms = Object.fromEntries(['uRes', 'uTime', 'uMouse', 'uCenter', 'uScale', 'uRingAlpha', 'uSpacesOpen']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const maxViewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
@@ -53,20 +77,8 @@ function createRenderer(canvas) {
       gl.uniform1f(uniforms.uScale, scale);
       gl.uniform1f(uniforms.uRingAlpha, alpha);
       gl.uniform1f(uniforms.uSpacesOpen, spacesOpen);
-      // Clear the previous pose, then shade only the ring's bounds. The shader's
-      // maximum outer radius is below 1.1 times its base radius, plus feathering.
-      gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      const radius = Math.min(width * .44, height * .39) * scale * 1.1 + 2;
-      const centerX = (x - mouseX * .014) * width;
-      const centerY = (1 - y - mouseY * .016) * height;
-      const left = Math.max(0, Math.floor(centerX - radius));
-      const bottom = Math.max(0, Math.floor(centerY - radius));
-      const right = Math.min(width, Math.ceil(centerX + radius));
-      const top = Math.min(height, Math.ceil(centerY + radius));
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, ringVertices.length / 3);
     },
     dispose() {
       gl.deleteBuffer(buffer);
