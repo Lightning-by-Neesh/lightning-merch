@@ -96,11 +96,9 @@ function Product({ product, add, count, openCart }) {
     <div className="stage">
       <figure className="media-frame">
         <div className="media-well">
-          {photoVisible && <button type="button" className="product-zoom-button" aria-label="enlarge product photo"
+          {photoVisible && <button type="button" className="product-zoom-trigger" aria-label="zoom in on product photo"
             onClick={() => zoomDialog.current.showModal()}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5m-12-9.5h5m-2.5-2.5v5" />
-            </svg>
+            <span className="product-zoom-button" aria-hidden="true">zoom <span>+</span></span>
           </button>}
           <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
             alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}

@@ -340,3 +340,13 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
   .shop-dialog .detail .order { margin-inline: 4px; }
   .shop-dialog .detail .order { margin-top: 0; }
 }
+
+.product-zoom-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: zoom-in;
+}
+.shop-dialog .product-zoom-trigger:focus-visible { outline-offset: -3px; }
+.product-zoom-trigger .product-zoom-button { inset: auto 8px 8px auto; font-size: 14px; }
+.product-zoom-trigger:is(:hover, :focus-visible) .product-zoom-button { background: #203d73; }
