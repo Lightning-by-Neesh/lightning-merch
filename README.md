@@ -1,6 +1,6 @@
 # Lightning
 
-Bolt Space is a React and Vite site with a running timeline and a storefront for the Lightning tee and tank at `/#kits`. It uses a local catalog and saves the cart in the browser. Checkout records an order in Supabase and gives the buyer bank transfer details and a WhatsApp handoff.
+Bolt Space is a React and Vite site with a running timeline and a storefront for the Lightning tee and tank at `/#kits`. It uses a local catalog and saves the cart in the browser. On the client-review branch, checkout records an order in staging Supabase and uses PayHere Sandbox for payment testing. The public Lightning site has its own deployment.
 
 ## Develop and verify
 
@@ -20,14 +20,22 @@ Product details, sizes, and prices live in `lib/catalog.js`. Product art and the
 
 Use the Vite preset. Vite builds the storefront and the four information pages to `dist/`. Vercel serves `api/orders.js` as `/api/orders`.
 
-1. Run `supabase/schema.sql` once in the Supabase SQL Editor for a new checkout database, then apply `supabase/migrations/002_rate_limits.sql` for atomic checkout rate limits.
+1. Run `supabase/schema.sql` once in the Supabase SQL Editor for a new checkout database, then apply the numbered files in `supabase/migrations/` in order.
 2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel. Keep the service-role key server-only.
-3. Set `VITE_WHATSAPP_NUMBER=94766672557` for the public store contact metadata. The storefront falls back to the same Lightning WhatsApp number. Payment instructions are sent manually from the order admin.
+3. Set `VITE_WHATSAPP_NUMBER=94766672557` for the public store contact metadata. The storefront falls back to the same Lightning WhatsApp number. The admin retains the bank-transfer workflow for historical orders.
 4. Review LKR prices in `lib/catalog.js` before each drop.
 
 Use `vercel dev` with the Supabase environment configured to exercise checkout locally. The Vite preview serves the static build.
 
 Space Pass reservations use the same Supabase environment and are saved by `/api/space-passes`. Apply `supabase/migrations/005_cgnat_rate_limit.sql` and `supabase/migrations/007_space_passes.sql` before enabling the route. Update the running calendar in `lib/spaces.js`; registration closes at each listed start time.
+
+## PayHere staging
+
+1. Create a dedicated staging Supabase project. Apply the base schema and migrations there, including `008_payhere.sql`. Point the staging Vercel environment at that database. Leave the production deployment, domain, database, and variables as they are.
+2. Create a PayHere Sandbox merchant account. Register the staging HTTPS domain in Integrations and obtain its sandbox Merchant ID and Merchant Secret. PayHere must be able to post directly to `/api/payhere-notify` on this domain. A preview behind Vercel sign-in cannot receive the callback without a staging-specific access setup.
+3. Set `PAYHERE_MODE=sandbox`, `PAYHERE_SITE_URL` to the staging origin, and `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` as staging server variables. Redeploy staging. Use `PAYHERE_SITE_URL` as the storefront URL during the test, since checkout enforces that exact origin.
+4. Place test orders using [PayHere’s sandbox cards](https://support.payhere.lk/sandbox-and-testing). Verify successful, declined, and cancelled payments, receipt reload, and a retry after a confirmed failure. Confirm that the order is marked paid in staging admin only after the signed callback. An attempt without a confirmed result stays pending so checkout cannot start a second charge.
+5. Before merchant review, attach the final product photos or listings, confirm the published business details and policies, and supply an accessible staging review URL. This branch accepts sandbox credentials only.
 
 ## Admin and Sheets
 

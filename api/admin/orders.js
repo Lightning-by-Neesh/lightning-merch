@@ -2,7 +2,7 @@ import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
 import { syncOrderToSheet, backgroundSync } from '../../lib/sheets.js';
 import { waitUntil } from '@vercel/functions';
 
-const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by,whatsapp_sent_at,whatsapp_sent_by';
+const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_method,payment_city,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by,whatsapp_sent_at,whatsapp_sent_by';
 const payments = ['pending_payment', 'paid', 'failed', 'refunded'];
 const fulfillments = ['new', 'packed', 'dispatched', 'cancelled'];
 export default async function handler(req, res) {
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       let query = db.from('orders').select(orderColumns, { count: 'exact' }).order('created_at', { ascending: false }).order('id', { ascending: false });
       for (const [field, values] of [['payment_status', payments], ['fulfillment_status', fulfillments]]) {
         const value = url.searchParams.get(field);
-        if (value && !values.includes(value)) return res.status(400).json({ error: 'Invalid status.' });
+        if (value && !values.includes(value) && !(field === 'payment_status' && value === 'charged_back')) return res.status(400).json({ error: 'Invalid status.' });
         if (value) query = query.eq(field, value);
       }
       const q = (url.searchParams.get('q') || '').replace(/[^\p{L}\p{N} @+.-]/gu, '').slice(0, 120);
@@ -58,6 +58,16 @@ export default async function handler(req, res) {
         update.whatsapp_sent = body.whatsapp_sent;
       }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
+      if (['payment_status', 'payment_reference', 'whatsapp_sent'].some(field => Object.hasOwn(update, field))) {
+        const { data: current, error: readError } = await db.from('orders').select('payment_method,payment_status')
+          .eq('order_code', body.orderCode).maybeSingle();
+        if (readError) throw readError;
+        if (current?.payment_method === 'payhere' &&
+          (Object.hasOwn(update, 'whatsapp_sent') || Object.hasOwn(update, 'payment_reference') ||
+           (update.payment_status !== 'refunded' || current.payment_status !== 'paid'))) {
+          return res.status(400).json({ error: 'PayHere verifies payment status and reference. Record a refund here after processing it in PayHere.' });
+        }
+      }
       const { data, error } = await db.rpc('edit_admin_order', {
         p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update
       });

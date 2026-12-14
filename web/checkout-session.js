@@ -72,10 +72,10 @@ function receiptStores(action) {
   return null;
 }
 
-export function saveReceipt(order) {
+export function saveReceipt(order, accessToken) {
   const { orderCode, items, totalLkr, paymentMethod, paymentStatus, createdAt } = order;
   const lines = items.map(({ slug, name, size, quantity, lineTotalLkr }) => ({ slug, name, size, quantity, lineTotalLkr }));
-  const value = JSON.stringify({ orderCode, items: lines, totalLkr, paymentMethod, paymentStatus, createdAt });
+  const value = JSON.stringify({ orderCode, items: lines, totalLkr, paymentMethod, paymentStatus, createdAt, accessToken });
   // Mirror the receipt so it can survive the loss of a tab session.
   receiptStores(storage => { storage.setItem(receiptKey, value); });
 }
@@ -88,6 +88,6 @@ export function readReceipt() {
   return receiptStores(storage => {
     const order = JSON.parse(storage.getItem(receiptKey));
     return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) &&
-      Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order } : null;
+      Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order, accessToken: order.accessToken } : null;
   });
 }

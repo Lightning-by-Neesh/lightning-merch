@@ -15,7 +15,7 @@ async function api(path, options = {}) {
 const editable = ['payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
 const date = value => new Date(value).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' });
 const digits = value => value.replace(/\D/g, '');
-const needsWhatsApp = order => order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
+const needsWhatsApp = order => order.payment_method !== 'payhere' && order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
 const itemText = item => item.quantity + 'x ' + item.name + ' (' + item.size + ')';
 
 function CopyBankText({ order, disabled }) {
@@ -67,39 +67,40 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
   let phone = digits(order.phone);
   if (phone.startsWith('0') && phone.length === 10) phone = '94' + phone.slice(1);
   const draft = edit?.draft;
+  const payHere = order.payment_method === 'payhere';
   return <article className={'order-card' + (edit ? ' editing' : '')}>
     <header><h2>{order.order_code}</h2><strong>{money(order.total_lkr)}</strong></header>
     <div className="badges">
       {[order.payment_status, order.fulfillment_status].map(value =>
         <span className="badge" data-state={value} key={value}>{label(value)}</span>)}
-      <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
+      {payHere ? <span className="badge">PayHere</span> : <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
         {order.whatsapp_sent_at ? 'WA sent' : 'WA not sent'}
-      </span>
+      </span>}
     </div>
     {order.whatsapp_sent_at && <p className="outreach-meta">{date(order.whatsapp_sent_at)} · Sri Lanka time · {order.whatsapp_sent_by}</p>}
     <p>{date(order.created_at)} · Sri Lanka time</p>
     <h3>{order.customer_name}</h3>
     <p>{order.phone} · <a href={'https://wa.me/' + phone} target="_blank" rel="noreferrer">WhatsApp</a> · <a href={'tel:+' + phone}>Call</a></p>
     <p>{order.email}</p>
-    <p className="address">{order.residential_address}</p>
+    <p className="address">{order.residential_address}{order.payment_city && ', ' + order.payment_city}</p>
     <ul>{order.items.map(item => <li key={item.slug + item.size}>{itemText(item)}</li>)}</ul>
     {order.payment_reference && <p>Payment reference {order.payment_reference}</p>}
     {order.updated_by && <p>Last updated {date(order.updated_at)} · {order.updated_by}</p>}
     {!edit ? <>
-      <div className="outreach-actions">
+      {!payHere && <div className="outreach-actions">
         <CopyBankText order={order} disabled={!needsWhatsApp(order) || saving} />
         <button type="button" disabled={!needsWhatsApp(order) || saving || editing} onClick={() => markOutreach(order, true)}>
           {outreachId === order.id ? 'Marking…' : 'Mark WA sent'}
         </button>
-      </div>
+      </div>}
       <button type="button" className="secondary" disabled={saving} onClick={() => start(order)}>Edit order</button>
     </> :
       <form className="edit-form" onSubmit={save}><fieldset disabled={saving}>
-        <div className="fields">{[['payment_status', payments], ['fulfillment_status', fulfillments]].map(([key, values]) =>
-          <label key={key}>{label(key)}<select value={draft[key]} onChange={event => change(key, event.target.value)}>
+        <div className="fields">{[['payment_status', payHere ? [order.payment_status, ...(order.payment_status === 'paid' ? ['refunded'] : [])] : payments], ['fulfillment_status', fulfillments]].map(([key, values]) =>
+          <label key={key}>{label(key)}<select value={draft[key]} disabled={payHere && key === 'payment_status' && order.payment_status !== 'paid'} onChange={event => change(key, event.target.value)}>
             {values.map(value => <option key={value} value={value}>{label(value)}</option>)}
           </select></label>)}</div>
-        <label>Payment reference<input value={draft.payment_reference} maxLength={120} onChange={event => change('payment_reference', event.target.value)} /></label>
+        <label>Payment reference<input readOnly={payHere} value={draft.payment_reference} maxLength={120} onChange={event => change('payment_reference', event.target.value)} /></label>
         <label className="unlock"><input type="checkbox" checked={edit.unlocked} onChange={event => change('unlocked', event.target.checked)} /> Unlock contact/address</label>
         {edit.unlocked && <>
           <div className="fields">

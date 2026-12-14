@@ -4,9 +4,9 @@ import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import { products, sizes } from '../lib/catalog.js';
+import { payHereConfig, uuidPattern } from '../lib/payhere.js';
 
 const productsBySlug = new Map(products.map(product => [product.slug, product]));
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let client;
 
@@ -44,6 +44,7 @@ function validateOrder(payload) {
   }
   if (!emailPattern.test(email)) throw new OrderError(400, 'Enter a valid email address.');
   const residentialAddress = requiredText(payload.residentialAddress, 5, 500, 'residential address');
+  const city = requiredText(cleanLine(payload.city), 2, 80, 'city');
   if (payload.consentGiven !== true) throw new OrderError(400, 'Please give your consent before placing an order.');
   if (!Array.isArray(payload.items) || !payload.items.length || payload.items.length > 20) {
     throw new OrderError(400, 'Add between 1 and 20 product and size combinations.');
@@ -64,7 +65,7 @@ function validateOrder(payload) {
       unitPriceLkr: product.priceLkr, lineTotalLkr: product.priceLkr * quantity
     };
   });
-  return { requestId: payload.requestId, customerName, phone, email, residentialAddress, items };
+  return { requestId: payload.requestId, customerName, phone, email, residentialAddress, city, items };
 }
 
 function summarize(order) {
@@ -81,29 +82,33 @@ function summarize(order) {
 
 async function findReplay(supabase, order) {
   const { data: existing, error: lookupError } = await supabase.from('orders')
-    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address')
+    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address,payment_city')
     .eq('request_id', order.requestId)
     .maybeSingle();
   if (lookupError) throw lookupError;
   if (!existing) return null;
 
+  if (existing.payment_method !== 'payhere') {
+    throw new OrderError(409, 'This cart already has a bank transfer order. Contact Lightning before placing it again.');
+  }
   const sameItems = existing.items.length === order.items.length && order.items.every(item =>
     existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
   if (!sameItems || existing.customer_name !== order.customerName || existing.phone !== order.phone ||
-      existing.email !== order.email || existing.residential_address !== order.residentialAddress) {
+      existing.email !== order.email || existing.residential_address !== order.residentialAddress || existing.payment_city !== order.city) {
     throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
   }
   return { status: 200, summary: summarize(existing) };
 }
 
 async function insertOrder(supabase, order) {
-  const { data, error } = await supabase.rpc('create_checkout_order', {
+  const { data, error } = await supabase.rpc('create_payhere_order', {
     p_request_id: order.requestId,
     p_customer_name: order.customerName,
     p_phone: order.phone,
     p_email: order.email,
     p_residential_address: order.residentialAddress,
     p_consent_given: true,
+    p_city: order.city,
     p_items: order.items,
     p_total_lkr: order.items.reduce((total, item) => total + item.lineTotalLkr, 0)
   });
@@ -148,7 +153,9 @@ export default async function handler(request, response) {
   try {
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) return response.status(503).json({ error: 'Checkout is temporarily unavailable.' });
+    const settings = payHereConfig();
+    if (!settings || !url || !key) return response.status(503).json({ error: 'Checkout is temporarily unavailable.' });
+    if (request.headers.origin !== settings.origin) return response.status(403).json({ error: 'Open the storefront on its payment domain.' });
     client ||= createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
     const forwarded = request.headers['x-vercel-forwarded-for'] || request.headers['x-forwarded-for'] || request.socket?.remoteAddress || '';
     const ip = String(forwarded).split(',')[0].trim();

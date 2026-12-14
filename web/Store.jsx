@@ -9,7 +9,7 @@ import './store.css';
 
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
-const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
+const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', city: '', consentGiven: false };
 const links = [['delivery-returns', 'Delivery & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'tee', 'LBN-001': 'tank', 'LBN-004': 'kits', board: 'kits' };
 const productsById = new Map(products.map(product => [product.id, product]));
@@ -271,7 +271,7 @@ export default function Store() {
 
   function open(next, event, product) {
     if (next === key) return;
-    if (next === 'checkout' && receipt) {
+    if (next === 'checkout' && receipt && receipt.order.paymentMethod !== 'payhere') {
       clearReceipt();
       setReceipt(null);
     }
@@ -288,9 +288,11 @@ export default function Store() {
   function close() {
     if (busyRef.current) return;
     if (confirmed) {
-      clearReceipt();
-      setReceipt(null);
-      history.replaceState(null, '', '#kits');
+      if (receipt.order.paymentMethod !== 'payhere') {
+        clearReceipt();
+        setReceipt(null);
+      }
+      history.replaceState(null, '', location.pathname + '#kits');
       setKey('kits');
       return;
     }
@@ -325,8 +327,8 @@ export default function Store() {
 
   function confirmOrder(order, request) {
     try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
-    saveReceipt(order);
-    setReceipt({ order });
+    saveReceipt(order, request.id);
+    setReceipt({ order, accessToken: request.id });
     setDraft(emptyDraft);
     history.replaceState(history.state, '', '#order-confirmed');
     setKey('order-confirmed');

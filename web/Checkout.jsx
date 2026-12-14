@@ -41,7 +41,8 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       customerName: fields.get('customerName').replace(/[\r\n]/g, '').trim(),
       phone: fields.get('phone').replace(/[\r\n]/g, '').trim(),
       email: fields.get('email').replace(/[\r\n]/g, '').trim(),
-      residentialAddress: fields.get('residentialAddress').trim()
+      residentialAddress: fields.get('residentialAddress').trim(),
+      city: fields.get('city').trim()
     };
     inFlight.current = true;
     setSubmitting(true);
@@ -86,7 +87,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     <h1 id="title">checkout</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
-      <p>after you reserve, we’ll text you the bank transfer details. use your order code as the reference and reply with your payment receipt.</p>
+      <p>this staging checkout uses PayHere’s sandbox for simulated payments in LKR.</p>
       <p>we’ll let you know when your kit is ready and which lightning space to collect it from.</p>
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
@@ -102,6 +103,8 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
         <label htmlFor="residential-address">residential address</label>
         <textarea id="residential-address" name="residentialAddress" value={draft.residentialAddress} onChange={change} autoComplete="street-address"
           required minLength={5} maxLength={500} rows={3} />
+        <label htmlFor="customer-city">city</label>
+        <input id="customer-city" name="city" value={draft.city} onChange={change} autoComplete="address-level2" required minLength={2} maxLength={80} />
         <div hidden aria-hidden="true">
           <label htmlFor="company">company</label>
           <input id="company" name="company" tabIndex={-1} autoComplete="off" />
@@ -110,7 +113,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
           <input id="order-consent" name="consentGiven" type="checkbox" checked={consent}
             onChange={change} required />
           <div>
-            <label htmlFor="order-consent">i consent to lightning collecting and saving my personal details (name, phone number, email, and residential address) to process and fulfill this order.</label>
+            <label htmlFor="order-consent">i consent to lightning collecting and saving my personal details (name, phone number, email, address, and city) and sharing the details needed by PayHere to process and fulfill this order.</label>
             {' '}<a href="/info/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
           </div>
         </div>
@@ -168,13 +171,112 @@ function CopyButton({ value, label, copied }) {
   </div>;
 }
 
-export function OrderConfirmed({ order, close }) {
+function submitPayHere(form) {
+  if (form.action !== 'https://sandbox.payhere.lk/pay/checkout') {
+    throw new Error('Payment could not be opened. Please contact Lightning.');
+  }
+  const redirect = document.createElement('form');
+  redirect.method = 'POST';
+  redirect.action = form.action;
+  for (const [name, value] of Object.entries(form.fields)) {
+    const field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = name;
+    field.value = value;
+    redirect.append(field);
+  }
+  document.body.append(redirect);
+  redirect.submit();
+  redirect.remove();
+}
+
+const paymentMessages = {
+  paid: 'payment confirmed. we’ll message you when your kit is ready for collection.',
+  failed: 'PayHere reported an unsuccessful payment. you can try again below.',
+  refunded: 'your payment has been marked refunded.',
+  charged_back: 'PayHere reported a chargeback. contact Lightning with your order code for help.',
+  pending_payment: 'your order is saved. we’ll show the result here once PayHere verifies your payment.'
+};
+
+function PayHerePayment({ order, accessToken }) {
+  const [payment, setPayment] = useState({ status: order.paymentStatus, canPay: false });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const activeRequest = useRef(false);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const controller = new AbortController();
+    let timeout;
+    let polls = 0;
+
+    async function poll() {
+      try {
+        const response = await fetch('/api/payhere', {
+          headers: { Authorization: 'Bearer ' + accessToken },
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.status) throw new Error(result?.error || 'Payment status could not be checked.');
+        setPayment(result);
+        if (result.status !== 'pending_payment' || result.canPay) setError('');
+        if (result.status === 'pending_payment' && !result.canPay && ++polls < 20) {
+          timeout = setTimeout(poll, 3000);
+        }
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(failure.message);
+      }
+    }
+
+    poll();
+    return () => { controller.abort(); clearTimeout(timeout); };
+  }, [accessToken, refresh]);
+
+  async function pay() {
+    if (activeRequest.current) return;
+    activeRequest.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/payhere', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + accessToken },
+        signal: AbortSignal.timeout(12000)
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.fields) throw new Error(result?.error || 'Payment could not be opened.');
+      setPayment({ status: 'pending_payment', canPay: false });
+      submitPayHere(result);
+    } catch (failure) {
+      setError(failure.message);
+      setRefresh(value => value + 1);
+    } finally {
+      activeRequest.current = false;
+      setBusy(false);
+    }
+  }
+
+  return <div className="receipt-next">
+    <p role="status">{paymentMessages[payment.status]}</p>
+    {payment.status === 'pending_payment' && !payment.canPay && new URLSearchParams(location.search).get('payment') === 'cancelled' &&
+      <p>You returned from PayHere. Wait for the payment result before trying again, or contact Lightning with your order code.</p>}
+    {!accessToken && <p>Open the order in the browser where you checked out or contact Lightning with your order code.</p>}
+    {payment.canPay && <button type="button" className="buy" onClick={pay} disabled={busy}>
+      {busy ? 'opening PayHere…' : 'pay with PayHere'}
+    </button>}
+    {accessToken && ['pending_payment', 'failed'].includes(payment.status) &&
+      <button type="button" className="continue-link" disabled={busy} onClick={() => setRefresh(value => value + 1)}>check payment status</button>}
+    {error && <p className="checkout-error" role="alert">{error}</p>}
+  </div>;
+}
+
+export function OrderConfirmed({ order, accessToken, close }) {
   return <section className="checkout-flow final-step">
-    <h1 id="title" tabIndex={-1}>reservation saved</h1>
-    <div className="receipt-next">
+    <h1 id="title" tabIndex={-1}>{order.paymentMethod === 'payhere' ? 'order and payment' : 'reservation saved'}</h1>
+    {order.paymentMethod === 'payhere' ? <PayHerePayment order={order} accessToken={accessToken} /> : <div className="receipt-next">
       <p>payment is pending. we’ll text you the transfer details.</p>
       <p>save your order code below to use as your payment reference.</p>
-    </div>
+    </div>}
     <section className="checkout-card receipt-card" aria-label="order code">
       <h2>order code</h2>
       <p className="receipt-code">{order.orderCode.toLowerCase()}</p>
