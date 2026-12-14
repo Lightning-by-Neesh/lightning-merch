@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { paceGroups, spaces } from '../lib/spaces.js';
 
 const passStorageKey = 'bolt-space-passes';
@@ -105,6 +105,7 @@ export default function Spaces({ active }) {
   const [selected, setSelected] = useState(() => next < 0 ? spaces.length - 1 : next);
   const [showPass, setShowPass] = useState(false);
   const [passes, setPasses] = useState(readPasses);
+  const [passBooking, setPassBooking] = useState(null);
   const title = useRef();
   const swipe = useRef();
   const lastWheel = useRef(0);
@@ -113,6 +114,16 @@ export default function Spaces({ active }) {
 
   useLayoutEffect(() => {
     if (!active) setShowPass(false);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    const controller = new AbortController();
+    fetch('/api/space-passes', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) })
+      .then(async response => response.ok && (await response.json()).available === true)
+      .then(available => { if (!controller.signal.aborted) setPassBooking(available); })
+      .catch(() => { if (!controller.signal.aborted) setPassBooking(false); });
+    return () => controller.abort();
   }, [active]);
 
   function select(index) {
@@ -190,9 +201,11 @@ export default function Spaces({ active }) {
         </div>
       </div>
       <div className="space-event-actions">
-        {(!past || passes[space.id]) && <button type="button" className="space-link space-reserve" onClick={() => setShowPass(true)}>
+        {((!past && passBooking === true) || passes[space.id]) && <button type="button" className="space-link space-reserve" onClick={() => setShowPass(true)}>
           {passes[space.id] ? 'view space pass' : 'reserve spot'}
         </button>}
+        {!past && !passes[space.id] && passBooking === false &&
+          <a className="space-link space-reserve" href="/info/contact.html">ask about this space</a>}
         {past && !passes[space.id] && next >= 0 && <button type="button" className="space-link space-reserve" onClick={() => {
           select(next);
           title.current.focus({ preventScroll: true });
