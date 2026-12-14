@@ -299,14 +299,14 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 .product-zoom {
   background: #07142a;
   color: #fff;
-  padding: 70px var(--edge) 24px;
+  padding: 64px var(--edge) 24px;
+  cursor: zoom-out;
   overscroll-behavior: contain;
 }
 .product-zoom .product-zoom-button { position: fixed; top: max(12px, env(safe-area-inset-top)); right: var(--edge); }
 .product-zoom img { display: block; width: min(100%, 1050px); height: auto; margin-inline: auto; }
 @media (max-width: 680px) {
   .shop-dialog .detail { grid-template-areas: "stage" "heading" "order"; }
-  .shop-dialog .detail .media-well { height: min(66svh, 590px); }
   .shop-dialog .detail .stage { flex-direction: column; gap: 8px; }
   .shop-dialog .detail .media-frame { width: 100%; flex: none; }
   .shop-dialog .detail .gallery-tabs { flex-direction: row; }
@@ -348,5 +348,19 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
   cursor: zoom-in;
 }
 .shop-dialog .product-zoom-trigger:focus-visible { outline-offset: -3px; }
-.product-zoom-trigger .product-zoom-button { inset: auto 8px 8px auto; font-size: 14px; }
-.product-zoom-trigger:is(:hover, :focus-visible) .product-zoom-button { background: #203d73; }
+.product-zoom-indicator {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 50%;
+  background: #07142ab3;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-zoom[open] { animation: zoom-reveal .18s ease-out both; }
+  .product-zoom[open] img { animation: zoom-photo .25s ease-out both; }
+}
+@keyframes zoom-reveal { from { opacity: 0; } }
+@keyframes zoom-photo { from { scale: .96; } }

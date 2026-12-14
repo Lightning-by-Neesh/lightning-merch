@@ -98,7 +98,10 @@ function Product({ product, add, count, openCart }) {
         <div className="media-well">
           {photoVisible && <button type="button" className="product-zoom-trigger" aria-label="zoom in on product photo"
             onClick={() => zoomDialog.current.showModal()}>
-            <span className="product-zoom-button" aria-hidden="true">zoom <span>+</span></span>
+            <svg className="product-zoom-indicator" width="19" height="19" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="6" /><path d="m14.5 14.5 5 5m-12-9.5h5m-2.5-2.5v5" />
+            </svg>
           </button>}
           <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
             alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
@@ -106,7 +109,9 @@ function Product({ product, add, count, openCart }) {
         </div>
         <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
       </figure>
-      <dialog className="product-zoom" ref={zoomDialog} aria-label="enlarged product photo" onCancel={event => {
+      <dialog className="product-zoom" ref={zoomDialog} aria-label="enlarged product photo" onClick={event => {
+        if (event.target === event.currentTarget || event.target.tagName === 'IMG') event.currentTarget.close();
+      }} onCancel={event => {
         event.preventDefault();
         event.stopPropagation();
         event.currentTarget.close();
@@ -116,7 +121,7 @@ function Product({ product, add, count, openCart }) {
       </dialog>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
-          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={entry.alt}><img src={entry.src} alt="" /><span>{entry.label}</span></button>)}
+          onClick={() => showPhoto(index)} aria-pressed={photoIndex === index} aria-label={entry.alt}><img src={entry.thumbnail ?? entry.src} alt="" /><span>{entry.label}</span></button>)}
       </div>}
     </div>
     <div className="order">
@@ -158,7 +163,7 @@ function Cart({ rows, edit, close, checkout }) {
           const product = productsById.get(id);
           const label = product.name.toLowerCase() + ', ' + size.toLowerCase();
           return <li className="line" key={id + ':' + size}>
-            <img src={product.photos[0]?.src ?? product.art} alt="" />
+            <img src={product.photos[0]?.thumbnail ?? product.art} alt="" />
             <div className="line-summary">
               <div className="line-name">{product.name.toLowerCase()}</div><small>size / {size.toLowerCase()}</small>
               <small>{money(product.priceLkr * qty)}</small>
