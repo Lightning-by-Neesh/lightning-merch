@@ -86,3 +86,5 @@
   vertical-align: top;
 }
 .policy-table-scroll thead { background: var(--blue-wash); }
+
+.policy-home svg { display: block; filter: brightness(0); }

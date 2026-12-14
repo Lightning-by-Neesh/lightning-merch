@@ -728,3 +728,7 @@
     box-shadow: none;
   }
 }
+
+.bolt-brand { width: 96px; }
+.welcome-actions .bolt-pill.bolt-pill-kits { background: #b6252a; }
+.welcome-actions .bolt-pill.bolt-pill-kits:is(:hover, :focus-visible) { background: #a21f26; }
