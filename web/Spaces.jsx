@@ -171,7 +171,12 @@ export default function Spaces({ active }) {
             select(index);
             title.current.focus({ preventScroll: true });
           }}>
-          <span className="space-orbit-shape" aria-hidden="true">{event.date}</span>
+          <span className="space-orbit-shape" aria-hidden="true">
+            <span className="space-orbit-label">
+              {event.date}
+              {adjacent && <span className="space-orbit-chevron" />}
+            </span>
+          </span>
         </button>;
       })}
     </div>

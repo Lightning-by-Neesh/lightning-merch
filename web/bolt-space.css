@@ -404,6 +404,7 @@
   text-align: center;
   text-shadow: 0 2px 12px #040a1f;
   translate: -50% -50%;
+  pointer-events: none;
 }
 .space-event { animation: view-arrive .85s .1s var(--arrival) both; }
 .space-event-status, .space-event-name, .space-event-stats { margin: 0; }
@@ -445,6 +446,7 @@
 }
 .space-event-stats span + span::before { content: '·'; margin-right: 8px; color: #a0baf4; }
 .space-event-actions { min-height: 44px; margin-top: 2px; }
+.space-event-actions button { pointer-events: auto; }
 .space-reserve { color: white; font-size: 10px; letter-spacing: .15em; }
 .space-reserve::after { transform: scaleX(.8); opacity: .65; }
 .space-reserve:hover::after, .space-reserve:focus-visible::after { opacity: 1; }
@@ -502,9 +504,18 @@
   visibility: visible;
   transition-delay: 0s;
 }
-.space-orbit[data-preview="true"]:not(:disabled) { pointer-events: auto; }
-.space-orbit:not(:disabled):is(:hover, :focus-visible) { opacity: .9; }
-.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape { filter: blur(3px); }
+.space-orbit[data-preview="true"]:not(:disabled) { opacity: .92; pointer-events: auto; }
+.space-orbit:not(:disabled) .space-orbit-shape { filter: none; }
+.space-orbit:not(:disabled):is(:hover, :focus-visible) { opacity: 1; }
+.space-orbit-label { display: grid; justify-items: center; gap: 5px; white-space: nowrap; }
+.space-orbit-chevron {
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  rotate: 45deg;
+}
+[data-past="true"] .space-orbit-chevron { rotate: -135deg; }
 
 .space-pass {
   --ice: #c8d7ff;
@@ -563,6 +574,7 @@
   .space-event-date { font-size: clamp(29px, min(10vw, 9svh), 61px); }
   .space-orbit { left: calc(67% + 22% * var(--orbit-offset)); width: clamp(57px, 26vw, 140px); }
   .space-orbit[data-past="true"] { left: calc(17% + 12% * var(--orbit-offset)); width: clamp(51px, 19vw, 100px); }
+  .space-orbit[data-past="true"]:not(:disabled) .space-orbit-label { translate: 10px 0; }
   .space-orbit-shape { font-size: clamp(11px, 3.5vw, 22px); }
 }
 @media (max-width: 600px) {
