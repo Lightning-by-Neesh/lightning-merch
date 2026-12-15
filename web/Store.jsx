@@ -76,12 +76,15 @@ function CartButton({ count, onClick, compact = false }) {
   </button>;
 }
 
-function Product({ product, add, count, openCart }) {
+function Product({ product, add, cart }) {
   const [selected, select] = useState(null);
+  const [quantity, setQuantity] = useState(1);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
   const [photoFallbacks, setPhotoFallbacks] = useState([]);
   const [feedbackText, setFeedbackText] = useState('');
+  const inCart = cart.find(row => row.id === product.id && row.size === selected)?.qty ?? 0;
+  const remaining = 20 - inCart;
   const needsSize = feedbackText === 'select a size first.';
   const feedback = useRef();
   const zoomDialog = useRef();
@@ -137,20 +140,29 @@ function Product({ product, add, count, openCart }) {
       <div className="size-label">select size</div>
       <div className={needsSize ? "sizes size-required" : "sizes"} role="group" aria-label="size">
         {sizes.map(size => <button type="button" key={size}
-          aria-pressed={size === selected} onClick={() => { select(size); setFeedbackText(''); }}>{size.toLowerCase()}</button>)}
+          aria-pressed={size === selected} onClick={() => { select(size); setQuantity(1); setFeedbackText(''); }}>{size.toLowerCase()}</button>)}
       </div>
       <div className="product-actions">
+        <div className="product-quantity" role="group" aria-label="quantity to add">
+          <button type="button" aria-label="decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button>
+          <output aria-label="quantity">{quantity}</output>
+          <button type="button" aria-label="increase quantity" disabled={quantity >= remaining} onClick={() => setQuantity(value => Math.min(remaining, value + 1))}>+</button>
+        </div>
         <button type="button" className="buy" onClick={() => {
           clearTimeout(feedback.current);
           if (!selected) {
             setFeedbackText('select a size first.');
             return;
           }
-          const quantity = add(product.id, selected, 1);
-          setFeedbackText(quantity >= 20 ? 'max 20 per size in cart' : 'saved');
+          if (quantity > remaining) {
+            setFeedbackText('max 20 per size in cart');
+            return;
+          }
+          add(product.id, selected, quantity);
+          setQuantity(1);
+          setFeedbackText('saved');
           feedback.current = setTimeout(() => setFeedbackText(''), 1800);
         }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
-        <CartButton count={count} onClick={openCart} />
       </div>
       <p className="product-feedback" role="status">{feedbackText === 'saved' ? '' : feedbackText}</p>
       <SizeGuide product={product} selected={selected} />
@@ -444,9 +456,10 @@ export default function Store() {
       <div className="dialog-bar">
         {!confirmed && <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>}
         {soundControl}
+        {object && <CartButton count={count} onClick={() => open('cart')} compact />}
       </div>
       <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
-        {object && <Product key={object.id} product={object} add={changeQuantity} count={count} openCart={() => open('cart')} />}
+        {object && <Product key={object.id} product={object} add={changeQuantity} cart={cart} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
         {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
