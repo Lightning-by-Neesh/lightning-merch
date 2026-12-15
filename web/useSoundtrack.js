@@ -15,7 +15,7 @@ export default function useSoundtrack(inSite) {
 
   const play = useCallback(() => {
     if (!audio.current) {
-      const track = new Audio('/assets/doomsday-instrumental.mp3');
+      const track = new Audio('/assets/lightning-beat-v3.mp3');
       track.loop = true;
       track.volume = .35;
       audio.current = track;
