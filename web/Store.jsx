@@ -322,7 +322,7 @@ export default function Store() {
       }
       setEntryStage('open');
       startSoundtrack();
-    }, motionsOff.matches ? 650 : 2050);
+    }, 3500);
     return () => clearTimeout(timer);
   }, [entryStage, key, startSoundtrack]);
 

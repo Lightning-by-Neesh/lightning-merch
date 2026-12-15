@@ -996,11 +996,11 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
 .entry-content h1, .entry-password h1, .bolt-arrival h1 { margin: 0; }
 .lightning-space-art { display: block; width: min(78vw, 640px); height: auto; filter: url(#welcome-transparency); }
 .entry-content p { margin: 8px 0 clamp(16px, 4svh, 34px); }
-.entry-action.bolt-pill { min-width: 135px; min-height: 44px; background: linear-gradient(110deg, #d9313a, #a71924); color: white; letter-spacing: 0; }
+.entry-action.bolt-pill { border-radius: 15px; min-width: 135px; min-height: 44px; background: linear-gradient(110deg, #d9313a, #a71924); color: white; letter-spacing: 0; }
 .entry-action.bolt-pill:hover { background: #b6252a; }
 .entry-password { width: min(58vw, 300px, 60svh); }
 .entry-password h1 { font-size: clamp(23px, 5vw, 42px); letter-spacing: -.06em; margin-bottom: clamp(8px, 2.4svh, 20px); }
-.entry-password input { width: 100%; min-height: 44px; font: 500 16px var(--type); border: 1px solid white; border-radius: 12px; padding: 8px 12px; color: #102044; background: white; }
+.entry-password input { width: 100%; min-height: 44px; font: 500 16px var(--type); border: 1px solid white; border-radius: 15px; padding: 8px 12px; color: #102044; background: white; }
 .entry-password .entry-action { width: 100%; min-width: 0; }
 .entry-password p { font-size: 11px; margin: 6px 0; }
 #password-error { color: #ffe2e5; }
@@ -1009,10 +1009,10 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
 @media (prefers-reduced-motion: no-preference) {
   .bolt-arrival[data-active="true"] h1 {
     z-index: 1;
-    animation: lightning-arrival 2.05s cubic-bezier(.22, 1, .36, 1) both;
+    animation: lightning-arrival 3.5s cubic-bezier(.22, 1, .36, 1) both;
   }
   .sonic-field[data-view="arrival"] {
-    animation: lightning-pulse 2.05s cubic-bezier(.22, 1, .36, 1) both;
+    animation: lightning-pulse 3.5s cubic-bezier(.22, 1, .36, 1) both;
   }
   .bolt-arrival[data-active="true"] .arrival-wave {
     position: absolute;
@@ -1050,6 +1050,9 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
   .entry-password { width: min(51vw, 250px); }
   .entry-password h1 { font-size: clamp(23px, 6.8vw, 34px); margin-bottom: 8px; }
   .entry-password p { margin-block: 5px; }
-  .entry-password input { border-radius: 10px; }
   .bolt-arrival h1 { font-size: clamp(26px, 7.5vw, 44px); }
 }
+
+.entry-password h1 { margin-bottom: 0; }
+.entry-password #password-hint { margin: 2px 0 clamp(8px, 1.5svh, 14px); }
+.entry-password .entry-action { margin-top: 8px; }
