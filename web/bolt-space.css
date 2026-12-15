@@ -753,7 +753,9 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 
 /* Keep the active event typography proportional to its ring. */
 .spaces-timeline .space-orbit-details {
-  width: calc(var(--space-radius) * 1.58);
+  width: calc(var(--space-radius) * 1.38);
+  scale: var(--space-content-scale, 1);
+  overflow-wrap: anywhere;
   color: white;
   text-shadow: 0 1px 6px #040a1f60;
 }
@@ -766,7 +768,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 .spaces-timeline .space-event-status[data-past="true"] { color: #c8d7ff; }
 .spaces-timeline .space-event-date {
   margin: .12em 0 .04em;
-  font-size: clamp(31px, calc(var(--space-radius) * .41), 104px);
+  font-size: clamp(26px, calc(var(--space-radius) * .36), 96px);
   font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1;
@@ -787,7 +789,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
   line-height: 1.25;
 }
 .spaces-timeline .space-event-actions {
-  margin-top: clamp(4px, calc(var(--space-radius) * .11), 25px);
+  margin-top: clamp(4px, calc(var(--space-radius) * .065), 18px);
   column-gap: 10px;
 }
 .spaces-timeline .space-reserve {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { spaceHasPassed, spaceRegistrationUrl, spaces } from '../lib/spaces.js';
 
 export default function Spaces() {
@@ -10,12 +10,29 @@ export default function Spaces() {
   const index = schedule.findIndex(space => space.id === selection);
   const selected = index < 0 ? initial : index;
   const title = useRef();
+  const details = useRef();
   const swipe = useRef();
   const lastWheel = useRef(0);
   const space = schedule[selected];
   const past = next < 0 || selected < next;
 
   const registrationUrl = spaceRegistrationUrl(space, now);
+
+  useLayoutEffect(() => {
+    const panel = details.current;
+    function fitDetails() {
+      const { clientWidth: width, clientHeight: height } = panel;
+      if (!width || !height) return;
+      // Keep the corners inside the clear center, away from the moving metal edge.
+      const safeRadius = width * .58;
+      const contentRadius = Math.hypot(width, height) / 2;
+      panel.style.setProperty('--space-content-scale', Math.min(1, safeRadius / contentRadius));
+    }
+    fitDetails();
+    const observer = new ResizeObserver(fitDetails);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [space.id]);
 
   function select(index) {
     const target = Math.max(0, Math.min(schedule.length - 1, index));
@@ -73,7 +90,7 @@ export default function Spaces() {
         </span>
       ))}
     </div>
-    <div className="space-orbit-details">
+    <div className="space-orbit-details" ref={details}>
       <div aria-live="polite">
         <div className="space-event" key={space.id}>
           <p className="space-event-status" data-past={past}>
