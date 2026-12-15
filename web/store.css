@@ -401,3 +401,6 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 }
 .shop-dialog .dialog-bar .cart-bag svg { width: 29px; height: 29px; }
 .shop-dialog .dialog-bar .cart-badge { inset: -4px -5px auto auto; }
+
+.product-checkout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border: 1px solid #a9bfeb; border-radius: 9px; background: #172e51; color: #fff; }
+.product-checkout:hover { background: #294a79; }

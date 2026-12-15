@@ -76,7 +76,7 @@ function CartButton({ count, onClick, compact = false }) {
   </button>;
 }
 
-function Product({ product, add, cart }) {
+function Product({ product, add, cart, checkout }) {
   const [selected, select] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [photoIndex, showPhoto] = useState(0);
@@ -164,6 +164,7 @@ function Product({ product, add, cart }) {
           feedback.current = setTimeout(() => setFeedbackText(''), 1800);
         }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
       </div>
+      {cart.length > 0 && <button type="button" className="product-checkout" onClick={checkout}>checkout <span aria-hidden="true">→</span></button>}
       <p className="product-feedback" role="status">{feedbackText === 'saved' ? '' : feedbackText}</p>
       <SizeGuide product={product} selected={selected} />
     </div>
@@ -461,7 +462,7 @@ export default function Store() {
         {object && <CartButton count={count} onClick={() => open('cart')} compact />}
       </div>
       <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
-        {object && <Product key={object.id} product={object} add={changeQuantity} cart={cart} />}
+        {object && <Product key={object.id} product={object} add={changeQuantity} cart={cart} checkout={() => open('checkout')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
         {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
