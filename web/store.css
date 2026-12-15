@@ -404,3 +404,6 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 
 .product-checkout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border: 1px solid #a9bfeb; border-radius: 9px; background: #172e51; color: #fff; }
 .product-checkout:hover { background: #294a79; }
+
+.shop-dialog .detail .size-guide { border-top: 0; }
+.shop-dialog .detail .size-guide summary { padding-top: 12px; }
