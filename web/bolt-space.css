@@ -532,9 +532,9 @@
   visibility: visible;
   transition-delay: 0s;
 }
-.space-orbit[data-preview="true"]:not(:disabled) { pointer-events: auto; }
-.space-orbit:not(:disabled):is(:hover, :focus-visible) { opacity: .9; }
-.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape { filter: blur(3px); }
+button.space-orbit[data-preview="true"]:not(:disabled) { pointer-events: auto; }
+button.space-orbit:not(:disabled):is(:hover, :focus-visible) { opacity: .9; }
+button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape { filter: blur(3px); }
 
 .shop-page > #root > dialog #panel { animation: view-arrive .32s ease-out both; }
 .shop-page > #root > dialog #panel.detail { animation-name: panel-appear; }
@@ -732,3 +732,12 @@
 .bolt-brand { width: 96px; }
 .welcome-actions .bolt-pill.bolt-pill-kits { background: #b6252a; }
 .welcome-actions .bolt-pill.bolt-pill-kits:is(:hover, :focus-visible) { background: #a21f26; }
+
+
+.space-orbit-future[data-preview="true"] {
+  pointer-events: none;
+  opacity: max(.26, calc(.78 - .19 * var(--orbit-distance)));
+}
+@media (max-width: 760px) {
+  .space-orbit-future { left: calc(70% + 12% * var(--orbit-offset)); }
+}
