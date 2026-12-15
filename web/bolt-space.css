@@ -677,7 +677,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
   padding-inline: clamp(6px, 1.1vw, 14px);
 }
 .bolt-header .bolt-nav-link::after { inset-inline: 6px; background: #b9ceff; }
-.bolt-header :is(.cart-compact, .sound-toggle) {
+.bolt-header .sound-toggle {
   color: #fff;
   border: 1px solid #9ab3e5;
   background: #081735;
@@ -733,7 +733,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
   }
 }
 
-.bolt-brand { width: 96px; }
+.bolt-brand { width: 116px; }
 
 
 .space-orbit-future[data-preview="true"] {
@@ -742,4 +742,63 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 }
 @media (max-width: 760px) {
   .space-orbit-future { left: calc(70% + 12% * var(--orbit-offset)); }
+}
+
+
+.bolt-header .cart-compact {
+  color: #fff;
+  border: 0;
+  background: transparent;
+}
+.bolt-header .cart-compact:is(:hover, :focus-visible) { color: #c8d7ff; }
+
+/* Keep the active event typography proportional to its ring. */
+.spaces-timeline .space-orbit-details {
+  width: calc(var(--space-radius) * 1.58);
+  color: white;
+  text-shadow: 0 1px 6px #040a1f60;
+}
+.spaces-timeline .space-event-status {
+  color: #ff8b8d;
+  font-size: clamp(13px, calc(var(--space-radius) * .112), 24px);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.spaces-timeline .space-event-status[data-past="true"] { color: #c8d7ff; }
+.spaces-timeline .space-event-date {
+  margin: .12em 0 .04em;
+  font-size: clamp(31px, calc(var(--space-radius) * .41), 104px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.spaces-timeline .space-event-name {
+  font-size: clamp(13px, calc(var(--space-radius) * .122), 26px);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.spaces-timeline .space-event-stats {
+  margin-top: 3px;
+  color: #edf3ff;
+  font-size: clamp(11px, calc(var(--space-radius) * .086), 17px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.spaces-timeline .space-event-actions {
+  margin-top: clamp(4px, calc(var(--space-radius) * .11), 25px);
+  column-gap: 10px;
+}
+.spaces-timeline .space-reserve {
+  min-height: 44px;
+  font-size: clamp(11px, calc(var(--space-radius) * .097), 20px);
+  letter-spacing: normal;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.spaces-timeline .space-reserve::after { display: none; }
+@media (max-height: 480px) {
+  .spaces-timeline .space-event-actions { margin-top: 0; }
 }

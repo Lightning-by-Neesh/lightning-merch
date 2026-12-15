@@ -364,3 +364,13 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 }
 @keyframes zoom-reveal { from { opacity: 0; } }
 @keyframes zoom-photo { from { scale: .96; } }
+
+.shop-copyright {
+  color: #dce8ff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.shop-foot:has(.shop-copyright) { column-gap: 20px; row-gap: 0; }
+@media (max-width: 600px) {
+  .shop-copyright { flex-basis: 100%; text-align: center; padding-bottom: 8px; }
+}
