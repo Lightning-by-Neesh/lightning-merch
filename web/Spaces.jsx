@@ -66,6 +66,12 @@ export default function Spaces() {
           <span className="space-orbit-shape" aria-hidden="true">{event.date}</span>
         </button>;
       })}
+      {selected === schedule.length - 1 && [1, 2].map(offset => (
+        <span key={offset} className="space-orbit space-orbit-future" data-preview="true" aria-hidden="true"
+          style={{ '--orbit-offset': offset, '--orbit-distance': offset }}>
+          <span className="space-orbit-shape" />
+        </span>
+      ))}
     </div>
     <div className="space-orbit-details">
       <div aria-live="polite">
