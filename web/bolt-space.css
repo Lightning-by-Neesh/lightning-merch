@@ -802,23 +802,3 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 @media (max-height: 480px) {
   .spaces-timeline .space-event-actions { margin-top: 0; }
 }
-
-@media (max-width: 760px) and (orientation: portrait) {
-  .bolt-site {
-    --space-x: .5;
-    --space-y: .56;
-    --space-scale: .94;
-    --space-alpha: 1;
-  }
-  .space-orbit[data-preview="true"] {
-    top: calc(var(--space-center-y) - var(--space-radius) - clamp(28px, 5svh, 46px));
-    left: calc(61% + 10% * var(--orbit-distance));
-    width: clamp(44px, calc(21vw - 3vw * var(--orbit-distance)), 100px);
-  }
-  .space-orbit[data-preview="true"][data-past="true"] {
-    left: calc(39% - 10% * var(--orbit-distance));
-  }
-  .space-orbit[data-preview="true"] .space-orbit-shape {
-    filter: blur(calc(2px + 1px * var(--orbit-distance)));
-  }
-}
