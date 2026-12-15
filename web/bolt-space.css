@@ -551,7 +551,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
     --space-x: .39;
     --space-y: .57;
     --space-scale: .84;
-    --space-alpha: .86;
+    --space-alpha: 1;
   }
   .sonic-fallback { top: 45%; scale: 1.03; }
   .space-orbit-details { width: min(61vw, calc(var(--space-radius) * 1.52)); }
