@@ -58,6 +58,7 @@ function Footer({ inside = false, soundControl }) {
     <nav aria-label="shop information">
       {links.map(([slug, label]) => <a key={slug} href={'/info/' + slug + '.html'}>{label}</a>)}
     </nav>
+    <small className="shop-copyright">© 2026 Lightning</small>
     {soundControl}
   </footer>;
 }

@@ -65,7 +65,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header ref={header} className="bolt-header" inert={view === 'entry'}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
-        <svg viewBox="204 784 1557 346" width="92" height="21" aria-hidden="true">
+        <svg viewBox="204 784 1557 346" width="112" height="25" aria-hidden="true">
           <image href="/assets/lightning-header-wordmark.webp" width="2000" height="2000" />
         </svg>
       </a>
