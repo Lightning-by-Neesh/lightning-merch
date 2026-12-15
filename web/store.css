@@ -393,3 +393,11 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 .product-quantity button:disabled { opacity: .45; }
 .product-quantity output { font-variant-numeric: tabular-nums; }
 .shop-dialog .dialog-bar .cart-compact { min-width: 44px; min-height: 44px; border: 0; margin-inline-start: 6px; }
+
+.shop-dialog .dialog-bar .cart-compact {
+  color: #fff;
+  background: transparent;
+  padding-inline: 7px;
+}
+.shop-dialog .dialog-bar .cart-bag svg { width: 29px; height: 29px; }
+.shop-dialog .dialog-bar .cart-badge { inset: -4px -5px auto auto; }
