@@ -909,7 +909,7 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
   text-overflow: ellipsis;
 }
 
-.space-orbits {
+.space-orbits-visual {
   /* Leave the active ring and its interior clear of the faded previews. */
   mask-image: radial-gradient(circle at var(--space-center-x) var(--space-center-y),
     transparent calc(var(--space-radius) * .94),
@@ -967,4 +967,20 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
   color: white;
   text-decoration: underline;
   text-underline-offset: .2em;
+}
+
+
+.space-orbits-controls .space-orbit-hit { transition: none; }
+@media (max-width: 480px) {
+  .space-orbit[data-offset="-2"] {
+    left: 6%;
+    top: calc(var(--space-center-y) + 15svh);
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .space-below {
+    top: calc(var(--space-center-y) + .5 * var(--space-radius));
+    left: calc(var(--space-center-x) + 1.14 * var(--space-radius));
+    translate: none;
+  }
 }

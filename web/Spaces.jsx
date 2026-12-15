@@ -16,6 +16,16 @@ export default function Spaces() {
   const space = schedule[selected];
   const past = next < 0 || selected < next;
 
+  const orbits = schedule.map((event, index) => {
+    const offset = index - selected;
+    return { event, index, props: {
+      style: { '--orbit-offset': offset, '--orbit-distance': Math.abs(offset) },
+      'data-past': offset < 0,
+      'data-preview': offset !== 0 && offset >= -2 && offset <= 3,
+      'data-current': offset === 0,
+      'data-offset': offset
+    } };
+  });
   const registrationUrl = spaceRegistrationUrl(space, now);
   const isNext = !past && !space.tentative && selected === next;
   const metadata = [
@@ -74,27 +84,27 @@ export default function Spaces() {
       select(selected + Math.sign(event.deltaX));
     }}>
     <h1 id="spaces-title" className="sr-only" tabIndex="-1" ref={title}>spaces</h1>
-    <div className="space-orbits">
-      {schedule.map((event, index) => {
-        const offset = index - selected;
-        const distance = Math.abs(offset);
-        const adjacent = distance === 1;
-        return <button key={event.id} type="button" className="space-orbit"
-          style={{ '--orbit-offset': offset, '--orbit-distance': distance }}
-          data-past={offset < 0} data-preview={offset !== 0 && offset >= -2 && offset <= 3} data-current={offset === 0}
-          disabled={!adjacent} aria-hidden={!adjacent} aria-label={event.name + ' on ' + event.date}
-          onClick={() => {
-            select(index);
-            title.current.focus({ preventScroll: true });
-          }}>
-          <span className="space-orbit-shape" aria-hidden="true">{event.date}</span>
-        </button>;
-      })}
+    <div className="space-orbits space-orbits-visual" aria-hidden="true">
+      {orbits.map(({ event, props }) => (
+        <span key={event.id} className="space-orbit" {...props}>
+          <span className="space-orbit-shape">{event.date}</span>
+        </span>
+      ))}
       {selected === schedule.length - 1 && [1, 2].map(offset => (
         <span key={offset} className="space-orbit space-orbit-future" data-preview="true" aria-hidden="true"
           style={{ '--orbit-offset': offset, '--orbit-distance': offset }}>
           <span className="space-orbit-shape" />
         </span>
+      ))}
+    </div>
+    <div className="space-orbits space-orbits-controls">
+      {orbits.filter(({ props }) => props['data-preview']).map(({ event, index, props }) => (
+        <button key={event.id} type="button" className="space-orbit space-orbit-hit" {...props}
+          aria-label={event.name + ' on ' + event.date}
+          onClick={() => {
+            select(index);
+            title.current.focus({ preventScroll: true });
+          }} />
       ))}
     </div>
     <div className="space-orbit-details" ref={details}>
