@@ -95,7 +95,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
           <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-welcome.png" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Bolt Space">
             {link('spaces', 'spaces', 'bolt-pill')}
-            {link('kits', 'kits', 'bolt-pill bolt-pill-kits')}
+            {link('kits', 'kits', 'bolt-pill')}
           </nav>
         </div>
       </section>
