@@ -121,7 +121,7 @@ function ringPose(view, compact, spacePose) {
   if (view === 'community') return [.5, .5, .88, 0, .4];
   if (view === 'kits') return [.5, .5, 1.35, 0, 0];
   if (view === 'entry') return [.5, .5, .98, 1, 0];
-  if (view === 'password') return [.5, .5, .78, 1, 0];
+  if (view === 'password') return [.5, .5, compact ? .9 : .78, 1, 0];
   if (view === 'arrival') return [.5, .5, 1.19, 1, 0];
   if (view === 'about') return [.5, .49, compact ? 1.36 : 1.44, .92, .65];
   return compact ? [.5, .45, 1.07, 1, 0] : [.5, .5, 1.04, 1, 0];
