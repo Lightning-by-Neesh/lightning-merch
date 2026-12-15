@@ -17,6 +17,13 @@ export default function Spaces() {
   const past = next < 0 || selected < next;
 
   const registrationUrl = spaceRegistrationUrl(space, now);
+  const isNext = !past && !space.tentative && selected === next;
+  const metadata = [
+    [space.distance, 'M13 2 4 14h7l-1 8 9-12h-7z'],
+    [space.time, 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
+    [space.location, 'M12 21S5 14 5 9a7 7 0 0 1 14 0c0 5-7 12-7 12Zm2.5-12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z'],
+    [space.category]
+  ].filter(([value]) => value);
 
   useLayoutEffect(() => {
     const panel = details.current;
@@ -93,28 +100,32 @@ export default function Spaces() {
     <div className="space-orbit-details" ref={details}>
       <div aria-live="polite">
         <div className="space-event" key={space.id}>
-          <p className="space-event-status" data-past={past}>
+          <p className="space-event-status" data-past={past} data-next={isNext}>
             {past ? 'past space' : space.tentative ? 'tentative' : selected === next ? 'next space' : 'upcoming'}
           </p>
           <time className="space-event-date" dateTime={space.startsAt}>{space.date}</time>
           <h2 className="space-event-name">{space.name}</h2>
-          <p className="space-event-stats">
-            {[space.category, space.distance, space.time, space.location, space.note].filter(Boolean).map(detail => <span key={detail}>{detail}</span>)}
-          </p>
+          {metadata.length > 0 && <ul className="space-event-stats">
+            {metadata.map(([value, icon]) => <li key={value}>
+              {icon && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={icon} /></svg>}
+              {value}
+            </li>)}
+          </ul>}
+          {space.note && <p className="space-event-note">{space.note}</p>}
         </div>
       </div>
       <div className="space-event-actions">
-        {registrationUrl && <a className="space-link space-reserve" href={registrationUrl}>register</a>}
+        {registrationUrl && <a className="space-link space-reserve space-reserve-primary" href={registrationUrl}>register</a>}
         {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>
           {space.category === 'Archive feature' ? 'read the feature' : space.category ? 'read about this event' : 'read about this run'}
         </a>}
-        {past && next >= 0 && <button type="button" className="space-link space-reserve" onClick={() => {
-          select(next);
-          title.current.focus({ preventScroll: true });
-        }}>back to next space</button>}
         {((!past && !registrationUrl) || next < 0) &&
           <a className="space-link space-reserve" href="https://www.instagram.com/lightningbyneesh/">follow for the next run</a>}
       </div>
     </div>
+    {past && next >= 0 && <button type="button" className="space-link space-return" onClick={() => {
+      select(next);
+      title.current.focus({ preventScroll: true });
+    }}>back to next space</button>}
   </div>;
 }

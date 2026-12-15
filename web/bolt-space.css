@@ -803,3 +803,48 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 @media (max-height: 480px) {
   .spaces-timeline .space-event-actions { margin-top: 0; }
 }
+
+
+.spaces-timeline .space-event-status[data-next="true"] {
+  display: inline-block;
+  padding: .35em 1em;
+  border-radius: 99px;
+  background: #b6252a;
+  color: #fff;
+}
+.spaces-timeline .space-event-date { font-weight: 800; margin-block: .14em .1em; }
+.spaces-timeline .space-event-name { font-weight: 600; line-height: 1.24; }
+.spaces-timeline .space-event-stats { list-style: none; padding: 0; margin-top: 6px; }
+.space-event-stats li { max-width: 100%; }
+.space-event-stats svg { width: 1em; height: 1em; margin-inline-end: .35em; vertical-align: -.12em; }
+.space-event-note {
+  margin: 5px 0 0;
+  color: #dce6ff;
+  font-size: clamp(11px, calc(var(--space-radius) * .08), 16px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.spaces-timeline .space-reserve {
+  justify-content: center;
+  max-width: 100%;
+  padding: 6px .9em;
+  border: 1px solid #ffffffb3;
+  border-radius: 99px;
+  text-decoration: none;
+}
+.spaces-timeline .space-reserve:hover { background: #ffffff1f; }
+.spaces-timeline .space-reserve-primary { background: #b6252a; border-color: #b6252a; }
+.spaces-timeline .space-reserve-primary:hover { background: #c33338; }
+.space-return {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--space-center-y) + 1.1 * var(--space-radius));
+  left: var(--space-center-x);
+  translate: -50% 0;
+  color: white;
+  font-size: 12px;
+  letter-spacing: normal;
+  white-space: nowrap;
+  text-decoration: underline;
+}
+.space-return::after { display: none; }
