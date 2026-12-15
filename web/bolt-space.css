@@ -915,3 +915,36 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
     transparent calc(var(--space-radius) * .94),
     #000 calc(var(--space-radius) * 1.12));
 }
+
+.space-more summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  background: #142e68;
+  border-color: #b4c6ef;
+  color: #fff;
+}
+.space-more summary::after {
+  content: "";
+  width: .42em;
+  height: .42em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  translate: 0 -.12em;
+}
+.space-more[open] summary { background: #294a86; }
+.space-more[open] summary::after { rotate: 225deg; translate: 0 .12em; }
+.space-more summary:hover { background: #294a86; }
+
+.space-orbit[data-past="true"][data-preview="true"] {
+  opacity: max(.45, calc(.96 - .12 * var(--orbit-distance)));
+}
+.space-orbit[data-past="true"][data-preview="true"] .space-orbit-shape {
+  background: radial-gradient(circle at 30% 24%, #a6bcff 0%, #436bc7 43%, #142a66 78%);
+  filter: blur(calc(2px + 1.5px * var(--orbit-distance)));
+}
+button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :focus-visible) .space-orbit-shape {
+  filter: blur(2px);
+}
