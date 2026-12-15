@@ -1026,10 +1026,10 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
   }
 }
 @keyframes lightning-arrival {
-  0% { opacity: 0; transform: translateY(18px) scale(.82); filter: blur(9px); }
+  0% { opacity: 0; transform: translateY(18px) scale(.88); filter: blur(0); }
   23% { opacity: 1; transform: translateY(0) scale(1.06); filter: blur(0); }
   40%, 89% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.22); filter: blur(5px); }
+  100% { opacity: 0; transform: scale(1.08); filter: blur(0); }
 }
 @keyframes lightning-pulse {
   0% { transform: scale(.98); }
