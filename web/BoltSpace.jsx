@@ -92,7 +92,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
         <div className="welcome-content" onAnimationEnd={event => { if (event.animationName === 'entry-wordmark') setLaunching(false); }}>
-          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-welcome.png" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
+          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-welcome.webp" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Bolt Space">
             {link('spaces', 'spaces', 'bolt-pill')}
             {link('kits', 'kits', 'bolt-pill')}
