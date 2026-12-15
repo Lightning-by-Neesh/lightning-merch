@@ -306,8 +306,9 @@ export default function Store() {
     </svg>
   </button>;
 
+  const startSoundtrack = soundtrack.enter;
+
   function beginEntry() {
-    soundtrack.enter();
     setEntryStage('password');
   }
 
@@ -320,9 +321,10 @@ export default function Store() {
         setKey('bolt-space');
       }
       setEntryStage('open');
-    }, motionsOff.matches ? 650 : 1650);
+      startSoundtrack();
+    }, motionsOff.matches ? 650 : 2050);
     return () => clearTimeout(timer);
-  }, [entryStage, key]);
+  }, [entryStage, key, startSoundtrack]);
 
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -430,7 +432,7 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace beginEntry={beginEntry} unlock={() => setEntryStage('arrival')} view={view} navigate={navigate} footer={<Footer />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
+    <BoltSpace beginEntry={beginEntry} prepareSound={soundtrack.prepare} unlock={() => setEntryStage('arrival')} view={view} navigate={navigate} footer={<Footer />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
       cartControl={<CartButton count={count} onClick={() => open('cart')} compact />}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />

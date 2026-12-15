@@ -7,7 +7,7 @@ import './bolt-space.css';
 
 const navigation = ['spaces', 'kits', 'about'];
 
-export default function BoltSpace({ view, navigate, beginEntry, unlock, children, footer, kitPalette, cartControl, soundControl }) {
+export default function BoltSpace({ view, navigate, beginEntry, prepareSound, unlock, children, footer, kitPalette, cartControl, soundControl }) {
   const main = useRef();
   const passwordField = useRef();
   const passwordTitle = useRef();
@@ -24,6 +24,7 @@ export default function BoltSpace({ view, navigate, beginEntry, unlock, children
   async function submitPassword(event) {
     event.preventDefault();
     if (checkingPassword) return;
+    prepareSound();
     setCheckingPassword(true);
     setEntryError('');
     try {
@@ -98,9 +99,7 @@ export default function BoltSpace({ view, navigate, beginEntry, unlock, children
     {!atGate && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header ref={header} className="bolt-header" inert={atGate}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
-        <svg viewBox="204 784 1557 346" width="112" height="25" aria-hidden="true">
-          <image href="/assets/lightning-header-wordmark.webp" width="2000" height="2000" />
-        </svg>
+        <img src="/assets/lightning-header-bolt.webp" width="25" height="42" alt="" />
       </a>
       <nav className="bolt-nav" aria-label="primary">
         {view === 'kits' && cartControl}
@@ -136,6 +135,7 @@ export default function BoltSpace({ view, navigate, beginEntry, unlock, children
         </form>
       </section>
       <section className="bolt-layer bolt-entry bolt-arrival" data-active={view === 'arrival'} inert={view !== 'arrival'} aria-labelledby="arrival-title">
+        <div className="arrival-wave" aria-hidden="true" />
         <h1 id="arrival-title" ref={arrivalTitle} tabIndex="-1">in huh let’s go !!</h1>
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
