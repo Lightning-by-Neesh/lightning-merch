@@ -99,6 +99,23 @@ function Product({ product, add, cart, checkout }) {
     else setFailedPhotos(previous => [...previous, photoIndex]);
   }
 
+  function addSelection() {
+    clearTimeout(feedback.current);
+    if (!selected) {
+      setFeedbackText('select a size first.');
+      return false;
+    }
+    if (quantity > remaining) {
+      setFeedbackText('max 20 per size in cart');
+      return false;
+    }
+    add(product.id, selected, quantity);
+    setQuantity(1);
+    setFeedbackText('saved');
+    feedback.current = setTimeout(() => setFeedbackText(''), 1800);
+    return true;
+  }
+
   return <>
     <div className="info">
       <h1 id="title">{product.name.toLowerCase()}</h1>
@@ -148,23 +165,11 @@ function Product({ product, add, cart, checkout }) {
           <output aria-label="quantity">{quantity}</output>
           <button type="button" aria-label="increase quantity" disabled={quantity >= remaining} onClick={() => setQuantity(value => Math.min(remaining, value + 1))}>+</button>
         </div>
-        <button type="button" className="buy" onClick={() => {
-          clearTimeout(feedback.current);
-          if (!selected) {
-            setFeedbackText('select a size first.');
-            return;
-          }
-          if (quantity > remaining) {
-            setFeedbackText('max 20 per size in cart');
-            return;
-          }
-          add(product.id, selected, quantity);
-          setQuantity(1);
-          setFeedbackText('saved');
-          feedback.current = setTimeout(() => setFeedbackText(''), 1800);
-        }}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
+        <button type="button" className="buy" onClick={addSelection}>{feedbackText === 'saved' ? feedbackText : 'add to cart'}</button>
       </div>
-      {cart.length > 0 && <button type="button" className="product-checkout" onClick={checkout}>checkout <span aria-hidden="true">→</span></button>}
+      <button type="button" className="product-checkout" onClick={() => {
+        if (cart.length > 0 || addSelection()) checkout();
+      }}>checkout <span aria-hidden="true">→</span></button>
       <p className="product-feedback" role="status">{feedbackText === 'saved' ? '' : feedbackText}</p>
       <SizeGuide product={product} selected={selected} />
     </div>

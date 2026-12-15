@@ -88,13 +88,6 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
         navigate(event, inside ? 'bolt-space' : 'entry');
       }
     }}>
-    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
-      <defs>
-        <filter id="welcome-transparency" colorInterpolationFilters="sRGB">
-          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 1.5 1.5 0 0" />
-        </filter>
-      </defs>
-    </svg>
     <SonicRing view={view} />
     {!atGate && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
     <header ref={header} className="bolt-header" inert={atGate}>
@@ -120,7 +113,7 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
     <main className="bolt-main" id="main-content" ref={main}>
       <section className="bolt-layer bolt-entry" data-active={view === 'entry'} inert={view !== 'entry'} aria-labelledby="entry-title">
         <div className="entry-content">
-          <h1 id="entry-title" tabIndex="-1"><img className="lightning-space-art" src="/assets/lightning-space-welcome.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
+          <h1 id="entry-title" tabIndex="-1"><img className="lightning-space-art" src="/assets/lightning-space-welcome-transparent.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
           <p>treat it w respect</p>
           <button type="button" className="bolt-pill entry-action" onClick={beginEntry}>enter</button>
         </div>
@@ -140,7 +133,7 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
         <div className="welcome-content" onAnimationEnd={event => { if (event.animationName === 'entry-wordmark') setLaunching(false); }}>
-          <h1 id="welcome" tabIndex="-1"><img src="/assets/lightning-space-welcome.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
+          <h1 id="welcome" tabIndex="-1"><img src="/assets/lightning-space-welcome-transparent.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
           <nav className="welcome-actions" aria-label="explore Lightning Space">
             {link('spaces', 'spaces', 'bolt-pill')}
             {link('kits', 'kits', 'bolt-pill')}

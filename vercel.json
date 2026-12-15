@@ -60,16 +60,22 @@
     {
       "source": "/admin",
       "destination": "/admin/index.html"
-    },
-    {
-      "source": "/preview/",
-      "destination": "/preview/index.html"
     }
   ],
   "redirects": [
     {
       "source": "/preview",
-      "destination": "/preview/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/preview/index.html",
+      "destination": "/",
       "permanent": false
     }
   ]
