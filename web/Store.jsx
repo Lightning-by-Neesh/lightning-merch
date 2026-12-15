@@ -208,7 +208,7 @@ function Cart({ rows, edit, close, checkout }) {
       <aside className="cart-summary">
         <h2>order summary</h2>
         <p className="cart-total"><span>subtotal</span><strong>{money(total)}</strong></p>
-        <p>pickup only at Lightning points. we’ll message you with the location and time.</p>
+        <p>pickup only at lightning spaces. we’ll message you with the location and time.</p>
         <button type="button" className="buy" onClick={checkout}>checkout</button>
         <button type="button" className="continue-link" onClick={close}>keep browsing</button>
       </aside>

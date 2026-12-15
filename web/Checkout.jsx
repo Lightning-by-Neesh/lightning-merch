@@ -87,7 +87,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
       <p>after you reserve, we’ll text you the bank transfer details. use your order code as the reference and reply with your payment receipt.</p>
-      <p>pickup only at Lightning points. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
+      <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
     <form className="checkout-card checkout-form" onSubmit={submit}>
@@ -181,7 +181,7 @@ export function OrderConfirmed({ order, close }) {
       <CopyButton value={order.orderCode} label="copy code" copied="order code copied." />
     </section>
     <Review items={order.items} total={order.totalLkr} />
-    <p><strong>pickup only at Lightning points.</strong> wait for a message confirming the location and time, then bring your order code.</p>
+    <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>
     <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
   </section>;
 }
