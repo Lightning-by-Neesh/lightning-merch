@@ -374,3 +374,22 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
 @media (max-width: 600px) {
   .shop-copyright { flex-basis: 100%; text-align: center; padding-bottom: 8px; }
 }
+
+.shop-dialog .product-actions {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.product-quantity {
+  display: grid;
+  grid-template-columns: 44px minmax(26px, auto) 44px;
+  align-items: center;
+  justify-items: center;
+  border: 1px solid #8199bb;
+  border-radius: 9px;
+  background: #172e51;
+  color: white;
+}
+.product-quantity button { width: 44px; min-height: 44px; border-radius: inherit; }
+.product-quantity button:enabled:hover { background: #294a79; }
+.product-quantity button:disabled { opacity: .45; }
+.product-quantity output { font-variant-numeric: tabular-nums; }
+.shop-dialog .dialog-bar .cart-compact { min-width: 44px; min-height: 44px; border: 0; margin-inline-start: 6px; }
