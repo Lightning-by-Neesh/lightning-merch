@@ -1055,3 +1055,37 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
 .entry-password h1 { margin-bottom: 0; }
 .entry-password #password-hint { margin: 2px 0 clamp(8px, 1.5svh, 14px); }
 .entry-password .entry-action { margin-top: 8px; }
+
+/* Contain off-screen layers and animation overshoot without clipping page content. */
+html.bolt-document {
+  background: #040a1f;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+.bolt-document body.shop-page {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+.bolt-site {
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  overflow: clip;
+}
+.bolt-main { min-width: 0; }
+.bolt-layer:not([data-active="true"]) { overflow: clip; }
+.bolt-site:is([data-view="entry"], [data-view="password"], [data-view="arrival"]) {
+  height: 100dvh;
+  min-height: 100svh;
+}
+.bolt-site:is([data-view="entry"], [data-view="password"], [data-view="arrival"]) .bolt-main {
+  min-height: 0;
+}
+.bolt-site .sonic-field { max-height: none; }
+.bolt-document .shop-dialog {
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+  max-width: 100%;
+}
