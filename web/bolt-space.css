@@ -855,17 +855,18 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 .space-return::after { display: none; }
 
 
-.space-more { position: relative; }
+.space-more { position: relative; pointer-events: auto; }
 .space-more summary {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding-inline: 16px;
-  border: 1px solid #ffffff66;
+  padding-inline: .9em;
+  border: 1px solid #ffffff80;
   border-radius: 99px;
-  background: #0d235c;
+  background: #0d235c80;
   cursor: pointer;
-  font-size: 12px;
+  font-size: clamp(11px, calc(var(--space-radius) * .097), 20px);
+  font-weight: 500;
 }
 .space-more summary::-webkit-details-marker { display: none; }
 .space-more summary:focus-visible { outline: 2px solid #c8d7ff; outline-offset: 3px; }
@@ -890,4 +891,27 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 @media (max-height: 480px) {
   .space-below { top: calc(var(--space-center-y) + var(--space-radius)); gap: 0; }
   .space-return { min-height: 36px; }
+}
+
+
+.space-more summary:hover { background: #ffffff1f; }
+.space-more[open] { z-index: 2; }
+.spaces-timeline .space-event-name,
+.spaces-timeline .space-event-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.spaces-timeline .space-event-stats li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.space-orbits {
+  /* Leave the active ring and its interior clear of the faded previews. */
+  mask-image: radial-gradient(circle at var(--space-center-x) var(--space-center-y),
+    transparent calc(var(--space-radius) * .94),
+    #000 calc(var(--space-radius) * 1.12));
 }

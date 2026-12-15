@@ -121,21 +121,21 @@ export default function Spaces() {
         </a>}
         {((!past && !registrationUrl) || next < 0) &&
           <a className="space-link space-reserve" href="https://www.instagram.com/lightningbyneesh/">follow for the next run</a>}
+        <details className="space-more" key={space.id}>
+          <summary>read more</summary>
+          <div className="space-more-copy">
+            <h3>{space.name}</h3>
+            {metadata.map(([value]) => <p key={value}>{value}</p>)}
+            {space.note && <p>{space.note}</p>}
+          </div>
+        </details>
       </div>
     </div>
-    <div className="space-below" key={space.id}>
-      <details className="space-more">
-        <summary>read more</summary>
-        <div className="space-more-copy">
-          <h3>{space.name}</h3>
-          {metadata.map(([value]) => <p key={value}>{value}</p>)}
-          {space.note && <p>{space.note}</p>}
-        </div>
-      </details>
-      {past && next >= 0 && <button type="button" className="space-link space-return" onClick={() => {
+    {past && next >= 0 && <div className="space-below">
+      <button type="button" className="space-link space-return" onClick={() => {
         select(next);
         title.current.focus({ preventScroll: true });
-      }}>back to next space</button>}
-    </div>
+      }}>back to next space</button>
+    </div>}
   </div>;
 }
