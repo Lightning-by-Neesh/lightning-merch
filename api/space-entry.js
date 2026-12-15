@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-const temporaryPasswordHash = Buffer.from('f17f6b658c4b6feb54250a4266ee642d39b6ca2e2fbc7714a6dc36ae6e6b7c9a', 'hex');
+const temporaryPasswordHash = Buffer.from('f1947f79fdfb8046150959ca09cdd05cb53672ad4c0f49a87bbc7cddf5c91293', 'hex');
 
 export default function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');

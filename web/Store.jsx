@@ -335,7 +335,7 @@ export default function Store() {
       }
       setEntryStage('open');
       startSoundtrack();
-    }, 3500);
+    }, 2500);
     return () => clearTimeout(timer);
   }, [entryStage, key, startSoundtrack]);
 
