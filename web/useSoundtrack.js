@@ -13,7 +13,7 @@ export default function useSoundtrack(inSite) {
     setEnabled(false);
   }, []);
 
-  const play = useCallback(() => {
+  const getTrack = useCallback(() => {
     if (!audio.current) {
       const track = new Audio('/assets/lightning-beat-v3.mp3');
       track.loop = true;
@@ -21,13 +21,28 @@ export default function useSoundtrack(inSite) {
       audio.current = track;
     }
 
+    return audio.current;
+  }, []);
+
+  const prepare = useCallback(() => {
+    const track = getTrack();
+    track.muted = true;
+    track.play().catch(() => {});
+  }, [getTrack]);
+
+  const play = useCallback(() => {
+    const track = getTrack();
+    if (track.muted) {
+      track.currentTime = 0;
+      track.muted = false;
+    }
     const currentAttempt = ++attempt.current;
     requested.current = true;
     setEnabled(true);
-    audio.current.play().catch(() => {
+    track.play().catch(() => {
       if (currentAttempt === attempt.current && !document.hidden) stop();
     });
-  }, [stop]);
+  }, [getTrack, stop]);
 
   function toggle() {
     if (requested.current) stop();
@@ -56,5 +71,5 @@ export default function useSoundtrack(inSite) {
     audio.current?.pause();
   }, []);
 
-  return { enter: play, toggle, enabled };
+  return { enter: play, prepare, toggle, enabled };
 }
