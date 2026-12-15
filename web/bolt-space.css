@@ -948,3 +948,23 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :focus-visible) .space-orbit-shape {
   filter: blur(2px);
 }
+
+.spaces-timeline .space-event-actions {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.spaces-timeline .space-more summary {
+  padding-inline: 10px;
+  border: 0;
+  background: transparent;
+  color: #dce8ff;
+  font-size: clamp(11px, calc(var(--space-radius) * .08), 15px);
+}
+.spaces-timeline .space-more summary:hover,
+.spaces-timeline .space-more[open] summary {
+  background: transparent;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
