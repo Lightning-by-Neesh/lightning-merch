@@ -7,8 +7,41 @@ import './bolt-space.css';
 
 const navigation = ['spaces', 'kits', 'about'];
 
-export default function BoltSpace({ view, navigate, children, footer, kitPalette, cartControl, soundControl }) {
+export default function BoltSpace({ view, navigate, beginEntry, unlock, children, footer, kitPalette, cartControl, soundControl }) {
   const main = useRef();
+  const passwordField = useRef();
+  const passwordTitle = useRef();
+  const arrivalTitle = useRef();
+  const [entryError, setEntryError] = useState('');
+  const [checkingPassword, setCheckingPassword] = useState(false);
+  const atGate = ['entry', 'password', 'arrival'].includes(view);
+
+  useEffect(() => {
+    if (view === 'password') passwordTitle.current?.focus({ preventScroll: true });
+    if (view === 'arrival') arrivalTitle.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  async function submitPassword(event) {
+    event.preventDefault();
+    if (checkingPassword) return;
+    setCheckingPassword(true);
+    setEntryError('');
+    try {
+      const response = await fetch('/api/space-entry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passwordField.current.value })
+      });
+      if (response.status === 204) {
+        passwordField.current.value = '';
+        unlock();
+      } else setEntryError(response.status === 401 ? 'that password didn’t match.' : 'couldn’t sign in. try again.');
+    } catch {
+      setEntryError('couldn’t sign in. try again.');
+    } finally {
+      setCheckingPassword(false);
+    }
+  }
   const header = useRef();
   const menuButton = useRef();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +83,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         menuButton.current?.focus();
         return;
       }
-      if (view !== 'entry' && event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+      if (!atGate && event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
         navigate(event, inside ? 'bolt-space' : 'entry');
       }
     }}>
@@ -62,8 +95,8 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
       </defs>
     </svg>
     <SonicRing view={view} />
-    {view !== 'entry' && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
-    <header ref={header} className="bolt-header" inert={view === 'entry'}>
+    {!atGate && <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); main.current.querySelector('[data-active="true"] h1')?.focus(); }}>skip to content</a>}
+    <header ref={header} className="bolt-header" inert={atGate}>
       <a href="#bolt-space" className="bolt-brand" aria-label="lightning home" onClick={event => navigate(event, 'bolt-space')}>
         <svg viewBox="204 784 1557 346" width="112" height="25" aria-hidden="true">
           <image href="/assets/lightning-header-wordmark.webp" width="2000" height="2000" />
@@ -79,7 +112,7 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
           </svg>
         </button>
         <div id="bolt-nav-links" className="bolt-nav-links" data-open={menuOpen}>
-          {link('bolt-space', 'bolt space', 'bolt-nav-link bolt-nav-inner')}
+          {link('bolt-space', 'lightning space', 'bolt-nav-link bolt-nav-inner')}
           {navigation.slice(0, 2).map(target => link(target, target, 'bolt-nav-link bolt-nav-inner'))}
           {link('about', 'about', 'bolt-nav-link')}
         </div>
@@ -87,13 +120,28 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
     </header>
     <main className="bolt-main" id="main-content" ref={main}>
       <section className="bolt-layer bolt-entry" data-active={view === 'entry'} inert={view !== 'entry'} aria-labelledby="entry-title">
-        <h1 id="entry-title" className="sr-only" tabIndex="-1">bolt space.</h1>
-        {link('bolt-space', 'enter', 'bolt-enter')}
+        <div className="entry-content">
+          <h1 id="entry-title" tabIndex="-1"><img className="lightning-space-art" src="/assets/lightning-space-welcome.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
+          <p>treat it w respect</p>
+          <button type="button" className="bolt-pill entry-action" onClick={beginEntry}>enter</button>
+        </div>
+      </section>
+      <section className="bolt-layer bolt-entry" data-active={view === 'password'} inert={view !== 'password'} aria-labelledby="password-title">
+        <form className="entry-password" onSubmit={submitPassword}>
+          <h1 id="password-title" ref={passwordTitle} tabIndex="-1"><label htmlFor="space-password">password</label></h1>
+          <input id="space-password" ref={passwordField} type="password" autoComplete="current-password" maxLength={128} required aria-describedby="password-hint password-error" />
+          <p id="password-hint">they wouldn’t know</p>
+          <button className="bolt-pill entry-action" disabled={checkingPassword}>{checkingPassword ? 'signing in…' : 'sign in'}</button>
+          <p id="password-error" role="status">{entryError}</p>
+        </form>
+      </section>
+      <section className="bolt-layer bolt-entry bolt-arrival" data-active={view === 'arrival'} inert={view !== 'arrival'} aria-labelledby="arrival-title">
+        <h1 id="arrival-title" ref={arrivalTitle} tabIndex="-1">in huh let’s go !!</h1>
       </section>
       <section className="bolt-layer bolt-welcome" data-active={view === 'bolt-space'} inert={view !== 'bolt-space'} aria-labelledby="welcome">
         <div className="welcome-content" onAnimationEnd={event => { if (event.animationName === 'entry-wordmark') setLaunching(false); }}>
-          <h1 id="welcome" tabIndex="-1"><img src="/assets/bolt-space-welcome.webp" alt="you have entered bolt space." width="1400" height="460" fetchPriority="high" /></h1>
-          <nav className="welcome-actions" aria-label="explore Bolt Space">
+          <h1 id="welcome" tabIndex="-1"><img src="/assets/lightning-space-welcome.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
+          <nav className="welcome-actions" aria-label="explore Lightning Space">
             {link('spaces', 'spaces', 'bolt-pill')}
             {link('kits', 'kits', 'bolt-pill')}
           </nav>
@@ -122,6 +170,6 @@ export default function BoltSpace({ view, navigate, children, footer, kitPalette
         </div>
       </section>
     </main>
-    {view !== 'entry' && footer}
+    {!atGate && footer}
   </div>;
 }

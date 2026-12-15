@@ -984,3 +984,39 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
     translate: none;
   }
 }
+
+.bolt-site:is([data-view="password"], [data-view="arrival"]) .bolt-header { visibility: hidden; opacity: 0; }
+.bolt-site:has(.bolt-entry[data-active="true"]) .sonic-field { background: radial-gradient(ellipse at 50% 30%, #075cff, #1248ba 60%, #08245d); }
+.sonic-field:is([data-view="entry"], [data-view="password"], [data-view="arrival"]) :is(.sonic-canvas, .sonic-fallback) { visibility: visible; }
+.sonic-field.has-webgl:is([data-view="entry"], [data-view="password"], [data-view="arrival"]) .sonic-canvas { opacity: 1; }
+.sonic-field:is([data-view="entry"], [data-view="password"], [data-view="arrival"]) .sonic-fallback { opacity: 1; top: 50%; scale: .98; }
+.sonic-field[data-view="password"] .sonic-fallback { scale: .78; }
+.sonic-field[data-view="arrival"] .sonic-fallback { scale: 1.19; }
+.entry-content, .entry-password { text-align: center; }
+.entry-content h1, .entry-password h1, .bolt-arrival h1 { margin: 0; }
+.lightning-space-art { display: block; width: min(78vw, 640px); height: auto; filter: url(#welcome-transparency); }
+.entry-content p { margin: 8px 0 clamp(16px, 4svh, 34px); }
+.entry-action.bolt-pill { min-width: 135px; min-height: 44px; background: linear-gradient(110deg, #d9313a, #a71924); color: white; letter-spacing: 0; }
+.entry-action.bolt-pill:hover { background: #b6252a; }
+.entry-password { width: min(58vw, 300px, 60svh); }
+.entry-password h1 { font-size: clamp(23px, 5vw, 42px); letter-spacing: -.06em; margin-bottom: clamp(8px, 2.4svh, 20px); }
+.entry-password input { width: 100%; min-height: 44px; font: 500 16px var(--type); border: 1px solid white; border-radius: 12px; padding: 8px 12px; color: #102044; background: white; }
+.entry-password .entry-action { width: 100%; min-width: 0; }
+.entry-password p { font-size: 11px; margin: 6px 0; }
+#password-error { color: #ffe2e5; }
+#password-error:empty { display: none; }
+.bolt-arrival h1 { font-size: clamp(28px, 8vw, 100px); font-weight: 800; letter-spacing: -.065em; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .bolt-arrival[data-active="true"] h1 { animation: lightning-arrival 1.65s cubic-bezier(.2,.7,.2,1) both; }
+  .sonic-field[data-view="arrival"] { animation: lightning-pulse 1.65s ease-out both; }
+}
+@keyframes lightning-arrival {
+  0% { opacity: 0; transform: scale(.82); }
+  22%, 70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.17); }
+}
+@keyframes lightning-pulse {
+  0%, 55% { filter: brightness(1); }
+  24% { filter: brightness(1.28); }
+  90% { filter: brightness(1.18) saturate(1.3); }
+}

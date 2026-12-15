@@ -201,6 +201,11 @@ function Cart({ rows, edit, close, checkout }) {
 export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
+  const [entryStage, setEntryStage] = useState(() => {
+    try { return sessionStorage.getItem('lightning-space-unlocked') === '1' ? 'open' : 'entry'; }
+    catch { return 'entry'; }
+  });
+  const unlocked = entryStage === 'open';
   const [theme, setTheme] = useState(null);
   const [draft, setDraft] = useState(emptyDraft);
   const [receipt, setReceipt] = useState(readReceipt);
@@ -216,8 +221,8 @@ export default function Store() {
   const object = products.find(product => product.slug === key);
   const checkout = key === 'checkout';
   const confirmed = key === 'order-confirmed' && receipt;
-  const visible = Boolean(object || key === 'cart' || checkout || confirmed);
-  const view = ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
+  const visible = unlocked && Boolean(object || key === 'cart' || checkout || confirmed);
+  const view = !unlocked ? entryStage : ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
     (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
@@ -301,11 +306,29 @@ export default function Store() {
     </svg>
   </button>;
 
+  function beginEntry() {
+    soundtrack.enter();
+    setEntryStage('password');
+  }
+
+  useEffect(() => {
+    if (entryStage !== 'arrival') return;
+    const timer = setTimeout(() => {
+      try { sessionStorage.setItem('lightning-space-unlocked', '1'); } catch { /* Storage is optional. */ }
+      if (!key) {
+        history.replaceState(null, '', '#bolt-space');
+        setKey('bolt-space');
+      }
+      setEntryStage('open');
+    }, motionsOff.matches ? 650 : 1650);
+    return () => clearTimeout(timer);
+  }, [entryStage, key]);
+
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (target === view) return;
-    if (view === 'entry' && target === 'bolt-space') soundtrack.enter();
+    if (target === 'entry') setEntryStage('entry');
     wash(null);
     const next = target === 'entry' ? '' : target;
     history.pushState(null, '', location.pathname + location.search + (next ? '#' + next : ''));
@@ -405,7 +428,7 @@ export default function Store() {
   }
 
   return <>
-    <BoltSpace view={view} navigate={navigate} footer={<Footer />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
+    <BoltSpace beginEntry={beginEntry} unlock={() => setEntryStage('arrival')} view={view} navigate={navigate} footer={<Footer />} soundControl={soundControl} kitPalette={productsById.get(theme)?.palette}
       cartControl={<CartButton count={count} onClick={() => open('cart')} compact />}>
       <div id="board" itemScope itemType="https://schema.org/OnlineStore">
         <meta itemProp="name" content="lightning kits" />
