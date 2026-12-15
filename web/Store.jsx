@@ -334,15 +334,13 @@ export default function Store() {
     if (entryStage !== 'arrival') return;
     const timer = setTimeout(() => {
       try { sessionStorage.setItem('lightning-space-unlocked', '1'); } catch { /* Storage is optional. */ }
-      if (!key) {
-        history.replaceState(null, '', '#bolt-space');
-        setKey('bolt-space');
-      }
+      history.replaceState(null, '', location.pathname + location.search + '#bolt-space');
+      setKey('bolt-space');
       setEntryStage('open');
       startSoundtrack();
     }, 2500);
     return () => clearTimeout(timer);
-  }, [entryStage, key, startSoundtrack]);
+  }, [entryStage, startSoundtrack]);
 
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
