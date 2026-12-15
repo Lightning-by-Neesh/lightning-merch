@@ -63,13 +63,17 @@
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% -50%;
-  background: conic-gradient(from 44deg, #eaf4ff, #6686cf 12%, #142858 23%, #a5bdf5 36%, var(--ring-accent) 49%, #6782bf 54%, #142858 68%, #7999e3 85%, #eaf4ff);
+  background: conic-gradient(from 44deg, #c8d7ff, #4f74d8 12%, #0b1d5c 23%, #7f9fea 36%,
+    var(--ring-accent) 49%, #3f63c4 54%, #0b1d5c 68%, #5f84e2 85%, #c8d7ff);
   mask-image: radial-gradient(circle closest-side, transparent 84%, #000 86%, #000 96%, transparent 98%);
   transition: left .6s var(--arrival), top .6s var(--arrival), scale .6s var(--arrival), opacity .45s ease,
     filter .8s var(--arrival);
   animation: ring-reflection 28s linear infinite;
 }
 @keyframes ring-reflection { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) {
+  .sonic-field .sonic-fallback { animation: none; transition: none; }
+}
 .sonic-field:not([data-view="bolt-space"], [data-view="spaces"], [data-view="about"], [data-view="community"]) :is(.sonic-canvas, .sonic-fallback) {
   visibility: hidden;
   opacity: 0;
