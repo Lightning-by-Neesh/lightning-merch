@@ -79,6 +79,7 @@ function Product({ product, add, count, openCart }) {
   const [selected, select] = useState(null);
   const [photoIndex, showPhoto] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState([]);
+  const [photoFallbacks, setPhotoFallbacks] = useState([]);
   const [feedbackText, setFeedbackText] = useState('');
   const needsSize = feedbackText === 'select a size first.';
   const feedback = useRef();
@@ -86,6 +87,13 @@ function Product({ product, add, count, openCart }) {
   useEffect(() => () => clearTimeout(feedback.current), []);
   const photo = product.photos[photoIndex];
   const photoVisible = photo && !failedPhotos.includes(photoIndex);
+  const usingFallback = photoFallbacks.includes(photoIndex);
+  const photoSource = usingFallback ? photo?.fallback : photo?.src;
+
+  function recoverPhoto() {
+    if (!usingFallback && photo.fallback) setPhotoFallbacks(previous => [...previous, photoIndex]);
+    else setFailedPhotos(previous => [...previous, photoIndex]);
+  }
 
   return <>
     <div className="info">
@@ -103,9 +111,9 @@ function Product({ product, add, count, openCart }) {
               <circle cx="10" cy="10" r="6" /><path d="m14.5 14.5 5 5m-12-9.5h5m-2.5-2.5v5" />
             </svg>
           </button>}
-          <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photo.src : product.art}
+          <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photoSource : product.art}
             alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
-            onError={photoVisible ? () => setFailedPhotos(previous => [...previous, photoIndex]) : undefined} draggable="false" />
+            onError={photoVisible ? recoverPhoto : undefined} draggable="false" />
         </div>
         <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
       </figure>
@@ -117,7 +125,7 @@ function Product({ product, add, count, openCart }) {
         event.currentTarget.close();
       }}>
         <button type="button" className="product-zoom-button" onClick={() => zoomDialog.current.close()}>close <span aria-hidden="true">×</span></button>
-        {photoVisible && <img src={photo.src} alt={photo.alt} />}
+        {photoVisible && <img src={photoSource} alt={photo.alt} />}
       </dialog>
       {product.photos.length > 1 && <div className="gallery-tabs" role="group" aria-label="product photos">
         {product.photos.map((entry, index) => !failedPhotos.includes(index) && <button type="button" key={index}
