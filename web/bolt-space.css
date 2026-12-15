@@ -1009,10 +1009,10 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
 @media (prefers-reduced-motion: no-preference) {
   .bolt-arrival[data-active="true"] h1 {
     z-index: 1;
-    animation: lightning-arrival 3.5s cubic-bezier(.22, 1, .36, 1) both;
+    animation: lightning-arrival 2.5s cubic-bezier(.22, 1, .36, 1) both;
   }
   .sonic-field[data-view="arrival"] {
-    animation: lightning-pulse 3.5s cubic-bezier(.22, 1, .36, 1) both;
+    animation: lightning-pulse 2.5s cubic-bezier(.22, 1, .36, 1) both;
   }
   .bolt-arrival[data-active="true"] .arrival-wave {
     position: absolute;
