@@ -128,8 +128,8 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
       <section className="bolt-layer bolt-entry" data-active={view === 'password'} inert={view !== 'password'} aria-labelledby="password-title">
         <form className="entry-password" onSubmit={submitPassword}>
           <h1 id="password-title" ref={passwordTitle} tabIndex="-1"><label htmlFor="space-password">password</label></h1>
+          <p id="password-hint">(they wouldn’t know)</p>
           <input id="space-password" ref={passwordField} type="password" autoComplete="current-password" maxLength={128} required aria-describedby="password-hint password-error" />
-          <p id="password-hint">they wouldn’t know</p>
           <button className="bolt-pill entry-action" disabled={checkingPassword}>{checkingPassword ? 'signing in…' : 'sign in'}</button>
           <p id="password-error" role="status">{entryError}</p>
         </form>
