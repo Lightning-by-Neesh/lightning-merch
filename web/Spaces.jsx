@@ -54,7 +54,7 @@ export default function Spaces() {
       select(selected + (event.key === 'ArrowLeft' ? -1 : 1));
     }}
     onPointerDown={event => {
-      if (event.target.closest('button, a') || !event.isPrimary) return;
+      if (event.target.closest('button, a, details') || !event.isPrimary) return;
       swipe.current = { x: event.clientX, y: event.clientY };
       event.currentTarget.setPointerCapture(event.pointerId);
     }}
@@ -123,9 +123,19 @@ export default function Spaces() {
           <a className="space-link space-reserve" href="https://www.instagram.com/lightningbyneesh/">follow for the next run</a>}
       </div>
     </div>
-    {past && next >= 0 && <button type="button" className="space-link space-return" onClick={() => {
-      select(next);
-      title.current.focus({ preventScroll: true });
-    }}>back to next space</button>}
+    <div className="space-below" key={space.id}>
+      <details className="space-more">
+        <summary>read more</summary>
+        <div className="space-more-copy">
+          <h3>{space.name}</h3>
+          {metadata.map(([value]) => <p key={value}>{value}</p>)}
+          {space.note && <p>{space.note}</p>}
+        </div>
+      </details>
+      {past && next >= 0 && <button type="button" className="space-link space-return" onClick={() => {
+        select(next);
+        title.current.focus({ preventScroll: true });
+      }}>back to next space</button>}
+    </div>
   </div>;
 }
