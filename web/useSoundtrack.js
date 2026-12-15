@@ -29,18 +29,9 @@ export default function useSoundtrack(inSite) {
     });
   }, [stop]);
 
-  function enter() {
-    try {
-      if (localStorage.getItem('bolt-music') === 'off') return;
-    } catch { /* Storage is optional. */ }
-    play();
-  }
-
   function toggle() {
-    const next = !requested.current;
-    try { localStorage.setItem('bolt-music', next ? 'on' : 'off'); } catch { /* Storage is optional. */ }
-    if (next) play();
-    else stop();
+    if (requested.current) stop();
+    else play();
   }
 
   useEffect(() => {
@@ -65,5 +56,5 @@ export default function useSoundtrack(inSite) {
     audio.current?.pause();
   }, []);
 
-  return { enter, toggle, enabled };
+  return { enter: play, toggle, enabled };
 }
