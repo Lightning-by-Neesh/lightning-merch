@@ -7,6 +7,9 @@ import useSoundtrack from './useSoundtrack.js';
 import BoltSpace from './BoltSpace.jsx';
 import './store.css';
 
+// Set true to restore the preserved welcome/password/arrival sequence.
+const entryGateEnabled = false;
+
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
 const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
@@ -220,6 +223,7 @@ export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [entryStage, setEntryStage] = useState(() => {
+    if (!entryGateEnabled) return 'open';
     try { return sessionStorage.getItem('lightning-space-unlocked') === '1' ? 'open' : 'entry'; }
     catch { return 'entry'; }
   });
@@ -241,7 +245,7 @@ export default function Store() {
   const confirmed = key === 'order-confirmed' && receipt;
   const visible = unlocked && Boolean(object || key === 'cart' || checkout || confirmed);
   const view = !unlocked ? entryStage : ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
-    (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'entry');
+    (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : entryGateEnabled ? 'entry' : 'bolt-space');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   function captureProductReturn() {
@@ -345,6 +349,7 @@ export default function Store() {
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    if (!entryGateEnabled && target === 'entry') target = 'bolt-space';
     if (target === view) return;
     if (target === 'entry') setEntryStage('entry');
     wash(null);
