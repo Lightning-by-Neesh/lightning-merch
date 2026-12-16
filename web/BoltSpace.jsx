@@ -153,7 +153,7 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
       <section className="bolt-layer bolt-about" data-active={view === 'about'} inert={view !== 'about'} aria-labelledby="about-title">
         <div className="about-content">
           <h1 id="about-title" tabIndex="-1">about us<span>.</span></h1>
-          <p className="about-lead">as the news calls us; culture shifting</p>
+          <p className="about-lead">as the news calls us; <span className="about-caps">CULTURE SHIFTING</span></p>
           <p>
             you’ve alr seen us signs of us EVERYWHERE, a run club that
             hyper-scaled to a multi-format multi-purpose multi-city third space bcs the lightning bolts here PUT

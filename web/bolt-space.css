@@ -308,6 +308,9 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+.about-content .about-lead .about-caps {
+  text-transform: uppercase;
+}
 
 #board { position: relative; width: min(100%, 1120px); }
 .receipt-return {
