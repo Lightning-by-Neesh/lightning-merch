@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { reserveRequest } from './checkout-session.js';
+import { reserveRequest, sandbox } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 export const money = value => currency.format(value).toLowerCase();
@@ -49,7 +49,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     setError('');
     try {
       const request = await reserveRequest(cart, readCart);
-      const response = await fetch('/api/orders', {
+      const response = await fetch(sandbox ? '/api/admin/sandbox' : '/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(15000),
@@ -62,7 +62,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
-      const paymentResponse = await fetch('/api/onepay', {
+      const paymentResponse = await fetch(sandbox ? '/api/admin/sandbox' : '/api/onepay', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'start', requestId: request.id })
       });
@@ -85,14 +85,14 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
 
   if (!items.length) {
     return <section className="checkout-flow">
-      <h1 id="title">checkout</h1>
+      <h1 id="title">{sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
       <p>your cart is empty.</p>
       <button type="button" className="continue-link" onClick={backToCart}>back to cart</button>
     </section>;
   }
 
   return <section className="checkout-flow">
-    <h1 id="title">checkout</h1>
+    <h1 id="title">{sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
       <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
@@ -186,7 +186,7 @@ export function OrderConfirmed({ order, close }) {
     let attempts = 0;
     async function refresh() {
       try {
-        const response = await fetch('/api/onepay', {
+        const response = await fetch(sandbox ? '/api/admin/sandbox' : '/api/onepay', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({action: 'status', requestId: order.requestId})
         });

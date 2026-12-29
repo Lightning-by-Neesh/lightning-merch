@@ -25,7 +25,7 @@ function requiredText(value, min, max, label) {
   return trimmed;
 }
 
-function validateOrder(payload) {
+export function validateOrder(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new OrderError(400, 'Enter your order details.');
   }
