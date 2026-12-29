@@ -45,5 +45,8 @@ export default async function handler(req, res) {
       status = 'paid';
     }
     return res.status(200).json(callback ? {received:true} : {status, method:order.payment_method});
-  } catch { return res.status(503).json({error:'OnePay is temporarily unavailable. Keep your order code and try again.'}); }
+  } catch (err) {
+    const diagnostic = /^Gateway response \d{3}(?:: [a-z ]+)?$/.test(err.message) ? err.message : err.name;
+    console.error('OnePay checkout', diagnostic);
+    return res.status(503).json({error:'OnePay is temporarily unavailable. Keep your order code and try again.'}); }
 }
