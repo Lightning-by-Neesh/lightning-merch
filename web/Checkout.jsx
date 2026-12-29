@@ -1,3 +1,4 @@
+import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { useEffect, useRef, useState } from 'react';
 import { reserveRequest, sandbox } from './checkout-session.js';
 
@@ -43,6 +44,10 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       email: fields.get('email').replace(/[\r\n]/g, '').trim(),
       residentialAddress: fields.get('residentialAddress').trim()
     };
+    if (!paymentPhone(buyer.phone)) {
+      setError(phoneHint);
+      return;
+    }
     inFlight.current = true;
     setSubmitting(true);
     onBusy(true);
@@ -106,7 +111,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
         <label htmlFor="customer-name">full name</label>
         <input id="customer-name" name="customerName" value={draft.customerName} onChange={change} autoComplete="name" required minLength={2} maxLength={120} />
         <label htmlFor="customer-phone">phone / whatsapp number</label>
-        <input id="customer-phone" name="phone" value={draft.phone} onChange={change} type="tel" autoComplete="tel" required minLength={7} maxLength={30} />
+        <input id="customer-phone" name="phone" value={draft.phone} onChange={change} type="tel" placeholder="077 123 4567" autoComplete="tel" required minLength={7} maxLength={30} />
         <label htmlFor="customer-email">email address</label>
         <input id="customer-email" name="email" value={draft.email} onChange={change} type="email" autoComplete="email" required maxLength={254} />
         <label htmlFor="residential-address">residential address</label>

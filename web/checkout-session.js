@@ -1,4 +1,4 @@
-export const sandbox = location.pathname === '/sandbox';
+export const sandbox = location.pathname.replace(/\/+$/, '') === '/sandbox';
 const prefix = sandbox ? 'test-' : '';
 const requestKey = prefix + 'lightning-merch-checkout-v1';
 let memoryRequest = null;

@@ -1,3 +1,4 @@
+import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { waitUntil } from '@vercel/functions';
 import { backgroundSync, syncOrderToSheet } from '../lib/sheets.js';
 import { createHmac } from 'node:crypto';
@@ -39,9 +40,7 @@ export function validateOrder(payload) {
   const customerName = requiredText(cleanLine(payload.customerName), 2, 120, 'full name');
   const phone = requiredText(cleanLine(payload.phone), 7, 30, 'phone number');
   const email = requiredText(cleanLine(payload.email), 3, 254, 'email address');
-  if (!/^[+\d ()-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) {
-    throw new OrderError(400, 'Enter a phone number containing 7 to 15 digits.');
-  }
+  if (!paymentPhone(phone)) throw new OrderError(400, phoneHint);
   if (!emailPattern.test(email)) throw new OrderError(400, 'Enter a valid email address.');
   const residentialAddress = requiredText(payload.residentialAddress, 5, 500, 'residential address');
   if (payload.consentGiven !== true) throw new OrderError(400, 'Please give your consent before placing an order.');
