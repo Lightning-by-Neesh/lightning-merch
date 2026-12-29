@@ -187,8 +187,8 @@ function CopyButton({ value, label, copied }) {
 }
 
 export function OrderConfirmed({ order, close }) {
-  const online = Boolean(order.requestId && order.paymentMethod === 'onepay');
-  const [state, setState] = useState({status: online ? 'checking' : order.paymentStatus});
+  const online = Boolean(order.requestId);
+  const [state, setState] = useState({status: online ? 'checking' : 'unverified'});
   const [check, setCheck] = useState(0);
   const [resume, setResume] = useState('');
   const retry = useRef(false);
@@ -208,6 +208,8 @@ export function OrderConfirmed({ order, close }) {
         if (!response.ok) throw Error();
         const result = await response.json();
         if (!active) return;
+        if (result.orderCode !== order.orderCode || !Array.isArray(result.items) ||
+            !Number.isSafeInteger(result.totalLkr) || result.totalLkr <= 0) throw Error();
         setMessage('');
         setState(result);
         const key = 'payment-' + order.requestId;
@@ -230,20 +232,20 @@ export function OrderConfirmed({ order, close }) {
     }
     refresh();
     return () => { active = false; clearTimeout(timer); };
-  }, [order.requestId, online, check]);
+  }, [order.requestId, order.orderCode, online, check]);
   function verify(continuePayment) {
     retry.current = continuePayment;
     setMessage('');
     setState({status: 'checking'});
     setCheck(value => value + 1);
   }
-  const paid = state.status === 'paid';
+  const paid = state.status === 'paid' && !state.cancelled;
   const pending = state.status === 'pending_payment' && !state.cancelled;
   return <section className="checkout-flow final-step">
     <h1 id="title" tabIndex={-1}>{paid ? 'payment received' : pending ? 'payment pending' : 'order status'}</h1>
     <div className="receipt-next" aria-live="polite">
       {message ? <p role="alert">{message}</p> : <p>{paid ? 'your tank order is confirmed.' :
-        state.cancelled ? 'this order was cancelled.' :
+        state.cancelled ? 'this order was cancelled. contact lightning if you paid.' :
         state.status === 'checking' ? 'checking your payment…' :
         pending ? 'if you already paid, check the status before trying again.' : 'payment ' + state.status + '.'}</p>}
       {online && (pending || message) && <>
@@ -258,7 +260,7 @@ export function OrderConfirmed({ order, close }) {
       <p className="receipt-code">{order.orderCode.toLowerCase()}</p>
       <CopyButton value={order.orderCode} label="copy code" copied="order code copied." />
     </section>
-    <Review items={order.items} total={order.totalLkr} />
+    <Review items={state.items ?? order.items} total={state.totalLkr ?? order.totalLkr} />
     {sandbox ? <p>sandbox · no real payment or pickup. <a href="/admin/sandbox">check test orders</a></p> :
       paid && <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
     <button type="button" className="continue-link" onClick={close}>← keep browsing</button>

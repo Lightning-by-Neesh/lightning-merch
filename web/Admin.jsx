@@ -92,18 +92,20 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
     {order.payment_reference && <p>Payment reference {order.payment_reference}</p>}
     {order.updated_by && <p>Last updated {date(order.updated_at)} · {order.updated_by}</p>}
     {sandbox ? null : !edit ? <>
-      <div className="outreach-actions">
+      {order.payment_method !== 'onepay' && <div className="outreach-actions">
         <CopyBankText order={order} disabled={!needsWhatsApp(order) || saving} />
         <button type="button" disabled={!needsWhatsApp(order) || saving || editing} onClick={() => markOutreach(order, true)}>
           {outreachId === order.id ? 'Marking…' : 'Mark WA sent'}
         </button>
-      </div>
+      </div>}
       <button type="button" className="secondary" disabled={saving} onClick={() => start(order)}>Edit order</button>
     </> :
       <form className="edit-form" onSubmit={save}><fieldset disabled={saving}>
         <div className="fields">{[['payment_status', payments], ['fulfillment_status', fulfillments]].map(([key, values]) =>
           <label key={key}>{label(key)}<select disabled={key === 'payment_status' && order.payment_method === 'onepay'} value={draft[key]} onChange={event => change(key, event.target.value)}>
-            {values.map(value => <option key={value} value={value}>{label(value)}</option>)}
+            {values.map(value => <option key={value} value={value}
+              disabled={key === 'fulfillment_status' && draft.payment_status !== 'paid' && ['packed', 'dispatched'].includes(value)}>
+              {label(value)}</option>)}
           </select></label>)}</div>
         <label>Payment reference<input disabled={order.payment_method === 'onepay'} value={draft.payment_reference} maxLength={120} onChange={event => change('payment_reference', event.target.value)} /></label>
         <label className="unlock"><input type="checkbox" checked={edit.unlocked} onChange={event => change('unlocked', event.target.checked)} /> Unlock contact/address</label>

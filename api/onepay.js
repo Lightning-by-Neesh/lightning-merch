@@ -9,9 +9,10 @@ const txId = /^[a-zA-Z0-9_-]{6,120}$/;
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) return res.status(415).end();
   const body = req.body || {};
   const callback = typeof body.transaction_id === 'string';
-  if (callback ? !txId.test(body.transaction_id) : !receiptId.test(body.requestId || '') ||
+  if (callback ? !txId.test(body.transaction_id) : typeof body.requestId !== 'string' || !receiptId.test(body.requestId) ||
       !['start', 'status'].includes(body.action)) return res.status(400).end();
   try {
     const db = serviceClient();
@@ -48,7 +49,11 @@ export default async function handler(req, res) {
       if (!await update({payment_status:'paid'})) return res.status(409).end();
       status = 'paid';
     }
-    return res.status(200).json(callback ? {received:true} : {status, method:order.payment_method, cancelled:order.fulfillment_status === 'cancelled'});
+    if (callback) return res.status(200).json({received:true});
+    return res.status(200).json({
+      status, method: order.payment_method, cancelled: order.fulfillment_status === 'cancelled',
+      orderCode: order.order_code, items: order.items, totalLkr: order.total_lkr
+    });
   } catch (err) {
     const diagnostic = /^Gateway response \d{3}(?:: [a-z ]+)?$/.test(err.message) ? err.message : err.name;
     console.error('OnePay checkout', diagnostic);

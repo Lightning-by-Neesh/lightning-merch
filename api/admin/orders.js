@@ -58,10 +58,15 @@ export default async function handler(req, res) {
         update.whatsapp_sent = body.whatsapp_sent;
       }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
-      if (['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update)) {
-        const {data: existing, error} = await db.from('orders').select('payment_method').eq('order_code',body.orderCode).maybeSingle();
+      const editsPayment = ['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update);
+      const fulfilling = ['packed', 'dispatched'].includes(update.fulfillment_status);
+      if (editsPayment || fulfilling) {
+        const {data: existing, error} = await db.from('orders').select('payment_method,payment_status').eq('order_code',body.orderCode).maybeSingle();
         if (error) throw error;
-        if (existing?.payment_method === 'onepay') return res.status(409).json({error:'OnePay manages this payment.'});
+        if (fulfilling && (update.payment_status ?? existing?.payment_status) !== 'paid') {
+          return res.status(409).json({error: 'Confirm payment before packing or dispatching this order.'});
+        }
+        if (editsPayment && existing?.payment_method === 'onepay') return res.status(409).json({error:'OnePay manages this payment.'});
       }
       const { data, error } = await db.rpc('edit_admin_order', {
         p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update

@@ -28,7 +28,10 @@ export default async function handler(req,res) {
     if (!/^[a-f0-9-]{36}$/i.test(key)) return res.status(400).end();
     const path = 'orders/' + key;
     let order = await read(path);
-    if (action === 'status' && order) return res.json({status:await reconcile(order),method:'onepay'});
+    if (action === 'status' && order) return res.json({
+      status: await reconcile(order), method: 'onepay', orderCode: order.order_code,
+      items: order.items, totalLkr: order.total_lkr
+    });
     if (action === 'start' && order) {
       if (await read('paid/' + order.payment_reference)) return res.status(409).end();
       return res.json({redirectUrl:order.redirectUrl});

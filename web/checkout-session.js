@@ -91,7 +91,8 @@ export function readReceipt() {
     const code = new URLSearchParams(location.search).get('receipt');
     const key = /^LTG-\d+$/.test(code) ? receiptKey + code : receiptKey;
     const order = JSON.parse(storage.getItem(key));
-    return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) &&
+    return order && /^LTG-\d+$/.test(order.orderCode) && Array.isArray(order.items) && order.items.length > 0 &&
+      order.items.every(item => typeof item?.name === 'string' && typeof item.size === 'string' && Number.isSafeInteger(item.quantity) && Number.isSafeInteger(item.lineTotalLkr)) &&
       Number.isSafeInteger(order.totalLkr) && order.totalLkr > 0 ? { order } : null;
   });
 }
