@@ -71,7 +71,7 @@ export default function Community({ soundControl }) {
         <div className="gallery-image" onPointerDown={event => { start.current = event.clientX; event.currentTarget.setPointerCapture(event.pointerId); }}
           onPointerCancel={() => { start.current = null; }}
           onPointerUp={event => { const dx = event.clientX - start.current; if (start.current !== null && Math.abs(dx) > 45) move(dx < 0 ? 1 : -1); start.current = null; }}>
-          <img key={selected} ref={picture} draggable="false" src={'/assets/community/' + photos[selected] + '.webp'} alt={'Community placeholder photograph ' + (selected + 1)} />
+          <img key={selected} ref={picture} draggable="false" src={'/assets/community/' + photos[selected] + '.webp'} alt={'Lightning community photograph ' + (selected + 1)} />
         </div>
         <div className="gallery-controls"><button aria-label="Previous photo" onClick={() => move(-1)}>←</button>
           <span aria-live="polite">{selected + 1} / {photos.length} · Swipe to explore</span>

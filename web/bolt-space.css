@@ -1103,3 +1103,9 @@ html.bolt-document {
 .spaces-timeline .space-orbit-shape[data-month-only="true"] {
   text-transform: none;
 }
+
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
+  .space-orbit[data-offset="-1"] { left: 6%; }
+  .space-orbit[data-offset="-2"] { left: 6%; top: calc(var(--space-center-y) + 16svh); }
+  .space-orbit[data-offset="1"] { left: 92%; }
+}
