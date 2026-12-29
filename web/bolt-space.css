@@ -359,6 +359,11 @@
   --kit-y: 62%;
   --kit-width: clamp(158px, min(34vw, 40svh), 355px);
 }
+.kit-grid > .item:only-child {
+  --kit-x: 50%;
+  --kit-y: 50%;
+  --kit-width: min(78vw, 57svh, 480px);
+}
 .kit-float {
   display: grid;
   align-items: center;
