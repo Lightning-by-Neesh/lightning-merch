@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       if (!await update({payment_status:'paid'})) return res.status(409).end();
       status = 'paid';
     }
-    return res.status(200).json(callback ? {received:true} : {status, method:order.payment_method});
+    return res.status(200).json(callback ? {received:true} : {status, method:order.payment_method, cancelled:order.fulfillment_status === 'cancelled'});
   } catch (err) {
     const diagnostic = /^Gateway response \d{3}(?:: [a-z ]+)?$/.test(err.message) ? err.message : err.name;
     console.error('OnePay checkout', diagnostic);

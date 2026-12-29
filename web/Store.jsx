@@ -270,11 +270,16 @@ export default function Store() {
     const storage = event => {
       if (event.key === cartKey || event.key === null) setCart(readCart());
     };
+    function restorePayment(event) {
+      if (event.persisted && route() === 'order-confirmed') location.reload();
+    }
+    window.addEventListener('pageshow', restorePayment);
     hashChange();
     window.addEventListener('hashchange', hashChange);
     window.addEventListener('popstate', hashChange);
     window.addEventListener('storage', storage);
     return () => {
+      window.removeEventListener('pageshow', restorePayment);
       clearTimeout(hoverTimer.current);
       finishFlight();
       window.removeEventListener('hashchange', hashChange);
@@ -377,16 +382,14 @@ export default function Store() {
   function close() {
     if (busyRef.current) return;
     if (confirmed) {
-      clearReceipt();
-      setReceipt(null);
-      history.replaceState(null, '', '#kits');
+      history.replaceState(null, '', location.pathname + '#kits');
       setKey('kits');
       return;
     }
     if (history.state?.lightning) history.back();
     else {
       captureProductReturn();
-      history.replaceState(null, '', '#kits');
+      history.replaceState(null, '', location.pathname + '#kits');
       setKey('kits');
     }
   }
@@ -409,14 +412,13 @@ export default function Store() {
     }
   }
 
-  function confirmOrder(order, request) {
-    try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
-    order = { ...order, requestId: request.id };
-    saveReceipt(order);
-    setReceipt({ order });
-    setDraft(emptyDraft);
-    history.replaceState(history.state, '', '#order-confirmed');
-    setKey('order-confirmed');
+  function redirectToPayment(order, request, url) {
+    saveReceipt({ ...order, requestId: request.id });
+    try { sessionStorage.setItem('payment-' + request.id, url); } catch { /* Optional resume link. */ }
+    // Keep checkout mounted until navigation. Back opens the matching status page.
+    history.replaceState(null, '', location.pathname + '?receipt=' + order.orderCode + '#order-confirmed');
+    finishRequest(request, readCart);
+    location.assign(url);
   }
 
   function wash(id) {
@@ -472,7 +474,7 @@ export default function Store() {
       <section id="panel" key={key} className={object ? 'detail' : key === 'cart' ? 'cart' : undefined}>
         {object && <Product key={object.id} product={object} add={changeQuantity} cart={cart} checkout={() => open('checkout')} />}
         {key === 'cart' && <Cart rows={cart} edit={changeQuantity} close={close} checkout={() => open('checkout')} />}
-        {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} confirmed={confirmOrder} backToCart={backToCart}
+        {checkout && <Checkout draft={draft} setDraft={setDraft} onBusy={value => { busyRef.current = value; setBusy(value); }} cart={cart} readCart={readCart} redirectToPayment={redirectToPayment} backToCart={backToCart}
           items={cart.map(({ id, size, qty }) => {
             const product = productsById.get(id);
             return { slug: product.slug, name: product.name, size, quantity: qty, lineTotalLkr: product.priceLkr * qty };

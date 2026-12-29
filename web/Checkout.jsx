@@ -18,7 +18,7 @@ function Review({ items, total }) {
   </section>;
 }
 
-export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy, draft, setDraft }) {
+export function Checkout({ cart, items, readCart, redirectToPayment, backToCart, onBusy, draft, setDraft }) {
   const [submitting, setSubmitting] = useState(false);
   const consent = draft.consentGiven;
   const [error, setError] = useState('');
@@ -52,6 +52,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     setSubmitting(true);
     onBusy(true);
     setError('');
+    let leaving = false;
     try {
       const request = await reserveRequest(cart, readCart);
       const response = await fetch(sandbox ? '/api/admin/sandbox' : '/api/orders', {
@@ -76,16 +77,18 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
       if (!paymentResponse.ok || !payment.redirectUrl) {
         throw new Error(payment.error || 'Payment could not start. Your cart is saved. Try again.');
       }
-      confirmed({ ...order, paymentMethod: 'onepay' }, request);
-      location.assign(payment.redirectUrl);
+      redirectToPayment({ ...order, paymentMethod: 'onepay' }, request, payment.redirectUrl);
+      leaving = true;
     } catch (failure) {
       const connectionIssue = failure instanceof TypeError || failure.name === 'TimeoutError';
       setError((connectionIssue ? 'We could not confirm your order. Try again with the same details.' :
         (failure.message || 'checkout could not be completed.')).toLowerCase());
     } finally {
-      inFlight.current = false;
-      setSubmitting(false);
-      onBusy(false);
+      if (!leaving) {
+        inFlight.current = false;
+        setSubmitting(false);
+        onBusy(false);
+      }
     }
   }
 
@@ -184,10 +187,14 @@ function CopyButton({ value, label, copied }) {
 }
 
 export function OrderConfirmed({ order, close }) {
-  const [state, setState] = useState({status: order.paymentStatus, method: order.paymentMethod});
+  const online = Boolean(order.requestId && order.paymentMethod === 'onepay');
+  const [state, setState] = useState({status: online ? 'checking' : order.paymentStatus});
+  const [check, setCheck] = useState(0);
+  const [resume, setResume] = useState('');
+  const retry = useRef(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
-    if (!order.requestId || order.paymentMethod !== 'onepay') return;
+    if (!online) return;
     let active = true;
     let timer;
     let attempts = 0;
@@ -195,6 +202,7 @@ export function OrderConfirmed({ order, close }) {
       try {
         const response = await fetch(sandbox ? '/api/admin/sandbox' : '/api/onepay', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(15000),
           body: JSON.stringify({action: 'status', requestId: order.requestId})
         });
         if (!response.ok) throw Error();
@@ -202,22 +210,48 @@ export function OrderConfirmed({ order, close }) {
         if (!active) return;
         setMessage('');
         setState(result);
-        if (result.status !== 'pending_payment') return;
+        const key = 'payment-' + order.requestId;
+        const returning = retry.current;
+        retry.current = false;
+        try {
+          if (result.status !== 'pending_payment' || result.cancelled) sessionStorage.removeItem(key);
+          const link = sessionStorage.getItem(key);
+          if (link && /^https:\/\/([a-z0-9-]+\.)*onepay\.lk\//i.test(link)) {
+            setResume(link);
+            if (returning) location.assign(link);
+          }
+        } catch { /* Verification also works without session storage. */ }
+        if (result.status !== 'pending_payment' || result.cancelled) return;
       } catch {
+        retry.current = false;
         if (active) setMessage('Could not verify payment yet. Keep your order code and refresh to check again.');
       }
       if (active && ++attempts < 5) timer = setTimeout(refresh, 5000);
     }
     refresh();
     return () => { active = false; clearTimeout(timer); };
-  }, [order.requestId, order.paymentMethod]);
+  }, [order.requestId, online, check]);
+  function verify(continuePayment) {
+    retry.current = continuePayment;
+    setMessage('');
+    setState({status: 'checking'});
+    setCheck(value => value + 1);
+  }
+  const paid = state.status === 'paid';
+  const pending = state.status === 'pending_payment' && !state.cancelled;
   return <section className="checkout-flow final-step">
-    <h1 id="title" tabIndex={-1}> {state.status === 'paid' ? 'payment received' : 'order status'}</h1>
-    <div className="receipt-next">
-      <p>{state.status === 'paid' ? 'your tank order is confirmed.' :
-        state.status === 'pending_payment' ? 'payment has not been confirmed.' : 'payment ' + state.status + '.'}</p>
-      {message && <p role="alert">{message}</p>}
-      <p>save your order code below to use as your payment reference.</p>
+    <h1 id="title" tabIndex={-1}>{paid ? 'payment received' : pending ? 'payment pending' : 'order status'}</h1>
+    <div className="receipt-next" aria-live="polite">
+      {message ? <p role="alert">{message}</p> : <p>{paid ? 'your tank order is confirmed.' :
+        state.cancelled ? 'this order was cancelled.' :
+        state.status === 'checking' ? 'checking your payment…' :
+        pending ? 'if you already paid, check the status before trying again.' : 'payment ' + state.status + '.'}</p>}
+      {online && (pending || message) && <>
+        {pending && resume && !message && <button className="buy" onClick={() => verify(true)}>resume payment</button>}
+        <button className="continue-link" onClick={() => verify(false)}>check payment status</button>
+      </>}
+      {!paid && <p>keep this order code for support.</p>}
+      {pending && !resume && <a className="continue-link" href="/info/contact.html">contact lightning</a>}
     </div>
     <section className="checkout-card receipt-card" aria-label="order code">
       <h2>order code</h2>
@@ -226,7 +260,7 @@ export function OrderConfirmed({ order, close }) {
     </section>
     <Review items={order.items} total={order.totalLkr} />
     {sandbox ? <p>sandbox · no real payment or pickup. <a href="/admin/sandbox">check test orders</a></p> :
-      <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
+      paid && <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
     <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
   </section>;
 }
