@@ -23,9 +23,9 @@ export default async function handler(req, res) {
       : query.eq('request_id', body.requestId)).maybeSingle();
     if (error) throw error;
     if (!order) return res.status(404).end();
-    const update = async changes => {
+    const update = async (changes, editor = 'OnePay') => {
       const { data, error } = await db.from('orders').update({
-        ...changes, version: order.version + 1, updated_by: 'OnePay', updated_at: new Date().toISOString()
+        ...changes, version: order.version + 1, updated_by: editor, updated_at: new Date().toISOString()
       }).eq('id', order.id).eq('version', order.version).select().maybeSingle();
       if (error) throw error;
       if (data) waitUntil(backgroundSync(syncOrderToSheet(data)));
@@ -34,11 +34,20 @@ export default async function handler(req, res) {
     if (!callback && body.action === 'start') {
       if (order.payment_status !== 'pending_payment' || order.fulfillment_status === 'cancelled' ||
           order.payment_reference || order.whatsapp_sent_at) return res.status(409).json({error:'Check your existing payment or contact Lightning with your order code.'});
-      if (order.payment_method !== 'onepay') {
-        order = await update({ payment_method: 'onepay' });
-        if (!order) return res.status(409).end();
+      // Claim even a retry before calling the gateway. Expire abandoned claims
+      // after the gateway timeout so a stopped function cannot block the order.
+      const starting = 'OnePay starting';
+      const busy = () => res.status(409).json({error: 'Checkout already in progress. Check the original tab.'});
+      if (order.updated_by === starting && Date.now() - Date.parse(order.updated_at) < 30000) return busy();
+      order = await update({ payment_method: 'onepay' }, starting);
+      if (!order) return busy();
+      let session;
+      try {
+        session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
+      } catch (error) {
+        await update({ payment_method: 'onepay' });
+        throw error;
       }
-      const session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
       if (!txId.test(session.transactionId)) throw Error('Invalid transaction');
       if (!await update({payment_method:'onepay', payment_reference:session.transactionId})) return res.status(409).end();
       return res.status(200).json({ redirectUrl:session.redirectUrl });
@@ -46,8 +55,24 @@ export default async function handler(req, res) {
     let status = order.payment_status;
     if (order.payment_method === 'onepay' && order.payment_reference && status === 'pending_payment' &&
         await verifyOnePayPayment(order, order.payment_reference, credentials)) {
-      if (!await update({payment_status:'paid'})) return res.status(409).end();
-      status = 'paid';
+      const reference = order.payment_reference;
+      // Another callback or an admin edit may commit during verification.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const saved = await update({payment_status: 'paid'});
+        if (saved) {
+          order = saved;
+          break;
+        }
+        const latest = await db.from('orders').select('*').eq('id', order.id).maybeSingle();
+        if (latest.error) throw latest.error;
+        const current = latest.data;
+        if (!current || current.payment_reference !== reference || current.payment_method !== 'onepay' ||
+            current.total_lkr !== order.total_lkr) return res.status(409).end();
+        order = current;
+        if (order.payment_status !== 'pending_payment') break;
+      }
+      status = order.payment_status;
+      if (status === 'pending_payment') return res.status(409).end();
     }
     if (callback) return res.status(200).json({received:true});
     return res.status(200).json({

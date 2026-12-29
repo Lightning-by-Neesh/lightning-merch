@@ -60,9 +60,13 @@ export default async function handler(req, res) {
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
       const editsPayment = ['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update);
       const fulfilling = ['packed', 'dispatched'].includes(update.fulfillment_status);
+      const {data: existing, error: readError} = await db.from('orders')
+        .select('payment_method,payment_status,updated_by,updated_at').eq('order_code', body.orderCode).maybeSingle();
+      if (readError) throw readError;
+      if (existing?.updated_by === 'OnePay starting' && Date.now() - Date.parse(existing.updated_at) < 30000) {
+        return res.status(409).json({error: 'Payment is starting. Refresh before editing this order.'});
+      }
       if (editsPayment || fulfilling) {
-        const {data: existing, error} = await db.from('orders').select('payment_method,payment_status').eq('order_code',body.orderCode).maybeSingle();
-        if (error) throw error;
         if (fulfilling && (update.payment_status ?? existing?.payment_status) !== 'paid') {
           return res.status(409).json({error: 'Confirm payment before packing or dispatching this order.'});
         }
