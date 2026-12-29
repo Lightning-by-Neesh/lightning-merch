@@ -78,16 +78,16 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
       {order.payment_method === 'onepay' && <span className="badge">OnePay</span>}
       {[order.payment_status, order.fulfillment_status].map(value =>
         <span className="badge" data-state={value} key={value}>{label(value)}</span>)}
-      <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
+      {!sandbox && <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
         {order.whatsapp_sent_at ? 'WA sent' : 'WA not sent'}
-      </span>
+      </span>}
     </div>
     {order.whatsapp_sent_at && <p className="outreach-meta">{date(order.whatsapp_sent_at)} · Sri Lanka time · {order.whatsapp_sent_by}</p>}
     <p>{date(order.created_at)} · Sri Lanka time</p>
     <h3>{order.customer_name}</h3>
-    <p>{order.phone} · <a href={'https://wa.me/' + phone} target="_blank" rel="noreferrer">WhatsApp</a> · <a href={'tel:+' + phone}>Call</a></p>
+    {!sandbox && <><p>{order.phone} · <a href={'https://wa.me/' + phone} target="_blank" rel="noreferrer">WhatsApp</a> · <a href={'tel:+' + phone}>Call</a></p>
     <p>{order.email}</p>
-    <p className="address">{order.residential_address}</p>
+    <p className="address">{order.residential_address}</p></>}
     <ul>{order.items.map(item => <li key={item.slug + item.size}>{itemText(item)}</li>)}</ul>
     {order.payment_reference && <p>Payment reference {order.payment_reference}</p>}
     {order.updated_by && <p>Last updated {date(order.updated_at)} · {order.updated_by}</p>}
@@ -269,7 +269,8 @@ export default function Admin() {
   if (!user) return <main className="login"><h1>{sandbox ? 'Sandbox orders · test only' : 'Lightning orders'}</h1><form onSubmit={login}><label>Email<input name="email" type="email" autoComplete="username" required /></label><label>Password<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form><p role="alert">{status}</p></main>;
   return <main>
     <header className="top"><h1>{sandbox ? 'Sandbox orders · test only' : 'Lightning orders'}</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setOrders([]); } }}>Sign out</button></header>
-    <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>
+    {sandbox && <a href="/sandbox#tank">Start a test checkout</a>}
+    <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], [sandbox ? 'Simulated payments' : 'Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>
     <label>Search orders<input type="search" placeholder="Order code, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
     <nav className="filters" aria-label="Order filters">{['All', 'Needs WA text', 'Pending Payment', 'Paid', 'New', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
     <div className="actions">{!sandbox && <><button onClick={exportCsv}>Export CSV</button><button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button></>}<button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>

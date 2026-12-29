@@ -59,6 +59,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
         })
       });
       const order = await response.json().catch(() => null);
+      if (sandbox && response.status === 401) throw Error('Sign in at /admin/sandbox in this browser, then try again.');
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
@@ -95,7 +96,8 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     <h1 id="title">{sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
-      <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
+      {sandbox ? <p>use sample details and a test card. no charge or pickup.</p> :
+        <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>}
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
     <form className="checkout-card checkout-form" onSubmit={submit}>
@@ -218,7 +220,8 @@ export function OrderConfirmed({ order, close }) {
       <CopyButton value={order.orderCode} label="copy code" copied="order code copied." />
     </section>
     <Review items={order.items} total={order.totalLkr} />
-    <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>
+    {sandbox ? <p>sandbox · no real payment or pickup. <a href="/admin/sandbox">check test orders</a></p> :
+      <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
     <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
   </section>;
 }
