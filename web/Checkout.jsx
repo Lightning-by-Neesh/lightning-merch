@@ -86,7 +86,7 @@ export function Checkout({ cart, items, readCart, confirmed, backToCart, onBusy,
     <h1 id="title">checkout</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
-      <p>after you reserve, we’ll text you the bank transfer details. use your order code as the reference and reply with your payment receipt.</p>
+      <p>reserve your tank, then pay online with OnePay or wait for bank transfer details.</p>
       <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
@@ -169,10 +169,47 @@ function CopyButton({ value, label, copied }) {
 }
 
 export function OrderConfirmed({ order, close }) {
+  const [state, setState] = useState({status: order.paymentStatus, method: order.paymentMethod});
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const storageKey = 'onepay-link-' + order.orderCode;
+  async function payment(action) {
+    const response = await fetch('/api/onepay', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action, requestId:order.requestId})});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(data.error || 'Could not check payment. Please refresh or contact Lightning.');
+    return data;
+  }
+  useEffect(() => {
+    let active = true;
+    if (order.requestId) payment('status').then(data => {
+      if (active) { setState(data); setReady(true); }
+    }).catch(err => { if (active) setMessage(err.message); });
+    return () => { active = false; };
+  }, [order.requestId]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function pay() {
+    setBusy(true);
+    try {
+      let url = state.method === 'onepay' && sessionStorage.getItem(storageKey);
+      if (!url) {
+        const data = await payment('start');
+        url = data.redirectUrl;
+        setState(current => ({...current, method:'onepay'}));
+        try { sessionStorage.setItem(storageKey, url); } catch { /* Still continue to checkout. */ }
+      }
+      const target = new URL(url);
+      if (target.protocol !== 'https:' || !/(^|\.)onepay\.lk$/.test(target.hostname)) throw Error('Invalid checkout link.');
+      location.assign(target.href);
+    } catch (err) { setMessage(err.message); setBusy(false); }
+  }
   return <section className="checkout-flow final-step">
     <h1 id="title" tabIndex={-1}>reservation saved</h1>
     <div className="receipt-next">
-      <p>payment is pending. we’ll text you the transfer details.</p>
+      <p>{state.status === 'paid' ? 'payment received.' : state.status !== 'pending_payment' ? 'payment ' + state.status + '.' :
+        state.method === 'onepay' ? 'awaiting OnePay confirmation.' : 'payment pending. pay online or wait for bank transfer details.'}</p>
+      {ready && state.status === 'pending_payment' && <button className="buy" disabled={busy} onClick={pay}>pay with OnePay</button>}
+      {message && <p role="alert">{message}</p>}
       <p>save your order code below to use as your payment reference.</p>
     </div>
     <section className="checkout-card receipt-card" aria-label="order code">

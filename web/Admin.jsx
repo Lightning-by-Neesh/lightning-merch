@@ -15,7 +15,7 @@ async function api(path, options = {}) {
 const editable = ['payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
 const date = value => new Date(value).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' });
 const digits = value => value.replace(/\D/g, '');
-const needsWhatsApp = order => order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
+const needsWhatsApp = order => order.payment_method !== 'onepay' && order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
 const itemText = item => item.quantity + 'x ' + item.name + ' (' + item.size + ')';
 
 function CopyBankText({ order, disabled }) {
@@ -70,6 +70,7 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
   return <article className={'order-card' + (edit ? ' editing' : '')}>
     <header><h2>{order.order_code}</h2><strong>{money(order.total_lkr)}</strong></header>
     <div className="badges">
+      {order.payment_method === 'onepay' && <span className="badge">OnePay</span>}
       {[order.payment_status, order.fulfillment_status].map(value =>
         <span className="badge" data-state={value} key={value}>{label(value)}</span>)}
       <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
@@ -96,10 +97,10 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
     </> :
       <form className="edit-form" onSubmit={save}><fieldset disabled={saving}>
         <div className="fields">{[['payment_status', payments], ['fulfillment_status', fulfillments]].map(([key, values]) =>
-          <label key={key}>{label(key)}<select value={draft[key]} onChange={event => change(key, event.target.value)}>
+          <label key={key}>{label(key)}<select disabled={key === 'payment_status' && order.payment_method === 'onepay'} value={draft[key]} onChange={event => change(key, event.target.value)}>
             {values.map(value => <option key={value} value={value}>{label(value)}</option>)}
           </select></label>)}</div>
-        <label>Payment reference<input value={draft.payment_reference} maxLength={120} onChange={event => change('payment_reference', event.target.value)} /></label>
+        <label>Payment reference<input disabled={order.payment_method === 'onepay'} value={draft.payment_reference} maxLength={120} onChange={event => change('payment_reference', event.target.value)} /></label>
         <label className="unlock"><input type="checkbox" checked={edit.unlocked} onChange={event => change('unlocked', event.target.checked)} /> Unlock contact/address</label>
         {edit.unlocked && <>
           <div className="fields">
@@ -253,8 +254,8 @@ export default function Admin() {
       filter === 'All' || label(order.payment_status) === filter.toLowerCase() || order.fulfillment_status === filter.toLowerCase()));
   function exportCsv() {
     if (!window.confirm("Export the filtered orders? This CSV contains customers’ personal data.")) return;
-    const rows = [['Order Code', 'Created At', 'Customer Name', 'Phone', 'Email', 'Address', 'Items', 'Total LKR', 'Payment Status', 'Payment Reference', 'Fulfillment Status', 'Consent At'],
-      ...filtered.map(order => [order.order_code, order.created_at, order.customer_name, order.phone, order.email, order.residential_address, order.items.map(item => item.quantity + 'x ' + item.name + ' (' + item.size + ')').join('; '), order.total_lkr, order.payment_status, order.payment_reference, order.fulfillment_status, order.consent_at])];
+    const rows = [['Order Code', 'Created At', 'Customer Name', 'Phone', 'Email', 'Address', 'Items', 'Total LKR', 'Payment Status', 'Payment Reference', 'Fulfillment Status', 'Consent At', 'Payment Method'],
+      ...filtered.map(order => [order.order_code, order.created_at, order.customer_name, order.phone, order.email, order.residential_address, order.items.map(item => item.quantity + 'x ' + item.name + ' (' + item.size + ')').join('; '), order.total_lkr, order.payment_status, order.payment_reference, order.fulfillment_status, order.consent_at, order.payment_method])];
     const csv = rows.map(row => row.map(value => '"' + String(safe(value)).replaceAll('"', '""') + '"').join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'lightning-orders.csv'; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

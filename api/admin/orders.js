@@ -2,7 +2,7 @@ import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
 import { syncOrderToSheet, backgroundSync } from '../../lib/sheets.js';
 import { waitUntil } from '@vercel/functions';
 
-const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by,whatsapp_sent_at,whatsapp_sent_by';
+const orderColumns = 'id,order_code,customer_name,phone,email,residential_address,consent_at,items,total_lkr,payment_method,payment_status,payment_reference,fulfillment_status,created_at,version,updated_at,updated_by,whatsapp_sent_at,whatsapp_sent_by';
 const payments = ['pending_payment', 'paid', 'failed', 'refunded'];
 const fulfillments = ['new', 'packed', 'dispatched', 'cancelled'];
 export default async function handler(req, res) {
@@ -58,6 +58,11 @@ export default async function handler(req, res) {
         update.whatsapp_sent = body.whatsapp_sent;
       }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
+      if (['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update)) {
+        const {data: existing, error} = await db.from('orders').select('payment_method').eq('order_code',body.orderCode).maybeSingle();
+        if (error) throw error;
+        if (existing?.payment_method === 'onepay') return res.status(409).json({error:'OnePay manages this payment.'});
+      }
       const { data, error } = await db.rpc('edit_admin_order', {
         p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update
       });

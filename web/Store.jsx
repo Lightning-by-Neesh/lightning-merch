@@ -411,6 +411,7 @@ export default function Store() {
 
   function confirmOrder(order, request) {
     try { setCart(finishRequest(request, readCart)); } catch { setCart([]); }
+    order = { ...order, requestId: request.id };
     saveReceipt(order);
     setReceipt({ order });
     setDraft(emptyDraft);

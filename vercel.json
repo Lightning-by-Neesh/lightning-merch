@@ -58,6 +58,17 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "application/json.*"
+        }
+      ],
+      "destination": "/api/onepay"
+    },
+    {
       "source": "/admin",
       "destination": "/admin/index.html"
     }
