@@ -100,7 +100,7 @@ export default function Spaces() {
     <div className="space-orbits space-orbits-controls">
       {orbits.filter(({ props }) => props['data-preview']).map(({ event, index, props }) => (
         <button key={event.id} type="button" className="space-orbit space-orbit-hit" {...props}
-          aria-label={event.name + ' on ' + event.date}
+          aria-label={event.name === event.date ? event.name : event.name + ' on ' + event.date}
           onClick={() => {
             select(index);
             title.current.focus({ preventScroll: true });
@@ -113,7 +113,7 @@ export default function Spaces() {
           <p className="space-event-status" data-past={past} data-next={isNext}>
             {past ? 'past space' : space.tentative ? 'tentative' : selected === next ? 'next space' : 'upcoming'}
           </p>
-          <time className="space-event-date" dateTime={space.startsAt}>{space.date}</time>
+          {space.date !== space.name && <time className="space-event-date" dateTime={space.startsAt}>{space.date}</time>}
           <h2 className="space-event-name">{space.name}</h2>
           {metadata.length > 0 && <ul className="space-event-stats">
             {metadata.map(([value, icon]) => <li key={value}>
