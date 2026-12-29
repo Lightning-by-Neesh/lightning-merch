@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     const db = serviceClient();
     const credentials = JSON.parse(process.env.ONEPAY_CREDENTIALS);
     const query = db.from('orders').select('*');
-    const { data: order, error } = await (callback
+    let { data: order, error } = await (callback
       ? query.eq('payment_method', 'onepay').eq('payment_reference', body.transaction_id)
       : query.eq('request_id', body.requestId)).maybeSingle();
     if (error) throw error;
@@ -33,13 +33,17 @@ export default async function handler(req, res) {
     if (!callback && body.action === 'start') {
       if (order.payment_status !== 'pending_payment' || order.fulfillment_status === 'cancelled' ||
           order.payment_reference || order.whatsapp_sent_at) return res.status(409).json({error:'Check your existing payment or contact Lightning with your order code.'});
+      if (order.payment_method !== 'onepay') {
+        order = await update({ payment_method: 'onepay' });
+        if (!order) return res.status(409).end();
+      }
       const session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
       if (!txId.test(session.transactionId)) throw Error('Invalid transaction');
       if (!await update({payment_method:'onepay', payment_reference:session.transactionId})) return res.status(409).end();
       return res.status(200).json({ redirectUrl:session.redirectUrl });
     }
     let status = order.payment_status;
-    if (order.payment_method === 'onepay' && status === 'pending_payment' &&
+    if (order.payment_method === 'onepay' && order.payment_reference && status === 'pending_payment' &&
         await verifyOnePayPayment(order, order.payment_reference, credentials)) {
       if (!await update({payment_status:'paid'})) return res.status(409).end();
       status = 'paid';
