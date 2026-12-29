@@ -87,7 +87,7 @@ export default function Spaces() {
     <div className="space-orbits space-orbits-visual" aria-hidden="true">
       {orbits.map(({ event, props }) => (
         <span key={event.id} className="space-orbit" {...props}>
-          <span className="space-orbit-shape">{event.date}</span>
+          <span className="space-orbit-shape" data-month-only={event.startsAt.length === 7}>{event.date}</span>
         </span>
       ))}
       {selected === schedule.length - 1 && [1, 2].map(offset => (
@@ -109,7 +109,7 @@ export default function Spaces() {
     </div>
     <div className="space-orbit-details" ref={details}>
       <div aria-live="polite">
-        <div className="space-event" key={space.id}>
+        <div className="space-event" data-month-only={space.startsAt.length === 7} key={space.id}>
           <p className="space-event-status" data-past={past} data-next={isNext}>
             {past ? 'past space' : space.tentative ? 'tentative' : selected === next ? 'next space' : 'upcoming'}
           </p>
@@ -133,7 +133,7 @@ export default function Spaces() {
           <a className="space-link space-reserve" href="https://www.instagram.com/lightningbyneesh/">follow for the next run</a>}
         <details className="space-more" key={space.id}>
           <summary>read more</summary>
-          <div className="space-more-copy">
+          <div className="space-more-copy" data-month-only={space.startsAt.length === 7}>
             <h3>{space.name}</h3>
             {metadata.map(([value]) => <p key={value}>{value}</p>)}
             {space.note && <p>{space.note}</p>}

@@ -1097,3 +1097,9 @@ html.bolt-document {
   overflow-x: hidden;
   max-width: 100%;
 }
+
+.spaces-timeline [data-month-only="true"] .space-event-name,
+.spaces-timeline [data-month-only="true"] > h3,
+.spaces-timeline .space-orbit-shape[data-month-only="true"] {
+  text-transform: none;
+}
