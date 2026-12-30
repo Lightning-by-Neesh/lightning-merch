@@ -30,7 +30,8 @@ export default async function handler(req, res) {
       if (q) query = query.or(['order_code', 'customer_name', 'phone', 'email'].map(field => field + '.ilike.%' + q + '%').join(','));
       const { data, error, count } = await query.range((page - 1) * limit, page * limit - 1);
       if (error) throw error;
-      return res.status(200).json({ orders: data, count, page, limit });
+      const sheetsEnabled = Boolean(process.env.GOOGLE_SHEET_ID && process.env.GOOGLE_SHEETS_CLIENT_EMAIL && process.env.GOOGLE_SHEETS_PRIVATE_KEY);
+      return res.status(200).json({ orders: data, count, page, limit, sheetsEnabled });
     }
     if (req.method === 'POST') {
       if (req.body?.action !== 'reconcile' || !/^LTG-\d+$/.test(req.body.orderCode)) {

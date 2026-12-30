@@ -55,4 +55,4 @@ a:is(.bolt-pill, .bolt-nav-link, .space-reserve, .primary-link, .continue-link) 
   font-weight: 500 !important;
 }
 
-.bolt-site .bolt-enter { font-weight: 600; }
+.bolt-site .bolt-enter { font-weight: 600 !important; }

@@ -16,7 +16,7 @@ async function api(path, options = {}) {
 const editable = ['payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address'];
 const date = value => new Date(value).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' });
 const digits = value => value.replace(/\D/g, '');
-const needsWhatsApp = order => order.payment_method !== 'onepay' && order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
+const needsWhatsApp = order => order.payment_method !== 'onepay' && order.fulfillment_status !== 'cancelled' && order.payment_status === 'pending_payment' && !order.whatsapp_sent_at;
 const itemText = item => item.quantity + 'x ' + item.name + ' (' + item.size + ')';
 
 function CopyBankText({ order, disabled }) {
@@ -73,9 +73,9 @@ function OrderCard({ reconcile, order, edit, start, change, save, cancel, saving
       {order.payment_method === 'onepay' && <span className="badge">OnePay</span>}
       {[order.payment_status, order.fulfillment_status].map(value =>
         <span className="badge" data-state={value} key={value}>{label(value)}</span>)}
-      <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
+      {order.payment_method !== 'onepay' && <span className="badge outreach-badge" data-state={order.whatsapp_sent_at ? 'wa-sent' : 'wa-unsent'}>
         {order.whatsapp_sent_at ? 'WA sent' : 'WA not sent'}
-      </span>
+      </span>}
     </div>
     {order.whatsapp_sent_at && <p className="outreach-meta">{date(order.whatsapp_sent_at)} · Sri Lanka time · {order.whatsapp_sent_by}</p>}
     <p>{date(order.created_at)} · Sri Lanka time</p>
@@ -129,6 +129,7 @@ export default function Admin() {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
   const [status, setStatus] = useState('');
+  const [sheetsEnabled, setSheetsEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -178,10 +179,11 @@ export default function Admin() {
       for (let page = 1; ; page++) {
         const data = await api('orders?limit=500&page=' + page);
         if (revision !== loadRevision.current) return;
+        if (page === 1) setSheetsEnabled(data.sheetsEnabled === true);
         all.push(...data.orders);
         if (all.length >= data.count || data.orders.length === 0) break;
       }
-      setOrders(all);
+      setOrders([...new Map(all.map(order => [order.id, order])).values()]);
     } catch (error) {
       if (revision !== loadRevision.current) return;
       setStatus(error.message);
@@ -292,8 +294,8 @@ export default function Admin() {
     <header className="top"><h1>Lightning orders</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setOrders([]); } }}>Sign out</button></header>
     <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>
     <label>Search orders<input type="search" placeholder="Order code, payment reference, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
-    <nav className="filters" aria-label="Order filters">{['All', 'Needs WA text', 'Pending Payment', 'Paid', 'New', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
-    <div className="actions"><button onClick={exportCsv}>Export CSV</button><button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button><button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>
+    <nav className="filters" aria-label="Order filters">{['All', 'Needs WA text', 'Pending Payment', 'Paid', 'New', 'Packed', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
+    <div className="actions"><button onClick={exportCsv}>Export CSV</button>{sheetsEnabled && <button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button>}<button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>
       <button type="button" aria-pressed={autoRefresh} onClick={() => setAutoRefresh(current => !current)}>Auto-refresh (20s)</button>
       {autoRefresh && edit && <span>Paused while editing</span>}
     </div>

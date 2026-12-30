@@ -201,3 +201,9 @@ fieldset {
 
 body { text-transform: lowercase; }
 input, textarea, select { text-transform: none; }
+
+.stats div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 1000px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats div:last-child { grid-column: 1 / -1; }
+}
