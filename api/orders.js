@@ -85,7 +85,7 @@ function summarize(order) {
 
 async function findReplay(supabase, order) {
   const { data: existing, error: lookupError } = await supabase.from('orders')
-    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address')
+    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address,version,updated_by,payment_reference,fulfillment_status,whatsapp_sent_at')
     .eq('request_id', order.requestId)
     .maybeSingle();
   if (lookupError) throw lookupError;
@@ -94,8 +94,25 @@ async function findReplay(supabase, order) {
   const sameItems = existing.items.length === order.items.length && order.items.every(item =>
     existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
   if (!sameItems || existing.customer_name !== order.customerName || existing.phone !== order.phone ||
-      existing.email !== order.email || existing.residential_address !== order.residentialAddress) {
+      existing.residential_address !== order.residentialAddress) {
     throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
+  }
+  if (existing.email !== order.email) {
+    // Only allow correction after a failed session start. A concurrent start or
+    // admin edit must win exclusively via the same version guard.
+    if (existing.updated_by !== 'OnePay' || existing.payment_method !== 'onepay' ||
+        existing.payment_reference || existing.payment_status !== 'pending_payment' ||
+        existing.fulfillment_status !== 'new' || existing.whatsapp_sent_at) {
+      throw new OrderError(409, 'Use the original email or contact Lightning about this order.');
+    }
+    const { data, error } = await supabase.from('orders')
+      .update({email: order.email, version: existing.version + 1, updated_at: new Date().toISOString(), updated_by: 'Checkout email correction'})
+      .eq('request_id', order.requestId).eq('version', existing.version)
+      .is('payment_reference', null).eq('payment_status', 'pending_payment')
+      .select('*').maybeSingle();
+    if (error) throw error;
+    if (!data) throw new OrderError(409, 'Order changed. Check payment status before retrying.');
+    waitUntil(backgroundSync(syncOrderToSheet(data)));
   }
   return { status: 200, summary: summarize(existing) };
 }

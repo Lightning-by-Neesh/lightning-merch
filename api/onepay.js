@@ -51,6 +51,9 @@ export default async function handler(req, res) {
         session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
       } catch (error) {
         await update({ payment_method: 'onepay' });
+        if (error.message === 'Gateway response 400: email') {
+          return res.status(422).json({error:'Please check your email address or use another email and retry. Order ' + order.order_code});
+        }
         throw error;
       }
       if (!txId.test(session.transactionId)) throw Error('Invalid transaction');
