@@ -374,7 +374,7 @@ export default function Store() {
       const source = event.currentTarget.querySelector('.art');
       if (!motionsOff.matches) opening.current = { pose: stickerPose(source), source };
     }
-    history.pushState({ lightning: true }, '', '#' + next);
+    history.pushState({ lightning: true, previous: key }, '', '#' + next);
     setKey(next);
   }
 
@@ -404,9 +404,9 @@ export default function Store() {
   }
 
   function backToCart() {
-    if (history.state?.lightning) history.back();
+    if (history.state?.previous === 'cart') history.back();
     else {
-      history.replaceState(null, '', '#cart');
+      history.replaceState(history.state, '', '#cart');
       setKey('cart');
     }
   }
