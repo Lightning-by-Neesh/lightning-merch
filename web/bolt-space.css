@@ -1109,3 +1109,9 @@ html.bolt-document {
   .space-orbit[data-offset="-2"] { left: 6%; top: calc(var(--space-center-y) + 16svh); }
   .space-orbit[data-offset="1"] { left: 92%; }
 }
+
+/* Keep the original blue sticker consistent during its flight into the photo. */
+.item .art[src$="tank-sketch-v5.svg"],
+.flying-art[src$="tank-sketch-v5.svg"] {
+  filter: brightness(1.48) saturate(1.55) drop-shadow(0 10px 14px #040b2680);
+}

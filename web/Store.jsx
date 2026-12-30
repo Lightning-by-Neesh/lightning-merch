@@ -447,7 +447,7 @@ export default function Store() {
         event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - .5) * 32 + 'deg');
       }}>
       <span className="kit-float">
-        <img src={product.photos[0].src} alt={product.photos[0].alt} className="art" draggable="false" />
+        <img src={product.art} alt="" className="art" draggable="false" />
       </span>
       <span className="kit-shadow" aria-hidden="true" />
     </button>;
