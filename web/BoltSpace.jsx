@@ -115,7 +115,7 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
         <div className="entry-content">
           <h1 id="entry-title" tabIndex="-1"><img className="lightning-space-art" src="/assets/lightning-space-welcome-transparent.webp" alt="you have entered lightning space." width="1770" height="393" fetchPriority="high" /></h1>
           <p>treat it w respect</p>
-          <button type="button" className="bolt-pill entry-action" onClick={beginEntry}>enter</button>
+          <button type="button" className="bolt-pill entry-action welcome-enter" onClick={beginEntry}>enter</button>
         </div>
       </section>
       <section className="bolt-layer bolt-entry" data-active={view === 'password'} inert={view !== 'password'} aria-labelledby="password-title">

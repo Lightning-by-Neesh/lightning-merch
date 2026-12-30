@@ -125,6 +125,7 @@ function OrderCard({ reconcile, order, edit, start, change, save, cancel, saving
 export default function Admin() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [orders, setOrders] = useState([]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
@@ -183,11 +184,12 @@ export default function Admin() {
         all.push(...data.orders);
         if (all.length >= data.count || data.orders.length === 0) break;
       }
+      setLoaded(true);
       setOrders([...new Map(all.map(order => [order.id, order])).values()]);
     } catch (error) {
       if (revision !== loadRevision.current) return;
       setStatus(error.message);
-      if (error.status === 401) { setUser(null); setOrders([]); setEdit(null); }
+      if (error.status === 401) { setUser(null); setLoaded(false); setOrders([]); setEdit(null); }
     }
   }, []);
   useEffect(() => { if (user) load(); }, [user, load]);
@@ -291,15 +293,15 @@ export default function Admin() {
   if (checking) return <main><p>Checking session…</p></main>;
   if (!user) return <main className="login"><h1>Lightning orders</h1><form onSubmit={login}><label>Email<input name="email" type="email" autoComplete="username" required /></label><label>Password<input name="password" type="password" autoComplete="current-password" required /></label><button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form><p role="alert">{status}</p></main>;
   return <main>
-    <header className="top"><h1>Lightning orders</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setOrders([]); } }}>Sign out</button></header>
-    <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>
+    <header className="top"><h1>Lightning orders</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setLoaded(false); setOrders([]); } }}>Sign out</button></header>
+    {!loaded ? <p role="status">{status || "Loading orders…"}</p> : <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>}
     <label>Search orders<input type="search" placeholder="Order code, payment reference, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
     <nav className="filters" aria-label="Order filters">{['All', 'Needs WA text', 'Pending Payment', 'Paid', 'New', 'Packed', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
-    <div className="actions"><button onClick={exportCsv}>Export CSV</button>{sheetsEnabled && <button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button>}<button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>
+    <div className="actions"><button disabled={!loaded} onClick={exportCsv}>Export CSV</button>{sheetsEnabled && <button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button>}<button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>
       <button type="button" aria-pressed={autoRefresh} onClick={() => setAutoRefresh(current => !current)}>Auto-refresh (20s)</button>
       {autoRefresh && edit && <span>Paused while editing</span>}
     </div>
-    <p role="status">{status}</p><p>{filtered.length} orders shown</p>
+    <p role="status">{loaded && status}</p>{loaded && <p>{filtered.length} orders shown</p>}
     <div className="orders">{filtered.map(order =>
       <OrderCard reconcile={reconcile} key={order.id} order={order} edit={edit?.original.id === order.id ? { ...edit, dirty } : null}
         start={start} change={change} save={save} cancel={leaveEdit} saving={saving} editing={Boolean(edit)} outreachId={outreachId}
