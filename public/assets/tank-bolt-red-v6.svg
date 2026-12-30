@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="450" viewBox="0 0 480 450" fill="none">
+  <title>Red BOLT tank with royal blue trim and lightning side panels</title>
+  <path d="M122 46 194 42Q240 64 286 42L358 46Q343 118 383 166Q366 278 378 406Q240 425 102 406Q114 278 97 166Q137 118 122 46Z" fill="#2365ed"/>
+  <path d="M201 57Q240 72 279 57Q240 141 201 57Z" fill="#e3ecff"/>
+  <path d="M180 92Q240 164 300 92L341 102Q341 142 364 169L322 154L350 224H304L343 289H311L358 401Q240 416 122 401L169 289H137L176 224H130L158 154L116 169Q139 142 139 102Z" fill="#f20d3b"/>
+  <path d="M116 177L147 166L119 231H163L124 296H158L121 382Q127 272 116 177ZM364 177L333 166L361 231H317L356 296H322L359 382Q353 272 364 177Z" fill="#f20d3b"/>
+  <g stroke="#fff" stroke-width="5.6" stroke-linejoin="round">
+    <path d="M201 177V155H211C220 155 220 166 211 166H201M211 166C221 166 221 177 211 177Z"/>
+    <circle cx="234" cy="166" r="11"/>
+    <path d="M253 152V177H267M267 155H287M277 155V180"/>
+  </g>
+  <path d="M122 46 194 42Q240 64 286 42L358 46Q343 118 383 166Q366 278 378 406Q240 425 102 406Q114 278 97 166Q137 118 122 46Z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M130 392Q240 406 350 392" stroke="#fff" stroke-opacity=".52" stroke-width="2" stroke-dasharray="4 4"/>
+</svg>
