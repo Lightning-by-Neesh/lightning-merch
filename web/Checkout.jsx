@@ -145,6 +145,11 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
         </section>
         <h2>payment</h2>
         <p>enter your card details on the secure payment page. you’ll return here for confirmation.</p>
+        <details className="storage-note">
+          <summary>this browser saves your cart and order summary</summary>
+          <p>we save your cart, checkout ID and order summary so you can retry checkout and check your payment. the summary excludes your contact and card details.</p>
+          <p>sharing this device? others using this browser may see your order. after payment is confirmed, save your order code privately, then clear site data for lightning.lk in your browser settings. this removes your saved cart and receipt access on this device without cancelling your order.</p>
+        </details>
         <div className="checkout-consent">
           <input id="order-consent" name="consentGiven" type="checkbox" checked={consent}
             onChange={change} required />
