@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="450" viewBox="0 0 480 450" fill="none">
+  <title>Blue mesh tank with a coral lightning bolt</title>
+  <defs>
+    <linearGradient id="cloth" x1="105" y1="41" x2="371" y2="416" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#619fff"/>
+      <stop offset=".39" stop-color="#377aff"/>
+      <stop offset=".73" stop-color="#154be0"/>
+      <stop offset="1" stop-color="#2968f1"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="114" y1="50" x2="380" y2="417" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset=".59" stop-color="#dceaff"/>
+      <stop offset="1" stop-color="#e1efff"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="201" y1="167" x2="277" y2="334" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9995"/>
+      <stop offset="1" stop-color="#ff626d"/>
+    </linearGradient>
+    <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".57" fill="#dce8ff" opacity=".26"/>
+      <circle cx="3" cy="3" r=".51" fill="#1446bf" opacity=".55"/>
+    </pattern>
+    <path id="body" d="M122 46l72-4c4 42 21 72 46 72s42-30 46-72l72 4c-10 50 0 86 25 120c-10 65-14 149-5 240c-43 11-91 15-138 11c-47 4-95 0-138-11c9-91 5-175-5-240c25-34 35-70 25-120z"/>
+    <clipPath id="trim"><use href="#body"/></clipPath>
+  </defs>
+  <use href="#body" transform="translate(4 4)" stroke="#9baded" stroke-width="1.5" stroke-linejoin="round" opacity=".51"/>
+  <use href="#body" fill="url(#cloth)"/>
+  <g clip-path="url(#trim)">
+    <path d="M90 39h300v387H90z" fill="url(#mesh)" opacity=".9"/>
+    <path d="M102 163c18 27 26 69 29 133 2 50-3 79-5 111l-28 5 4-246zm276 0c-18 27-26 69-29 133-2 50 3 79 5 111l28 5-4-246z" fill="#a9daff" opacity=".2"/>
+    <path d="M132 375c33 8 70 14 108 13 42 0 72-5 109-13l4 31c-43 11-72 10-113 9-40 1-86-1-113-11z" fill="#123eb8" opacity=".38"/>
+    <path d="M130 52c9 44 0 76 22 112M350 52c-9 44 0 76-22 112M188 47c5 43 24 74 52 74s47-31 52-74M137 390c33 8 66 11 103 10 37 1 70-2 103-10" stroke="#dce8ff" stroke-width="2.2" opacity=".82"/>
+    <path d="M136 58c8 40 0 70 20 100M344 58c-8 40 0 70-20 100M182 49c6 47 27 78 58 78s52-31 58-78M141 397c31 7 63 10 99 9 36 1 68-2 99-9" stroke="#b9d5ff" stroke-width="1.4" stroke-dasharray="2 4" stroke-linecap="round" opacity=".73"/>
+    <path d="m244 173 37 6-40 45 39 4-33 34 26 3-79 77 35-60-36-3 36-40-34-4z" fill="#153bab" opacity=".7" transform="translate(3 3)"/>
+    <path d="m244 173 37 6-40 45 39 4-33 34 26 3-79 77 35-60-36-3 36-40-34-4z" fill="url(#bolt)" stroke="#fff0f4" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m246 179 24 4m-25 45 24 4m-21 34 14 2" stroke="#ffb4be" stroke-width="1.25" stroke-linecap="round"/>
+    <path d="M143 191c6 12 11 29 15 45m-14-34c3 12 6 19 9 24m184-35c-6 12-11 29-15 45m14-34c-3 12-6 19-9 24m-177 118c2 17 0 30-3 43m9-29c2 11 1 20-1 25m175-39c-2 17 0 30 3 43m-9-29c-2 11-1 20 1 25" stroke="#ccdeff" stroke-width="1.5" stroke-linecap="round" opacity=".54"/>
+  </g>
+  <use href="#body" stroke="url(#edge)" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M128 48l62-4M290 44l62 4M372 402c-38 8-83 12-124 8M122 403c38 8 82 10 118 7" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+</svg>
