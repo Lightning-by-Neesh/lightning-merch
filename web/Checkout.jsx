@@ -71,6 +71,9 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
+      if (order.totalLkr !== items.reduce((total, item) => total + item.lineTotalLkr, 0)) {
+        throw new Error('The price changed. Refresh the shop and review your total before paying.');
+      }
       const paymentResponse = await fetch(sandbox ? '/api/admin/sandbox' : '/api/onepay', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'start', requestId: request.id })
