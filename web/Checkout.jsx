@@ -145,6 +145,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
         </section>
         <h2>payment</h2>
         <p>enter your card details on the secure payment page. you’ll return here for confirmation.</p>
+        <p className="storage-note">this browser saves your cart and order summary. <a href="/info/privacy.html#browser-storage" target="_blank" rel="noopener noreferrer">how to clear them</a></p>
         <div className="checkout-consent">
           <input id="order-consent" name="consentGiven" type="checkbox" checked={consent}
             onChange={change} required />

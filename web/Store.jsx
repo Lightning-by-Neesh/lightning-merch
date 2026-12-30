@@ -12,7 +12,7 @@ const entryGateEnabled = true;
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
 const emptyDraft = { customerName: '', phone: '', email: '', residentialAddress: '', consentGiven: false };
-const links = [['delivery-returns', 'Pickup & returns'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['contact', 'Contact']];
+const links = [['delivery-returns', 'Pickup & returns'], ['privacy', 'Privacy & cookies'], ['terms', 'Terms'], ['contact', 'Contact']];
 const legacy = { 'LBN-006': 'kits', 'LBN-001': 'tank', 'LBN-004': 'kits', board: 'kits' };
 const productsById = new Map(products.map(product => [product.id, product]));
 const measurements = { XS: [18, 25], S: [19, 26], M: [20, 27], L: [21, 28], XL: [22, 29] };
