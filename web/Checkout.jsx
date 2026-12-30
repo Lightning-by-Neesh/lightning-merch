@@ -1,6 +1,6 @@
 import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { useEffect, useRef, useState } from 'react';
-import { reserveRequest, sandbox } from './checkout-session.js';
+import { reserveRequest, sandbox, paymentTest } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 export const money = value => currency.format(value).toLowerCase();
@@ -19,6 +19,7 @@ function Review({ items, total }) {
 }
 
 export function Checkout({ cart, items, readCart, redirectToPayment, backToCart, onBusy, draft, setDraft }) {
+  if (paymentTest) items = [{slug:'payment-test', name:'Live payment test', size:'N/A', quantity:1, lineTotalLkr:50}];
   const [submitting, setSubmitting] = useState(false);
   const consent = draft.consentGiven;
   const [error, setError] = useState('');
@@ -55,7 +56,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
     let leaving = false;
     try {
       const request = await reserveRequest(cart, readCart);
-      const response = await fetch(sandbox ? '/api/admin/sandbox' : '/api/orders', {
+      const response = await fetch(paymentTest ? '/api/admin/payment-test' : sandbox ? '/api/admin/sandbox' : '/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(15000),
@@ -65,6 +66,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
         })
       });
       const order = await response.json().catch(() => null);
+      if (paymentTest && response.status === 401) throw Error('Sign in at /admin in this browser first.');
       if (sandbox && response.status === 401) throw Error('Sign in at /admin/sandbox in this browser, then try again.');
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
@@ -94,17 +96,17 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
 
   if (!items.length) {
     return <section className="checkout-flow">
-      <h1 id="title">{sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
+      <h1 id="title">{paymentTest ? 'live payment test' : sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
       <p>your cart is empty.</p>
       <button type="button" className="continue-link" onClick={backToCart}>back to cart</button>
     </section>;
   }
 
   return <section className="checkout-flow">
-    <h1 id="title">{sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
+    <h1 id="title">{paymentTest ? 'live payment test' : sandbox ? 'sandbox · test cards only' : 'checkout'}</h1>
     <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
       <h2 id="pre-reserve-heading">payment and collection</h2>
-      {sandbox ? <p>use sample details and a test card. no charge or pickup.</p> :
+      {paymentTest ? <p>real LKR 50 charge · no merchandise or pickup</p> : sandbox ? <p>use sample details and a test card. no charge or pickup.</p> :
         <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>}
     </section>
     <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
@@ -139,7 +141,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
         {submitting ? 'opening secure checkout…' : 'continue to payment'}
       </button>
     </form>
-    <button type="button" className="continue-link" onClick={backToCart} disabled={submitting}>back to cart</button>
+    {!paymentTest && <button type="button" className="continue-link" onClick={backToCart} disabled={submitting}>back to cart</button>}
   </section>;
 }
 
@@ -239,12 +241,13 @@ export function OrderConfirmed({ order, close }) {
     setState({status: 'checking'});
     setCheck(value => value + 1);
   }
+  const isTest = order.items.some(item => item.slug === 'payment-test');
   const paid = state.status === 'paid' && !state.cancelled;
   const pending = state.status === 'pending_payment' && !state.cancelled;
   return <section className="checkout-flow final-step">
     <h1 id="title" tabIndex={-1}>{paid ? 'payment received' : pending ? 'payment pending' : 'order status'}</h1>
     <div className="receipt-next" aria-live="polite">
-      {message ? <p role="alert">{message}</p> : <p>{paid ? 'your tank order is confirmed.' :
+      {message ? <p role="alert">{message}</p> : <p>{paid ? (isTest ? 'live payment test complete.' : 'your tank order is confirmed.') :
         state.cancelled ? 'this order was cancelled. contact lightning if you paid.' :
         state.status === 'checking' ? 'checking your payment…' :
         pending ? 'if you already paid, check the status before trying again.' : 'payment ' + state.status + '.'}</p>}
@@ -262,7 +265,7 @@ export function OrderConfirmed({ order, close }) {
     </section>
     <Review items={state.items ?? order.items} total={state.totalLkr ?? order.totalLkr} />
     {sandbox ? <p>sandbox · no real payment or pickup. <a href="/admin/sandbox">check test orders</a></p> :
-      paid && <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
-    <button type="button" className="continue-link" onClick={close}>← keep browsing</button>
+      paid && !isTest && <p><strong>pickup only at lightning spaces.</strong> wait for a message confirming the location and time, then bring your order code.</p>}
+    <button type="button" className="continue-link" onClick={close}>{paymentTest ? 'view admin orders' : '← keep browsing'}</button>
   </section>;
 }

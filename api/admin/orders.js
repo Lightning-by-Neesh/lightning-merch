@@ -61,10 +61,13 @@ export default async function handler(req, res) {
       const editsPayment = ['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update);
       const fulfilling = ['packed', 'dispatched'].includes(update.fulfillment_status);
       const {data: existing, error: readError} = await db.from('orders')
-        .select('payment_method,payment_status,updated_by,updated_at').eq('order_code', body.orderCode).maybeSingle();
+        .select('payment_method,payment_status,updated_by,updated_at,items').eq('order_code', body.orderCode).maybeSingle();
       if (readError) throw readError;
       if (existing?.updated_by === 'OnePay starting' && Date.now() - Date.parse(existing.updated_at) < 30000) {
         return res.status(409).json({error: 'Payment is starting. Refresh before editing this order.'});
+      }
+      if (fulfilling && existing?.items.some(item => item.slug === 'payment-test')) {
+        return res.status(409).json({error: 'Test orders have no merchandise to fulfill.'});
       }
       if (editsPayment || fulfilling) {
         if (fulfilling && (update.payment_status ?? existing?.payment_status) !== 'paid') {

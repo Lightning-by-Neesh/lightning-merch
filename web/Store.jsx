@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
-import { sandbox, cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
+import { paymentTest, sandbox, cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import useSoundtrack from './useSoundtrack.js';
 import BoltSpace from './BoltSpace.jsx';
 import './store.css';
 
-// Set true to restore the preserved welcome/password/arrival sequence.
-const entryGateEnabled = false;
+const entryGateEnabled = !sandbox && !paymentTest;
 
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
@@ -223,7 +222,7 @@ export default function Store() {
   const [cart, setCart] = useState(readCart);
   const [key, setKey] = useState(route);
   const [entryStage, setEntryStage] = useState(() => {
-    if (!entryGateEnabled) return 'open';
+    if (!entryGateEnabled || (route() === 'order-confirmed' && readReceipt())) return 'open';
     try { return sessionStorage.getItem('lightning-space-unlocked') === '1' ? 'open' : 'entry'; }
     catch { return 'entry'; }
   });
@@ -245,7 +244,7 @@ export default function Store() {
   const confirmed = key === 'order-confirmed' && receipt;
   const visible = unlocked && Boolean(object || key === 'cart' || checkout || confirmed);
   const view = !unlocked ? entryStage : ['bolt-space', 'spaces', 'about', 'community'].includes(key) ? key :
-    (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : entryGateEnabled ? 'entry' : 'bolt-space');
+    (visible || key === 'kits' || key === 'order-confirmed' ? 'kits' : 'bolt-space');
   const count = cart.reduce((total, row) => total + row.qty, 0);
 
   function captureProductReturn() {
@@ -343,8 +342,9 @@ export default function Store() {
     if (entryStage !== 'arrival') return;
     const timer = setTimeout(() => {
       try { sessionStorage.setItem('lightning-space-unlocked', '1'); } catch { /* Storage is optional. */ }
-      history.replaceState(null, '', location.pathname + location.search + '#bolt-space');
-      setKey('bolt-space');
+      const destination = route() || 'bolt-space';
+      history.replaceState(null, '', location.pathname + location.search + '#' + destination);
+      setKey(destination);
       setEntryStage('open');
       startSoundtrack();
     }, 2500);
@@ -354,11 +354,10 @@ export default function Store() {
   function navigate(event, target) {
     if (event.button > 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    if (!entryGateEnabled && target === 'entry') target = 'bolt-space';
+    if (target === 'entry') target = 'bolt-space';
     if (target === view) return;
-    if (target === 'entry') setEntryStage('entry');
     wash(null);
-    const next = target === 'entry' ? '' : target;
+    const next = target;
     history.pushState(null, '', location.pathname + location.search + (next ? '#' + next : ''));
     setKey(next);
   }
@@ -381,6 +380,10 @@ export default function Store() {
 
   function close() {
     if (busyRef.current) return;
+    if (paymentTest) {
+      location.assign('/admin');
+      return;
+    }
     if (confirmed) {
       history.replaceState(null, '', location.pathname + '#kits');
       setKey('kits');

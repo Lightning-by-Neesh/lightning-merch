@@ -43,7 +43,8 @@ export default async function handler(req, res) {
       if (!order) return busy();
       let session;
       try {
-        session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
+        const returnPath = order.items.some(item => item.slug === 'payment-test') ? '/payment-test' : '/';
+        session = await createOnePaySession(order, credentials, 'https://www.lightning.lk' + returnPath + '?receipt=' + order.order_code + '#order-confirmed');
       } catch (error) {
         await update({ payment_method: 'onepay' });
         throw error;

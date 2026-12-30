@@ -26,7 +26,7 @@ function requiredText(value, min, max, label) {
   return trimmed;
 }
 
-export function validateOrder(payload) {
+export function validateBuyer(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new OrderError(400, 'Enter your order details.');
   }
@@ -44,6 +44,11 @@ export function validateOrder(payload) {
   if (!emailPattern.test(email)) throw new OrderError(400, 'Enter a valid email address.');
   const residentialAddress = requiredText(payload.residentialAddress, 5, 500, 'residential address');
   if (payload.consentGiven !== true) throw new OrderError(400, 'Please give your consent before placing an order.');
+  return { requestId: payload.requestId, customerName, phone, email, residentialAddress };
+}
+
+export function validateOrder(payload) {
+  const buyer = validateBuyer(payload);
   if (!Array.isArray(payload.items) || !payload.items.length || payload.items.length > 20) {
     throw new OrderError(400, 'Add between 1 and 20 product and size combinations.');
   }
@@ -63,7 +68,7 @@ export function validateOrder(payload) {
       unitPriceLkr: product.priceLkr, lineTotalLkr: product.priceLkr * quantity
     };
   });
-  return { requestId: payload.requestId, customerName, phone, email, residentialAddress, items };
+  return { ...buyer, items };
 }
 
 function summarize(order) {
@@ -95,7 +100,7 @@ async function findReplay(supabase, order) {
   return { status: 200, summary: summarize(existing) };
 }
 
-async function insertOrder(supabase, order) {
+export async function insertOrder(supabase, order) {
   const { data, error } = await supabase.rpc('create_checkout_order', {
     p_request_id: order.requestId,
     p_customer_name: order.customerName,

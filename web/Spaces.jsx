@@ -14,6 +14,7 @@ export default function Spaces() {
   const swipe = useRef();
   const lastWheel = useRef(0);
   const space = schedule[selected];
+  const titleOnly = space.startsAt.length === 7;
   const past = next < 0 || selected < next;
 
   const orbits = schedule.map((event, index) => {
@@ -110,9 +111,9 @@ export default function Spaces() {
     <div className="space-orbit-details" ref={details}>
       <div aria-live="polite">
         <div className="space-event" data-month-only={space.startsAt.length === 7} key={space.id}>
-          <p className="space-event-status" data-past={past} data-next={isNext}>
+          {!titleOnly && <p className="space-event-status" data-past={past} data-next={isNext}>
             {past ? 'past space' : space.tentative ? 'tentative' : selected === next ? 'next space' : 'upcoming'}
-          </p>
+          </p>}
           {space.date !== space.name && <time className="space-event-date" dateTime={space.startsAt}>{space.date}</time>}
           <h2 className="space-event-name">{space.name}</h2>
           {metadata.length > 0 && <ul className="space-event-stats">
@@ -124,7 +125,7 @@ export default function Spaces() {
           {space.note && <p className="space-event-note">{space.note}</p>}
         </div>
       </div>
-      <div className="space-event-actions">
+      {!titleOnly && <div className="space-event-actions">
         {registrationUrl && <a className="space-link space-reserve space-reserve-primary" href={registrationUrl}>register</a>}
         {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>
           {space.category === 'Archive feature' ? 'read the feature' : space.category ? 'read about this event' : 'read about this run'}
@@ -139,7 +140,7 @@ export default function Spaces() {
             {space.note && <p>{space.note}</p>}
           </div>
         </details>
-      </div>
+      </div>}
     </div>
     {past && next >= 0 && <div className="space-below">
       <button type="button" className="space-link space-return" onClick={() => {
