@@ -46,6 +46,10 @@ export async function reserveRequest(cart, readCart) {
   return navigator.locks ? navigator.locks.request(requestKey, reserve) : reserve();
 }
 
+export function renewRequest(request) {
+  if (pendingRequest()?.id === request.id) saveRequest(request.snapshot);
+}
+
 export function finishRequest(request, readCart) {
   const currentCart = storageAvailable ? readCart() : memoryCart;
   if (pendingRequest()?.id !== request.id) return currentCart;

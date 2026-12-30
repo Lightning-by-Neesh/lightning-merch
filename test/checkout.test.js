@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validEmail } from '../lib/contact.js';
 import { paymentPhone } from '../lib/phone.js';
-import { validateOrder } from '../api/orders.js';
+import { validateOrder, insertOrder } from '../api/orders.js';
 import { products } from '../lib/catalog.js';
 import { createOnePaySession, verifyOnePayPayment } from '../lib/onepay.js';
 
@@ -37,3 +37,59 @@ test('hosted checkout request',async()=>{
 for (const patch of [{},{amount:100},{status:false},{currency:'USD'},{ipg_transaction_id:'different'}]) {
   test('verify payment '+JSON.stringify(patch),async()=>assert.equal(await verifyOnePayPayment(order,'example',creds,async()=>globalThis.Response.json({data:{amount:3500,status:true,currency:'LKR',ipg_transaction_id:'example',...patch}})),!Object.keys(patch).length));
 }
+
+function replayFixture(patch = {}) {
+  let row = { ...validateOrder(buyer), order_code:'LTG-1234', payment_reference:'', payment_status:'pending_payment',
+    fulfillment_status:'new', updated_by:'OnePay', version:3, customer_name:buyer.customerName,
+    residential_address:buyer.residentialAddress, ...patch };
+  const db = {
+    rpc: async () => ({error:{code:'23505'}}),
+    from() {
+      const filters = [];
+      let values;
+      return {
+        select(){return this},
+        eq(k,v){if(k !== 'request_id') filters.push([k,v]);return this},
+        update(changes){values=changes;return this},
+        async maybeSingle(){
+          if (filters.some(([k,v])=>row[k]!==v)) return {data:null};
+          row={...row,...values};
+          return {data:row};
+        }
+      };
+    }
+  };
+  return {read:()=>row, submit:changes=>insertOrder(db,validateOrder({...buyer,...changes}))};
+}
+for(const editor of ['', 'OnePay', 'Checkout contact correction']){
+  test('return and edit address and email after '+(editor||'reservation'),async()=>{
+    const f=replayFixture({updated_by:editor});
+    const edits={residentialAddress:'Changed address',email:'updated@example.com'};
+    const result=await f.submit(edits);
+    assert.equal(result.summary.version,4);
+    assert.equal(f.read().residential_address,edits.residentialAddress);
+    assert.equal(f.read().email,edits.email);
+    assert.equal((await f.submit(edits)).summary.version,4);
+  });
+}
+for(const patch of [{payment_reference:'issued'},{payment_status:'paid'},{fulfillment_status:'cancelled'}]){
+  test('redirect to status without edits '+JSON.stringify(patch),async()=>{
+    const f=replayFixture(patch);
+    assert.equal((await f.submit({customerName:'Another Person'})).summary.reviewPayment,true);
+    assert.equal(f.read().version,3);
+  });
+}
+test('two conflicting edits only commit once',async()=>{
+  const f=replayFixture();
+  const results=await Promise.allSettled(['One','Two'].map(customerName=>f.submit({customerName})));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(f.read().version,4);
+});
+test('active payment start blocks edits',async()=>{
+  const f=replayFixture({updated_by:'OnePay starting',updated_at:new Date().toISOString()});
+  await assert.rejects(f.submit({customerName:'Other Buyer'}),e=>e.status===409);
+});
+test('stale checkout needs fresh pricing',async()=>{
+  const f=replayFixture({items:[{...buyer.items[0],lineTotalLkr:1}]});
+  assert.equal((await f.submit({})).summary.refreshCart,true);
+});

@@ -1,7 +1,7 @@
 import { validEmail, emailHint, validName } from '../lib/contact.js';
 import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { useEffect, useRef, useState } from 'react';
-import { reserveRequest } from './checkout-session.js';
+import { reserveRequest, renewRequest } from './checkout-session.js';
 
 const currency = new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 export const money = value => currency.format(value).toLowerCase();
@@ -70,6 +70,12 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
         })
       });
       const order = await response.json().catch(() => null);
+      if (response.status === 409 && order?.refreshCart) renewRequest(request);
+      if (response.ok && order?.reviewPayment && order.orderCode) {
+        redirectToPayment(order, request, null);
+        leaving = true;
+        return;
+      }
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
@@ -80,7 +86,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
       const paymentResponse = await fetch('/api/onepay', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(30000),
-        body: JSON.stringify({ action: 'start', requestId: request.id })
+        body: JSON.stringify({ action: 'start', requestId: request.id, version: order.version })
       });
       const payment = await paymentResponse.json().catch(() => ({}));
       if (!paymentResponse.ok || !payment.redirectUrl) {
@@ -109,15 +115,16 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
     </section>;
   }
 
-  return <section className="checkout-flow">
+  const total = items.reduce((sum, item) => sum + item.lineTotalLkr, 0);
+  return <section className="checkout-flow checkout-page">
     <h1 id="title">checkout</h1>
-    <section className="pre-reserve-intro" aria-labelledby="pre-reserve-heading">
-      <h2 id="pre-reserve-heading">payment and collection</h2>
-        <p>pickup only at lightning spaces. we’ll message you with the pickup location and time once your kit is ready. home delivery is unavailable.</p>
-    </section>
-    <Review items={items} total={items.reduce((sum, item) => sum + item.lineTotalLkr, 0)} />
+    <div className="checkout-layout">
+    <aside>
+      <Review items={items} total={total} />
+      <button type="button" className="continue-link" onClick={backToCart} disabled={submitting}>edit cart</button>
+    </aside>
     <form className="checkout-card checkout-form" onSubmit={submit}>
-      <h2>your details</h2>
+      <h2>contact</h2>
       <fieldset disabled={submitting}>
         <label htmlFor="customer-name">full name</label>
         <input id="customer-name" name="customerName" value={draft.customerName} onChange={change} autoComplete="name" required minLength={2} maxLength={120} />
@@ -132,6 +139,12 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
           <label htmlFor="company">company</label>
           <input id="company" name="company" tabIndex={-1} autoComplete="off" />
         </div>
+        <section className="pre-reserve-intro">
+          <h2>pickup at lightning spaces</h2>
+          <p>we’ll message you with the time and location. bring your order code. no home delivery.</p>
+        </section>
+        <h2>payment</h2>
+        <p>enter your card details on the secure payment page. you’ll return here for confirmation.</p>
         <div className="checkout-consent">
           <input id="order-consent" name="consentGiven" type="checkbox" checked={consent}
             onChange={change} required />
@@ -144,10 +157,10 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
       {invalidUnits && <p className="checkout-error" role="alert">return to the cart and reduce each product and size to 20 items or fewer.</p>}
       {error && <p className="checkout-error" role="alert" ref={errorAlert}>{error}</p>}
       <button type="submit" className="buy" disabled={submitting || !consent || invalidUnits}>
-        {submitting ? 'opening secure checkout…' : 'continue to payment'}
+        {submitting ? 'opening secure checkout…' : 'pay ' + money(total)}
       </button>
     </form>
-    <button type="button" className="continue-link" onClick={backToCart} disabled={submitting}>back to cart</button>
+    </div>
   </section>;
 }
 

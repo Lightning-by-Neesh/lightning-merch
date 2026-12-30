@@ -413,11 +413,12 @@ export default function Store() {
 
   function redirectToPayment(order, request, url) {
     saveReceipt({ ...order, requestId: request.id });
-    try { sessionStorage.setItem('payment-' + request.id, url); } catch { /* Optional resume link. */ }
+    try { if (url) sessionStorage.setItem('payment-' + request.id, url); } catch { /* Optional resume link. */ }
     // Keep checkout mounted until navigation. Back opens the matching status page.
     history.replaceState(null, '', location.pathname + '?receipt=' + order.orderCode + '#order-confirmed');
     finishRequest(request, readCart);
-    location.assign(url);
+    if (url) location.assign(url);
+    else location.reload();
   }
 
   function wash(id) {

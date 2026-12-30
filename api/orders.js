@@ -75,6 +75,7 @@ export function validateOrder(payload) {
 
 function summarize(order) {
   return {
+    version: order.version ?? 1,
     orderCode: order.order_code,
     items: order.items,
     totalLkr: order.total_lkr,
@@ -87,7 +88,7 @@ function summarize(order) {
 
 async function findReplay(supabase, order) {
   const { data: existing, error: lookupError } = await supabase.from('orders')
-    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address,version,updated_by,payment_reference,fulfillment_status,whatsapp_sent_at')
+    .select('order_code,items,total_lkr,payment_method,payment_status,created_at,customer_name,phone,email,residential_address,version,updated_by,updated_at,payment_reference,fulfillment_status,whatsapp_sent_at')
     .eq('request_id', order.requestId)
     .maybeSingle();
   if (lookupError) throw lookupError;
@@ -95,25 +96,32 @@ async function findReplay(supabase, order) {
 
   const sameItems = existing.items.length === order.items.length && order.items.every(item =>
     existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
-  if (!sameItems || existing.residential_address !== order.residentialAddress) {
-    throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
+  if (existing.payment_reference || existing.payment_status !== 'pending_payment' ||
+      existing.fulfillment_status !== 'new' || existing.whatsapp_sent_at) {
+    return { status: 200, summary: { ...summarize(existing), reviewPayment: true } };
   }
-  if (existing.email !== order.email || existing.phone !== order.phone || existing.customer_name !== order.customerName) {
-    // Only allow correction after a failed session start. A concurrent start or
-    // admin edit must win exclusively via the same version guard.
-    if (existing.updated_by !== 'OnePay' || existing.payment_method !== 'onepay' ||
-        existing.payment_reference || existing.payment_status !== 'pending_payment' ||
-        existing.fulfillment_status !== 'new' || existing.whatsapp_sent_at) {
-      throw new OrderError(409, 'Use the original details or contact Lightning about this order.');
+  const starting = existing.updated_by === 'OnePay starting';
+  if (starting && Date.now() - Date.parse(existing.updated_at) < 30000) {
+    throw new OrderError(409, 'Payment is opening. Check your other tab or retry in a moment.');
+  }
+  if (!sameItems || order.items.some(item => !existing.items.some(saved =>
+    saved.slug === item.slug && saved.size === item.size && saved.lineTotalLkr === item.lineTotalLkr))) {
+    return { status: 409, summary: { refreshCart: true, error: 'Your cart changed. Review the current total and continue.' } };
+  }
+  if (existing.email !== order.email || existing.phone !== order.phone ||
+      existing.customer_name !== order.customerName || existing.residential_address !== order.residentialAddress) {
+    if (!starting && !['', 'OnePay', 'Checkout email correction', 'Checkout contact correction'].includes(existing.updated_by)) {
+      throw new OrderError(409, 'Lightning updated this order. Please contact us with ' + existing.order_code + '.');
     }
     const { data, error } = await supabase.from('orders')
-      .update({customer_name: order.customerName, phone: order.phone, email: order.email, version: existing.version + 1, updated_at: new Date().toISOString(), updated_by: 'Checkout contact correction'})
+      .update({residential_address: order.residentialAddress, customer_name: order.customerName, phone: order.phone, email: order.email, version: existing.version + 1, updated_at: new Date().toISOString(), updated_by: 'Checkout contact correction'})
       .eq('request_id', order.requestId).eq('version', existing.version)
-      .is('payment_reference', null).eq('payment_status', 'pending_payment')
+      .eq('payment_reference', '').eq('payment_status', 'pending_payment')
       .select('*').maybeSingle();
     if (error) throw error;
     if (!data) throw new OrderError(409, 'Order changed. Check payment status before retrying.');
     waitUntil(backgroundSync(syncOrderToSheet(data)));
+    return { status: 200, summary: summarize(data) };
   }
   return { status: 200, summary: summarize(existing) };
 }

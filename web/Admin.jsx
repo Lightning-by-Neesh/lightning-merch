@@ -64,7 +64,7 @@ will reserve your order for a bit (24 hours) but if you can’t make the payment
   </div>;
 }
 
-function OrderCard({ order, edit, start, change, save, cancel, saving, editing, outreachId, markOutreach, feedback }) {
+function OrderCard({ reconcile, order, edit, start, change, save, cancel, saving, editing, outreachId, markOutreach, feedback }) {
   const phone = digits(paymentPhone(order.phone) || order.phone);
   const draft = edit?.draft;
   return <article className={'order-card' + (edit ? ' editing' : '')}>
@@ -93,6 +93,9 @@ function OrderCard({ order, edit, start, change, save, cancel, saving, editing, 
           {outreachId === order.id ? 'Marking…' : 'Mark WA sent'}
         </button>
       </div>}
+      {order.payment_method === 'onepay' && order.payment_status === 'pending_payment' &&
+        (order.payment_reference ? <button type="button" disabled={saving || editing} onClick={() => reconcile(order)}>Check with OnePay</button>
+          : <p>Payment link not issued</p>)}
       <button type="button" className="secondary" disabled={saving} onClick={() => start(order)}>Edit order</button>
     </> :
       <form className="edit-form" onSubmit={save}><fieldset disabled={saving}>
@@ -192,6 +195,27 @@ export default function Admin() {
     return () => clearInterval(timer);
   }, [user, autoRefresh, edit, saving, load]);
 
+  async function reconcile(order) {
+    if (writing.current || edit) return;
+    writing.current = true;
+    loadRevision.current++;
+    setSaving(true);
+    let message;
+    try {
+      const response = await fetch('/api/onepay', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({action:'reconcile', orderCode:order.order_code}),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      message = 'Payment status: ' + label(result.status);
+    } catch { message = 'Could not verify payment. Refresh orders and retry.'; }
+    finally { writing.current = false; setSaving(false); }
+    setFeedback(current => ({ ...current, [order.id]: message }));
+    await load();
+  }
+
   async function updateOrder(original, update, message, outreach = false) {
     if (writing.current) return;
     const { id, order_code: orderCode, version: expectedVersion } = original;
@@ -250,7 +274,7 @@ export default function Admin() {
   const search = q.trim().toLowerCase();
   const phoneSearch = /^[+\d().\s-]+$/.test(search) ? digits(search) : '';
   const filtered = orders.filter(order =>
-    ([order.order_code, order.customer_name, order.phone, order.email].some(value => value.toLowerCase().includes(search)) ||
+    ([order.order_code, order.customer_name, order.phone, order.email, order.payment_reference || ''].some(value => value.toLowerCase().includes(search)) ||
       (phoneSearch && (digits(order.phone).includes(phoneSearch) || digits(paymentPhone(order.phone) || '').includes(phoneSearch)))) &&
     (filter === 'Needs WA text' ? needsWhatsApp(order) :
       filter === 'All' || label(order.payment_status) === filter.toLowerCase() || order.fulfillment_status === filter.toLowerCase()));
@@ -267,7 +291,7 @@ export default function Admin() {
   return <main>
     <header className="top"><h1>Lightning orders</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setOrders([]); } }}>Sign out</button></header>
     <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Needs WA text', orders.filter(needsWhatsApp).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>
-    <label>Search orders<input type="search" placeholder="Order code, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
+    <label>Search orders<input type="search" placeholder="Order code, payment reference, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
     <nav className="filters" aria-label="Order filters">{['All', 'Needs WA text', 'Pending Payment', 'Paid', 'New', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
     <div className="actions"><button onClick={exportCsv}>Export CSV</button><button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button><button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>
       <button type="button" aria-pressed={autoRefresh} onClick={() => setAutoRefresh(current => !current)}>Auto-refresh (20s)</button>
@@ -275,7 +299,7 @@ export default function Admin() {
     </div>
     <p role="status">{status}</p><p>{filtered.length} orders shown</p>
     <div className="orders">{filtered.map(order =>
-      <OrderCard key={order.id} order={order} edit={edit?.original.id === order.id ? { ...edit, dirty } : null}
+      <OrderCard reconcile={reconcile} key={order.id} order={order} edit={edit?.original.id === order.id ? { ...edit, dirty } : null}
         start={start} change={change} save={save} cancel={leaveEdit} saving={saving} editing={Boolean(edit)} outreachId={outreachId}
         markOutreach={markOutreach} feedback={feedback[order.id]} />
     )}</div>
