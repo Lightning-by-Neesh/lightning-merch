@@ -202,7 +202,7 @@ export default function Admin() {
     setSaving(true);
     let message;
     try {
-      const response = await fetch('/api/onepay', {
+      const response = await fetch('/api/admin/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({action:'reconcile', orderCode:order.order_code}),
         signal: AbortSignal.timeout(20000)

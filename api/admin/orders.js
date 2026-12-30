@@ -1,3 +1,4 @@
+import paymentHandler from '../onepay.js';
 import { validEmail, emailHint } from '../../lib/contact.js';
 import { paymentPhone, phoneHint } from '../../lib/phone.js';
 import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
@@ -30,6 +31,18 @@ export default async function handler(req, res) {
       const { data, error, count } = await query.range((page - 1) * limit, page * limit - 1);
       if (error) throw error;
       return res.status(200).json({ orders: data, count, page, limit });
+    }
+    if (req.method === 'POST') {
+      if (req.body?.action !== 'reconcile' || !/^LTG-\d+$/.test(req.body.orderCode)) {
+        return res.status(400).json({error:'Choose an order.'});
+      }
+      const {data, error} = await db.from('orders').select('request_id')
+        .eq('order_code', req.body.orderCode).eq('payment_method','onepay').maybeSingle();
+      if (error) throw error;
+      if (!data) return res.status(404).json({error:'OnePay order not found.'});
+      // Use the receipt verification path without exposing the private request ID.
+      return await paymentHandler({method:'POST', headers:req.headers,
+        body:{action:'status', requestId:data.request_id}}, res);
     }
     if (req.method === 'PATCH') {
       const body = req.body;
@@ -88,7 +101,7 @@ export default async function handler(req, res) {
       waitUntil(backgroundSync(syncOrderToSheet(order)));
       return res.status(200).json({ order });
     }
-    res.setHeader('Allow', 'GET, PATCH');
+    res.setHeader('Allow', 'GET, POST, PATCH');
     return res.status(405).json({ error: 'Unsupported method.' });
   } catch { return res.status(503).json({ error: 'Orders are temporarily unavailable.' }); }
 }

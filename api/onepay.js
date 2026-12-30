@@ -1,6 +1,6 @@
 import { products } from '../lib/catalog.js';
 import { waitUntil } from '@vercel/functions';
-import { requireAdmin, serviceClient } from '../lib/admin-auth.js';
+import { serviceClient } from '../lib/admin-auth.js';
 import { backgroundSync, syncOrderToSheet } from '../lib/sheets.js';
 import { createOnePaySession, verifyOnePayPayment } from '../lib/onepay.js';
 
@@ -13,11 +13,7 @@ export default async function handler(req, res) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) return res.status(415).end();
   const body = req.body || {};
   const callback = typeof body.transaction_id === 'string';
-  const adminCheck = !callback && body.action === 'reconcile';
-  if (adminCheck) {
-    if (!await requireAdmin(req, res, {parsed:true})) return;
-    if (!/^LTG-\d+$/.test(body.orderCode)) return res.status(400).end();
-  } else if (callback ? !txId.test(body.transaction_id) : typeof body.requestId !== 'string' || !receiptId.test(body.requestId) ||
+  if (callback ? !txId.test(body.transaction_id) : typeof body.requestId !== 'string' || !receiptId.test(body.requestId) ||
       !['start', 'status'].includes(body.action)) return res.status(400).end();
   try {
     const db = serviceClient();
@@ -25,7 +21,6 @@ export default async function handler(req, res) {
     const query = db.from('orders').select('*');
     let { data: order, error } = await (callback
       ? query.eq('payment_method', 'onepay').eq('payment_reference', body.transaction_id)
-      : adminCheck ? query.eq('order_code', body.orderCode)
       : query.eq('request_id', body.requestId)).maybeSingle();
     if (error) throw error;
     if (!order) return res.status(404).end();
