@@ -1,3 +1,4 @@
+import { products } from '../lib/catalog.js';
 import { waitUntil } from '@vercel/functions';
 import { serviceClient } from '../lib/admin-auth.js';
 import { backgroundSync, syncOrderToSheet } from '../lib/sheets.js';
@@ -34,6 +35,10 @@ export default async function handler(req, res) {
     if (!callback && body.action === 'start') {
       if (order.payment_status !== 'pending_payment' || order.fulfillment_status === 'cancelled' ||
           order.payment_reference || order.whatsapp_sent_at) return res.status(409).json({error:'Check your existing payment or contact Lightning with your order code.'});
+      if (order.items.some(item => {
+        const product = products.find(product => product.slug === item.slug);
+        return !product || product.priceLkr * item.quantity !== item.lineTotalLkr;
+      })) return res.status(409).json({error:'Price changed. Please start a new checkout.'});
       // Claim even a retry before calling the gateway. Expire abandoned claims
       // after the gateway timeout so a stopped function cannot block the order.
       const starting = 'OnePay starting';
@@ -43,8 +48,7 @@ export default async function handler(req, res) {
       if (!order) return busy();
       let session;
       try {
-        const returnPath = order.items.some(item => item.slug === 'payment-test') ? '/payment-test' : '/';
-        session = await createOnePaySession(order, credentials, 'https://www.lightning.lk' + returnPath + '?receipt=' + order.order_code + '#order-confirmed');
+        session = await createOnePaySession(order, credentials, 'https://www.lightning.lk/?receipt=' + order.order_code + '#order-confirmed');
       } catch (error) {
         await update({ payment_method: 'onepay' });
         throw error;

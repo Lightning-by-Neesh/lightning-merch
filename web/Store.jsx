@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { products, sizes } from '../lib/catalog.js';
 import { Checkout, money, OrderConfirmed } from './Checkout.jsx';
-import { paymentTest, sandbox, cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
+import { cartKey, finishRequest, saveCart, saveReceipt, readReceipt, clearReceipt } from './checkout-session.js';
 import { finishFlight, flySticker, motionsOff, playStickerShutter, stickerPose } from './sticker.js';
 import useSoundtrack from './useSoundtrack.js';
 import BoltSpace from './BoltSpace.jsx';
 import './store.css';
 
-const entryGateEnabled = !sandbox && !paymentTest;
+const entryGateEnabled = true;
 
 const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '') || '94766672557';
 
@@ -380,10 +380,6 @@ export default function Store() {
 
   function close() {
     if (busyRef.current) return;
-    if (paymentTest) {
-      location.assign('/admin');
-      return;
-    }
     if (confirmed) {
       history.replaceState(null, '', location.pathname + '#kits');
       setKey('kits');
@@ -469,7 +465,6 @@ export default function Store() {
     </BoltSpace>
     <dialog ref={dialog} className={'shop-dialog' + (object ? ' is-themed' : '')} data-palette={object?.palette} data-product-id={object?.id} aria-labelledby="title" onCancel={event => { event.preventDefault(); close(); }}>
       <div className="dialog-bar">
-        {sandbox && <strong style={{fontSize: 12}}>test only</strong>}
         {!confirmed && <button id="back" ref={back} type="button" disabled={busy} onClick={close}>back</button>}
         {soundControl}
         {object && <CartButton count={count} onClick={() => open('cart')} compact />}

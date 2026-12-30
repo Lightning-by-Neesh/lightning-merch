@@ -60,18 +60,6 @@
     {
       "source": "/admin",
       "destination": "/admin/index.html"
-    },
-    {
-      "source": "/sandbox",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin/sandbox",
-      "destination": "/admin/index.html"
-    },
-    {
-      "source": "/payment-test",
-      "destination": "/index.html"
     }
   ],
   "redirects": [

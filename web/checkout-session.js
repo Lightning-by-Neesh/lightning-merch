@@ -1,11 +1,8 @@
-export const sandbox = location.pathname.replace(/\/+$/, '') === '/sandbox';
-export const paymentTest = location.pathname === '/payment-test';
-const prefix = paymentTest ? 'payment-test-' : sandbox ? 'test-' : '';
-const requestKey = prefix + 'lightning-merch-checkout-v1';
+const requestKey = 'lightning-merch-checkout-v1';
 let memoryRequest = null;
 let storageAvailable = true;
 let memoryCart = [];
-export const cartKey = prefix + 'lightning-merch-cart-v1';
+export const cartKey = 'lightning-merch-cart-v1';
 
 function snapshot(cart) {
   return JSON.stringify(cart.map(({ id, size, qty }) => [id, size, qty])
@@ -63,7 +60,7 @@ export function finishRequest(request, readCart) {
 }
 
 
-const receiptKey = prefix + 'lightning-merch-receipt-v1';
+const receiptKey = 'lightning-merch-receipt-v1';
 
 function receiptStores(action) {
   for (const name of ['sessionStorage', 'localStorage']) {
