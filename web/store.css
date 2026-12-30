@@ -418,6 +418,3 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
   .checkout-layout aside { grid-column: 2; grid-row: 1; position: sticky; top: 12px; }
   .checkout-layout form { grid-column: 1; grid-row: 1; }
 }
-
-.checkout-layout .storage-note { color: var(--muted); font-size: 0.9rem; }
-.checkout-layout .storage-note a { color: inherit; text-decoration: underline; }
