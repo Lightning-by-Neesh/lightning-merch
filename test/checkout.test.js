@@ -93,3 +93,24 @@ test('stale checkout needs fresh pricing',async()=>{
   const f=replayFixture({items:[{...buyer.items[0],lineTotalLkr:1}]});
   assert.equal((await f.submit({})).summary.refreshCart,true);
 });
+
+for (const method of ['whatsapp_bank_transfer', 'onepay']) {
+  test('fresh checkout before gateway opens with database default ' + method, async () => {
+    const order = validateOrder(buyer);
+    const filters = {};
+    let writes = 0;
+    const db = {
+      rpc: async () => ({data:{order_code:'LTG-1234',payment_method:method,payment_status:'pending_payment'}}),
+      from(name){assert.equal(name,'orders');return this},
+      update(value){assert.deepEqual(value,{payment_method:'onepay'});writes++;return this},
+      eq(key,value){filters[key]=value;return this},
+      is(key,value){filters[key]=value;return {}}
+    };
+    const result = await insertOrder(db,order);
+    assert.equal(result.status,201);
+    assert.equal(result.summary.paymentMethod,'onepay');
+    assert.equal(writes,Number(method!=='onepay'));
+    if(writes) assert.deepEqual(filters,{request_id:order.requestId,order_code:'LTG-1234',version:1,
+      payment_method:method,payment_status:'pending_payment',payment_reference:'',whatsapp_sent_at:null});
+  });
+}

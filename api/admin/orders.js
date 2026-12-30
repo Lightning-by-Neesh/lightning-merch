@@ -52,15 +52,16 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'A valid order version is required.' });
       }
       const update = {};
-      const allowed = ['orderCode', 'expectedVersion', 'payment_status', 'fulfillment_status', 'payment_reference', 'phone', 'email', 'residential_address', 'whatsapp_sent'];
-      if (Object.keys(body).some(key => !allowed.includes(key))) return res.status(400).json({ error: 'That field cannot be edited.' });
-      for (const [field, values] of [['payment_status', payments], ['fulfillment_status', fulfillments]]) {
-        if (body[field] !== undefined) {
-          if (!values.includes(body[field])) return res.status(400).json({ error: 'Invalid status.' });
-          update[field] = body[field];
-        }
+      if (['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => Object.hasOwn(body, key))) {
+        return res.status(409).json({error: 'Payment and historical messaging records are read-only.'});
       }
-      for (const [field, min, max] of [['payment_reference', 0, 120], ['phone', 7, 30], ['email', 3, 254], ['residential_address', 5, 500]]) {
+      const allowed = ['orderCode', 'expectedVersion', 'fulfillment_status', 'phone', 'email', 'residential_address'];
+      if (Object.keys(body).some(key => !allowed.includes(key))) return res.status(400).json({ error: 'That field cannot be edited.' });
+      if (body.fulfillment_status !== undefined) {
+        if (!fulfillments.includes(body.fulfillment_status)) return res.status(400).json({error:'Invalid status.'});
+        update.fulfillment_status = body.fulfillment_status;
+      }
+      for (const [field, min, max] of [['phone', 7, 30], ['email', 3, 254], ['residential_address', 5, 500]]) {
         if (body[field] === undefined) continue;
         if (typeof body[field] !== 'string') return res.status(400).json({ error: 'Invalid ' + field });
         const value = (field === 'residential_address' ? body[field] : body[field].replace(/[\r\n]/g, '')).trim();
@@ -69,12 +70,7 @@ export default async function handler(req, res) {
         if (field === 'email' && !validEmail(value)) return res.status(400).json({ error: emailHint });
         update[field] = value;
       }
-      if (Object.hasOwn(body, 'whatsapp_sent')) {
-        if (typeof body.whatsapp_sent !== 'boolean') return res.status(400).json({ error: 'Invalid WhatsApp outreach status.' });
-        update.whatsapp_sent = body.whatsapp_sent;
-      }
       if (!Object.keys(update).length) return res.status(400).json({ error: 'No changes supplied.' });
-      const editsPayment = ['payment_reference', 'payment_status', 'whatsapp_sent'].some(key => key in update);
       const fulfilling = ['packed', 'dispatched'].includes(update.fulfillment_status);
       const {data: existing, error: readError} = await db.from('orders')
         .select('payment_method,payment_status,updated_by,updated_at,items').eq('order_code', body.orderCode).maybeSingle();
@@ -85,11 +81,8 @@ export default async function handler(req, res) {
       if (fulfilling && existing?.items.some(item => item.slug === 'payment-test')) {
         return res.status(409).json({error: 'Test orders have no merchandise to fulfill.'});
       }
-      if (editsPayment || fulfilling) {
-        if (fulfilling && (update.payment_status ?? existing?.payment_status) !== 'paid') {
-          return res.status(409).json({error: 'Confirm payment before packing or dispatching this order.'});
-        }
-        if (editsPayment && existing?.payment_method === 'onepay') return res.status(409).json({error:'OnePay manages this payment.'});
+      if (fulfilling && existing?.payment_status !== 'paid') {
+        return res.status(409).json({error: 'Confirm payment before packing or dispatching this order.'});
       }
       const { data, error } = await db.rpc('edit_admin_order', {
         p_code: body.orderCode, p_version: body.expectedVersion, p_editor: user.email, p_update: update

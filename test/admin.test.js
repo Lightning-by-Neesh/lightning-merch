@@ -32,6 +32,18 @@ test('admin safeguards and payment reconciliation with simulated services',async
   for(const change of [{payment_status:'paid'},{payment_reference:'other'},{whatsapp_sent:true},{fulfillment_status:'packed'},{fulfillment_status:'dispatched'}]){
     assert.equal((await call('PATCH',{expectedVersion:1,...change})).code,409);
   }
+  const online=row;
+  for(const status of ['pending_payment','paid']){
+    row={...online,payment_method:'whatsapp_bank_transfer',payment_status:status,
+      payment_reference:status==='paid'?'old-reference':'',whatsapp_sent_at:status==='paid'?'2026-01-01':null};
+    const before={...row};
+    for(const change of [{payment_status:'paid'},{payment_reference:''},{whatsapp_sent:true},{whatsapp_sent:false}]){
+      assert.equal((await call('PATCH',{expectedVersion:1,...change})).code,409);
+    }
+    assert.deepEqual((await call('GET')).body.orders[0],before);
+    assert.equal(writes,0);
+  }
+  row=online;
   for(const confirmed of [false,true,true]){
     paid=confirmed;
     const response=await call('POST',{action:'reconcile'});

@@ -12,7 +12,7 @@ create table public.orders (
   consent_at timestamptz not null default now(),
   items jsonb not null check (jsonb_typeof(items) = 'array'),
   total_lkr integer not null check (total_lkr > 0),
-  payment_method text not null default 'whatsapp_bank_transfer',
+  payment_method text not null default 'onepay',
   payment_status text not null default 'pending_payment'
     check (payment_status in ('pending_payment', 'paid', 'failed', 'refunded')),
   payment_reference text not null default '',

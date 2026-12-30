@@ -137,7 +137,18 @@ export async function insertOrder(supabase, order) {
     p_items: order.items,
     p_total_lkr: order.items.reduce((total, item) => total + item.lineTotalLkr, 0)
   });
-  if (!error) return { status: 201, summary: summarize(data) };
+  if (!error) {
+    // Older installations default to bank transfer. Only initialize a just-inserted
+    // reservation, never a replay or a previously saved order.
+    if (data.payment_method === 'whatsapp_bank_transfer') {
+      const { error: initError } = await supabase.from('orders').update({ payment_method: 'onepay' })
+        .eq('request_id', order.requestId).eq('order_code', data.order_code).eq('version', 1)
+        .eq('payment_method', data.payment_method).eq('payment_status', 'pending_payment')
+        .eq('payment_reference', '').is('whatsapp_sent_at', null);
+      if (initError) throw initError;
+    }
+    return { status: 201, summary: summarize({ ...data, payment_method: 'onepay' }) };
+  }
   if (error.code !== '23505') throw error;
 
   const replay = await findReplay(supabase, order);
