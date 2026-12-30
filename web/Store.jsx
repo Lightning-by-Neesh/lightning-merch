@@ -134,11 +134,11 @@ function Product({ product, add, cart, checkout }) {
               <circle cx="10" cy="10" r="6" /><path d="m14.5 14.5 5 5m-12-9.5h5m-2.5-2.5v5" />
             </svg>
           </button>}
-          <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photoSource : product.art}
-            alt={photoVisible ? photo.alt : 'white line sketch of the lightning ' + product.name.toLowerCase()}
+          <img className={'hero' + (photoVisible ? '' : ' illustration')} src={photoVisible ? photoSource : product.photos[0].thumbnail}
+            alt={photoVisible ? photo.alt : product.photos[0].alt}
             onError={photoVisible ? recoverPhoto : undefined} draggable="false" />
         </div>
-        <figcaption>{photoVisible ? photo.alt : "actual products won't be a sketch obv"}</figcaption>
+        <figcaption>{photoVisible ? photo.alt : product.photos[0].alt}</figcaption>
       </figure>
       <dialog className="product-zoom" ref={zoomDialog} aria-label="enlarged product photo" onClick={event => {
         if (event.target === event.currentTarget || event.target.tagName === 'IMG') event.currentTarget.close();
@@ -447,7 +447,7 @@ export default function Store() {
         event.currentTarget.style.setProperty('--tilt-y', ((event.clientX - bounds.left) / bounds.width - .5) * 32 + 'deg');
       }}>
       <span className="kit-float">
-        <img src={product.art} alt="" className="art" draggable="false" />
+        <img src={product.photos[0].src} alt={product.photos[0].alt} className="art" draggable="false" />
       </span>
       <span className="kit-shadow" aria-hidden="true" />
     </button>;
