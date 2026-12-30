@@ -1,3 +1,4 @@
+import { validEmail, emailHint, validName } from '../lib/contact.js';
 import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { useEffect, useRef, useState } from 'react';
 import { reserveRequest } from './checkout-session.js';
@@ -44,6 +45,9 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
       email: fields.get('email').replace(/[\r\n]/g, '').trim(),
       residentialAddress: fields.get('residentialAddress').trim()
     };
+    if (!validName(buyer.customerName)) return setError('Enter your full name.');
+    if (!validEmail(buyer.email)) return setError(emailHint);
+    if (buyer.residentialAddress.length < 5) return setError('Check your residential address.');
     if (!paymentPhone(buyer.phone)) {
       setError(phoneHint);
       return;
@@ -53,6 +57,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
     onBusy(true);
     setError('');
     let leaving = false;
+    let reference = '';
     try {
       const request = await reserveRequest(cart, readCart);
       const response = await fetch('/api/orders', {
@@ -68,11 +73,13 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
       if (!response.ok || !order?.orderCode) {
         throw new Error(order?.error || 'We could not confirm your order. Try again with the same details.');
       }
+      reference = ' Order ' + order.orderCode + '.';
       if (order.totalLkr !== items.reduce((total, item) => total + item.lineTotalLkr, 0)) {
         throw new Error('The price changed. Refresh the shop and review your total before paying.');
       }
       const paymentResponse = await fetch('/api/onepay', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(30000),
         body: JSON.stringify({ action: 'start', requestId: request.id })
       });
       const payment = await paymentResponse.json().catch(() => ({}));
@@ -84,7 +91,7 @@ export function Checkout({ cart, items, readCart, redirectToPayment, backToCart,
     } catch (failure) {
       const connectionIssue = failure instanceof TypeError || failure.name === 'TimeoutError';
       setError((connectionIssue ? 'We could not confirm your order. Try again with the same details.' :
-        (failure.message || 'checkout could not be completed.')).toLowerCase());
+        (failure.message || 'checkout could not be completed.')).toLowerCase() + reference.toLowerCase());
     } finally {
       if (!leaving) {
         inFlight.current = false;

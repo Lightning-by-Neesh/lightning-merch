@@ -1,3 +1,4 @@
+import { validEmail, emailHint, validName } from '../lib/contact.js';
 import { paymentPhone, phoneHint } from '../lib/phone.js';
 import { waitUntil } from '@vercel/functions';
 import { backgroundSync, syncOrderToSheet } from '../lib/sheets.js';
@@ -8,7 +9,7 @@ import { products, sizes } from '../lib/catalog.js';
 
 const productsBySlug = new Map(products.map(product => [product.slug, product]));
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 let client;
 
 class OrderError extends Error {
@@ -41,7 +42,8 @@ export function validateBuyer(payload) {
   const phone = requiredText(cleanLine(payload.phone), 7, 30, 'phone number');
   const email = requiredText(cleanLine(payload.email), 3, 254, 'email address');
   if (!paymentPhone(phone)) throw new OrderError(400, phoneHint);
-  if (!emailPattern.test(email)) throw new OrderError(400, 'Enter a valid email address.');
+  if (!validEmail(email)) throw new OrderError(400, emailHint);
+  if (!validName(customerName)) throw new OrderError(400, 'Enter your full name.');
   const residentialAddress = requiredText(payload.residentialAddress, 5, 500, 'residential address');
   if (payload.consentGiven !== true) throw new OrderError(400, 'Please give your consent before placing an order.');
   return { requestId: payload.requestId, customerName, phone, email, residentialAddress };
@@ -93,20 +95,19 @@ async function findReplay(supabase, order) {
 
   const sameItems = existing.items.length === order.items.length && order.items.every(item =>
     existing.items.some(saved => saved.slug === item.slug && saved.size === item.size && saved.quantity === item.quantity));
-  if (!sameItems || existing.customer_name !== order.customerName || existing.phone !== order.phone ||
-      existing.residential_address !== order.residentialAddress) {
+  if (!sameItems || existing.residential_address !== order.residentialAddress) {
     throw new OrderError(409, 'This checkout was already submitted with different details. Retry with the original details.');
   }
-  if (existing.email !== order.email) {
+  if (existing.email !== order.email || existing.phone !== order.phone || existing.customer_name !== order.customerName) {
     // Only allow correction after a failed session start. A concurrent start or
     // admin edit must win exclusively via the same version guard.
     if (existing.updated_by !== 'OnePay' || existing.payment_method !== 'onepay' ||
         existing.payment_reference || existing.payment_status !== 'pending_payment' ||
         existing.fulfillment_status !== 'new' || existing.whatsapp_sent_at) {
-      throw new OrderError(409, 'Use the original email or contact Lightning about this order.');
+      throw new OrderError(409, 'Use the original details or contact Lightning about this order.');
     }
     const { data, error } = await supabase.from('orders')
-      .update({email: order.email, version: existing.version + 1, updated_at: new Date().toISOString(), updated_by: 'Checkout email correction'})
+      .update({customer_name: order.customerName, phone: order.phone, email: order.email, version: existing.version + 1, updated_at: new Date().toISOString(), updated_by: 'Checkout contact correction'})
       .eq('request_id', order.requestId).eq('version', existing.version)
       .is('payment_reference', null).eq('payment_status', 'pending_payment')
       .select('*').maybeSingle();

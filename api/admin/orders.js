@@ -1,3 +1,5 @@
+import { validEmail, emailHint } from '../../lib/contact.js';
+import { paymentPhone, phoneHint } from '../../lib/phone.js';
 import { requireAdmin, serviceClient } from '../../lib/admin-auth.js';
 import { syncOrderToSheet, backgroundSync } from '../../lib/sheets.js';
 import { waitUntil } from '@vercel/functions';
@@ -49,8 +51,8 @@ export default async function handler(req, res) {
         if (typeof body[field] !== 'string') return res.status(400).json({ error: 'Invalid ' + field });
         const value = (field === 'residential_address' ? body[field] : body[field].replace(/[\r\n]/g, '')).trim();
         if (value.length < min || value.length > max || value.includes('\0')) return res.status(400).json({ error: 'Invalid ' + field });
-        if (field === 'phone' && (!/^[+\d ()-]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g, '')))) return res.status(400).json({ error: 'Invalid phone.' });
-        if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return res.status(400).json({ error: 'Invalid email.' });
+        if (field === 'phone' && !paymentPhone(value)) return res.status(400).json({ error: phoneHint });
+        if (field === 'email' && !validEmail(value)) return res.status(400).json({ error: emailHint });
         update[field] = value;
       }
       if (Object.hasOwn(body, 'whatsapp_sent')) {

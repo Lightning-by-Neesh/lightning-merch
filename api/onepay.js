@@ -52,7 +52,10 @@ export default async function handler(req, res) {
       } catch (error) {
         await update({ payment_method: 'onepay' });
         if (error.message === 'Gateway response 400: email') {
-          return res.status(422).json({error:'Please check your email address or use another email and retry. Order ' + order.order_code});
+          return res.status(422).json({error:'Please check your email address or use another email and retry.'});
+        }
+        if (error.message === 'Gateway response 400: phone' || error.message === 'Gateway response 400: name') {
+          return res.status(422).json({error:'Check your full name and phone number including country code.'});
         }
         throw error;
       }
@@ -90,5 +93,5 @@ export default async function handler(req, res) {
   } catch (err) {
     const diagnostic = /^Gateway response \d{3}(?:: [a-z ]+)?$/.test(err.message) ? err.message : err.name;
     console.error('OnePay checkout', diagnostic);
-    return res.status(503).json({error:'OnePay is temporarily unavailable. Keep your order code and try again.'}); }
+    return res.status(503).json({error:'OnePay is temporarily unavailable. Keep your order code and contact Lightning if this continues.'}); }
 }

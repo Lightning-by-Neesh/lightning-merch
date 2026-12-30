@@ -1,3 +1,4 @@
+import { paymentPhone } from '../lib/phone.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const payments = ['pending_payment', 'paid', 'failed', 'refunded'];
@@ -64,8 +65,7 @@ will reserve your order for a bit (24 hours) but if you can’t make the payment
 }
 
 function OrderCard({ order, edit, start, change, save, cancel, saving, editing, outreachId, markOutreach, feedback }) {
-  let phone = digits(order.phone);
-  if (phone.startsWith('0') && phone.length === 10) phone = '94' + phone.slice(1);
+  const phone = digits(paymentPhone(order.phone) || order.phone);
   const draft = edit?.draft;
   return <article className={'order-card' + (edit ? ' editing' : '')}>
     <header><h2>{order.order_code}</h2><strong>{money(order.total_lkr)}</strong></header>
@@ -251,7 +251,7 @@ export default function Admin() {
   const phoneSearch = /^[+\d().\s-]+$/.test(search) ? digits(search) : '';
   const filtered = orders.filter(order =>
     ([order.order_code, order.customer_name, order.phone, order.email].some(value => value.toLowerCase().includes(search)) ||
-      (phoneSearch && digits(order.phone).includes(phoneSearch))) &&
+      (phoneSearch && (digits(order.phone).includes(phoneSearch) || digits(paymentPhone(order.phone) || '').includes(phoneSearch)))) &&
     (filter === 'Needs WA text' ? needsWhatsApp(order) :
       filter === 'All' || label(order.payment_status) === filter.toLowerCase() || order.fulfillment_status === filter.toLowerCase()));
   function exportCsv() {
