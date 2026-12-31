@@ -1,3 +1,4 @@
+import { isPrelaunch, ordersForView } from './order-view.js';
 import { paymentPhone } from '../lib/phone.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -24,6 +25,7 @@ function OrderCard({ reconcile, order, edit, start, change, save, cancel, saving
   return <article className={'order-card' + (edit ? ' editing' : '')}>
     <header><h2>{order.order_code}</h2><strong>{money(order.total_lkr)}</strong></header>
     <div className="badges">
+      {isPrelaunch(order) && <span className="badge">Prelaunch · verify before packing</span>}
       <span className="badge">{order.payment_method === 'onepay' ? 'OnePay'
         : order.payment_method === 'whatsapp_bank_transfer' && (order.whatsapp_sent_at || order.payment_reference || ['paid', 'refunded'].includes(order.payment_status))
           ? 'Bank transfer (historical)' : 'No confirmed payment method'}</span>
@@ -70,7 +72,9 @@ export default function Admin() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [loaded, setLoaded] = useState(false);
-  const [orders, setOrders] = useState([]);
+  const [allOrders, setOrders] = useState([]);
+  const [includeTests, setIncludeTests] = useState(false);
+  const orders = ordersForView(allOrders, includeTests);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
   const [status, setStatus] = useState('');
@@ -225,6 +229,12 @@ export default function Admin() {
   return <main>
     <header className="top"><h1>Lightning orders</h1><button onClick={async () => { if (!leaveEdit()) return; try { await api('auth', { method: 'DELETE' }); } catch (error) { setStatus(error.message); } finally { loadRevision.current++; setUser(null); setLoaded(false); setOrders([]); } }}>Sign out</button></header>
     {!loaded ? <p role="status">{status || "Loading orders…"}</p> : <section className="stats">{[['Total orders', orders.length], ['Pending payment', orders.filter(order => order.payment_status === 'pending_payment').length], ['Ready to pack', orders.filter(readyToPack).length], ['Paid', orders.filter(order => order.payment_status === 'paid').length], ['Confirmed revenue', money(orders.filter(order => order.payment_status === 'paid' && order.fulfillment_status !== 'cancelled').reduce((sum, order) => sum + order.total_lkr, 0))]].map(([title, value]) => <div key={title}><span>{title}</span><strong>{value}</strong></div>)}</section>}
+    {loaded && <div className="actions">
+      <button type="button" aria-pressed={includeTests} onClick={() => {
+        if (leaveEdit()) { setIncludeTests(!includeTests); setFilter('All'); setQ(''); }
+      }}>{includeTests ? 'Show customer orders only' : 'Include prelaunch orders'}</button>
+      <span>{includeTests ? 'Full history including test payments' : 'Customer totals exclude ' + (allOrders.length - orders.length) + ' pending prelaunch orders. All paid orders are included.'}</span>
+    </div>}
     <label>Search orders<input type="search" placeholder="Order code, payment reference, name, phone or email" value={q} onChange={event => { if (leaveEdit()) setQ(event.target.value); }} /></label>
     <nav className="filters" aria-label="Order filters">{['All', 'Ready to pack', 'Pending Payment', 'Paid', 'New', 'Packed', 'Dispatched', 'Cancelled'].map(value => <button aria-pressed={filter === value} key={value} onClick={() => { if (filter !== value && leaveEdit()) setFilter(value); }}>{value}</button>)}</nav>
     <div className="actions"><button disabled={!loaded} onClick={exportCsv}>Export CSV</button>{sheetsEnabled && <button disabled={busy} onClick={async () => { setBusy(true); try { const result = await api('sheets-sync', { method: 'POST' }); setStatus(result.skipped ? 'Google Sheets is not configured yet.' : 'Synced ' + result.synced + ' orders.'); } catch (error) { setStatus(error.message); } finally { setBusy(false); } }}>{busy ? 'Syncing…' : 'Sync to Google Sheet'}</button>}<button onClick={() => { if (leaveEdit()) load(); }}>Refresh orders</button>

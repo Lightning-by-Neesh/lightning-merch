@@ -52,3 +52,15 @@ test('admin safeguards and payment reconciliation with simulated services',async
     assert.equal(response.body.requestId,undefined);
   }
 });
+
+import { ordersForView } from '../web/order-view.js';
+
+test('customer view is reversible and new payments stay visible',()=>{
+  const original=[1025,1027,1043,1057,1058,1063,1066,1067].map(id=>({
+    order_code:'LTG-'+id,payment_status:[1027,1043,1063].includes(id)?'paid':'pending_payment'
+  }));
+  assert.deepEqual(ordersForView(original,false).map(o=>o.order_code),['LTG-1027','LTG-1043','LTG-1058','LTG-1063','LTG-1067']);
+  assert.equal(ordersForView(original,true),original);
+  assert.equal(original.length,8);
+  assert.equal(ordersForView([{order_code:'LTG-1066',payment_status:'paid'}],false).length,1);
+});
