@@ -122,7 +122,7 @@
   letter-spacing: -.05em;
 }
 .shop-dialog .info .price { color: #dce8ff; font-size: 21px; }
-.shop-dialog .media-well { border-radius: 16px; }
+.shop-dialog .media-well, .shop-dialog .product-zoom img { border-radius: 16px; }
 .shop-dialog .detail .order, .shop-dialog .checkout-card, .shop-dialog .cart-summary, .shop-dialog .cart-empty {
   background: var(--panel);
   border: 1px solid #41577a;
@@ -193,7 +193,7 @@
 }
 
 /* Product gallery */
-.shop-dialog .detail .media-well { background: transparent; border-radius: 0; height: min(80svh, 880px); }
+.shop-dialog .detail .media-well { background: transparent; height: min(80svh, 880px); }
 .shop-dialog .detail .stage { display: flex; flex-direction: row-reverse; align-items: center; gap: clamp(12px, 3vw, 36px); }
 .shop-dialog .detail .media-frame { flex: 1; min-width: 0; }
 .shop-dialog .detail .media-frame figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -224,7 +224,18 @@ body.shop-page :is(.bolt-site, .shop-dialog) :not(input, textarea, select, optio
   text-transform: lowercase;
 }
 
-.shop-dialog .detail .media-well { position: relative; isolation: isolate; }
+.shop-dialog .detail .hero { border-radius: inherit; }
+@media (min-width: 681px) {
+  /* Fit the image box to the photograph so its visible corners stay rounded. */
+  .shop-dialog .detail .hero {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-width: 0;
+  }
+}
+.shop-dialog .detail .media-well { position: relative; isolation: isolate; grid-template: 100% / 100%; }
 .shop-dialog .detail .media-well::before {
   content: "";
   position: absolute;
