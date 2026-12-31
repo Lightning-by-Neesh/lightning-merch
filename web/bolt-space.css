@@ -312,7 +312,7 @@
   text-transform: uppercase;
 }
 
-#board { position: relative; width: min(100%, 1120px); }
+
 .receipt-return {
   position: absolute;
   right: 0;
@@ -1108,4 +1108,77 @@ html.bolt-document {
   .space-orbit[data-offset="-1"] { left: 6%; }
   .space-orbit[data-offset="-2"] { left: 6%; top: calc(var(--space-center-y) + 16svh); }
   .space-orbit[data-offset="1"] { left: 92%; }
+}
+
+.bolt-layer.bolt-kits { padding: 0; background: #100708; }
+.bolt-kits #board {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.kit-campaign {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.bolt-site .kit-campaign:focus-visible { outline-offset: -5px; }
+.kit-campaign img {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  max-width: none;
+}
+@container (aspect-ratio > 5/4) {
+  .kit-campaign {
+    background: url('/products/night-wide.webp') center top / max(250cqh, 100%) auto no-repeat;
+  }
+  /* Align the original photograph with the extended edges. */
+  .kit-campaign img {
+    top: 0;
+    width: max(125cqh, 50%);
+    height: auto;
+    mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+  }
+}
+.bolt-kits .receipt-return { top: 76px; right: 17%; color: white; }
+@media (max-width: 680px) {
+  .bolt-kits .receipt-return { top: 66px; right: 12px; }
+}
+@container (aspect-ratio < 3/4) {
+  .kit-campaign {
+    background: radial-gradient(ellipse at 44% 26%, #543534, #1a1011 65%);
+  }
+  .kit-campaign img {
+    bottom: 0;
+    height: min(100%, 135cqw);
+    object-position: 48% bottom;
+    mask-image: linear-gradient(transparent, black 15%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kit-campaign::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 19%;
+    translate: -50% 50%;
+    width: 12px;
+    height: 12px;
+    border: 1px solid white;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: kit-ripple 2.6s ease-out 1s 2;
+  }
+  @keyframes kit-ripple {
+    0% { scale: .5; }
+    18% { opacity: .55; }
+    70%, 100% { opacity: 0; scale: 2.5; }
+  }
 }

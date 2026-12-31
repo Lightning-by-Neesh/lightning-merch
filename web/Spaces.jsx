@@ -131,7 +131,7 @@ export default function Spaces() {
           {space.category === 'Archive feature' ? 'read the feature' : space.category ? 'read about this event' : 'read about this run'}
         </a>}
         {((!past && !registrationUrl) || next < 0) &&
-          <a className="space-link space-reserve" href="https://www.instagram.com/lightningbyneesh/">follow for the next run</a>}
+          <a className="space-link space-reserve" href="https://www.instagram.com/lightning.space/">follow for the next run</a>}
         <details className="space-more" key={space.id}>
           <summary>read more</summary>
           <div className="space-more-copy" data-month-only={space.startsAt.length === 7}>
