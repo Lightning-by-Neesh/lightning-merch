@@ -862,47 +862,12 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
 .space-return::after { display: none; }
 
 
-.space-more { position: relative; pointer-events: auto; }
-.space-more summary {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding-inline: .9em;
-  border: 1px solid #ffffff80;
-  border-radius: 99px;
-  background: #0d235c80;
-  cursor: pointer;
-  font-size: clamp(11px, calc(var(--space-radius) * .097), 20px);
-  font-weight: 500;
-}
-.space-more summary::-webkit-details-marker { display: none; }
-.space-more summary:focus-visible { outline: 2px solid #c8d7ff; outline-offset: 3px; }
-.space-more-copy {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  translate: -50% 0;
-  width: min(240px, 66vw);
-  max-height: min(240px, 42svh);
-  overflow: auto;
-  padding: 14px 16px;
-  border: 1px solid #8097d0;
-  border-radius: 14px;
-  background: #081735;
-  color: #edf3ff;
-  box-shadow: 0 8px 24px #040a1f80;
-  font-size: 13px;
-}
-.space-more-copy h3 { margin: 0 0 8px; font-size: 15px; }
-.space-more-copy p { margin: 4px 0 0; }
 @media (max-height: 480px) {
   .space-below { top: calc(var(--space-center-y) + var(--space-radius)); gap: 0; }
   .space-return { min-height: 36px; }
 }
 
 
-.space-more summary:hover { background: #ffffff1f; }
-.space-more[open] { z-index: 2; }
 .spaces-timeline .space-event-name,
 .spaces-timeline .space-event-note {
   display: -webkit-box;
@@ -923,27 +888,6 @@ button.space-orbit:not(:disabled):is(:hover, :focus-visible) .space-orbit-shape 
     #000 calc(var(--space-radius) * 1.12));
 }
 
-.space-more summary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .6em;
-  background: #142e68;
-  border-color: #b4c6ef;
-  color: #fff;
-}
-.space-more summary::after {
-  content: "";
-  width: .42em;
-  height: .42em;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  rotate: 45deg;
-  translate: 0 -.12em;
-}
-.space-more[open] summary { background: #294a86; }
-.space-more[open] summary::after { rotate: 225deg; translate: 0 .12em; }
-.space-more summary:hover { background: #294a86; }
 
 .space-orbit[data-past="true"][data-preview="true"] {
   opacity: max(.45, calc(.96 - .12 * var(--orbit-distance)));
@@ -960,20 +904,6 @@ button.space-orbit[data-past="true"][data-preview="true"]:enabled:is(:hover, :fo
   flex-direction: column;
   align-items: center;
   gap: 0;
-}
-.spaces-timeline .space-more summary {
-  padding-inline: 10px;
-  border: 0;
-  background: transparent;
-  color: #dce8ff;
-  font-size: clamp(11px, calc(var(--space-radius) * .08), 15px);
-}
-.spaces-timeline .space-more summary:hover,
-.spaces-timeline .space-more[open] summary {
-  background: transparent;
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
 
 
@@ -1161,24 +1091,41 @@ html.bolt-document {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .kit-campaign::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 19%;
-    translate: -50% 50%;
-    width: 12px;
-    height: 12px;
-    border: 1px solid white;
-    border-radius: 50%;
-    opacity: 0;
-    pointer-events: none;
-    animation: kit-ripple 2.6s ease-out 1s 2;
-  }
-  @keyframes kit-ripple {
-    0% { scale: .5; }
-    18% { opacity: .55; }
-    70%, 100% { opacity: 0; scale: 2.5; }
-  }
+
+.kit-invite {
+  position: absolute;
+  bottom: clamp(22px, 6cqh, 64px);
+  left: clamp(20px, 5cqw, 76px);
+  text-align: left;
+  color: white;
+  font-family: var(--type);
+  font-size: clamp(23px, 2.1vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+  text-shadow: 0 1px 8px #000b;
 }
+.kit-invite span {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 400;
+  letter-spacing: normal;
+  opacity: .88;
+}
+.kit-campaign:is(:hover, :focus-visible) .kit-invite span {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.spaces-timeline .space-event-status {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(9px, calc(var(--space-radius) * .075), 20px);
+}
+.spaces-timeline .space-event-date {
+  margin: 0 auto clamp(6px, calc(var(--space-radius) * .05), 14px);
+  line-height: 1.12;
+}
+.spaces-timeline .space-event-name { line-height: 1.35; }

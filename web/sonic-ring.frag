@@ -16,8 +16,7 @@ vec2 profile(float ang,float mAng,float mInf){
   float w1=sin(ang*12.0+uPhase.x)*cos(ang*4.0-uPhase.y);
   float w2=sin(ang*24.0-uPhase.z)*0.35;
   float env=0.62+0.38*sin(ang*3.0+uPhase.w);
-  // the metal settles where the bolt passes, so the bolt glides over a calm
-  // surface instead of being bent by every ripple
+  // Smooth the metal beneath the moving red sweep.
   float a=mod(ang-uPulse+PI,TAU)-PI;
   float calm=1.0-0.7*exp(-a*a*14.0);
   float amp=mix(0.068,0.036,uSpacesOpen);
@@ -47,22 +46,6 @@ vec3 studio(vec3 R,float sweep){
   env=mix(env,RED,sweep*0.92);
   return env;
 }
-float boltDist(vec2 p){
-  vec2 pts[11];
-  pts[0]=vec2(-1.050,0.074);pts[1]=vec2(-0.981,0.393);pts[2]=vec2(-0.421,0.065);
-  pts[3]=vec2(-0.375,0.420);pts[4]=vec2(0.041,0.092);pts[5]=vec2(0.094,0.341);
-  pts[6]=vec2(1.050,-0.420);pts[7]=vec2(0.344,-0.066);pts[8]=vec2(0.298,-0.402);
-  pts[9]=vec2(-0.153,-0.099);pts[10]=vec2(-0.211,-0.420);
-  float d2=10.0,s=1.0;vec2 prev=pts[10];
-  for(int i=0;i<11;i++){
-    vec2 cur=pts[i],e=cur-prev,o=p-prev;
-    vec2 n=o-e*clamp(dot(o,e)/dot(e,e),0.0,1.0);
-    d2=min(d2,dot(n,n));
-    if((p.y>=prev.y)!=(p.y>=cur.y)&&(e.x*o.y>e.y*o.x)==(e.y>0.0))s=-s;
-    prev=cur;
-  }
-  return s*sqrt(d2);
-}
 vec4 shade(vec2 fc){
   vec2 st=fc/uRes;
   float aspect=uRes.x/max(uRes.y,1.0);
@@ -77,39 +60,12 @@ vec4 shade(vec2 fc){
   float aa=1.0/max(uRes.y,1.0);
   float mask=(1.0-smoothstep(outerR-aa,outerR+aa,r))*smoothstep(innerR-aa,innerR+max(0.0025,2.0*aa),r);
 
-  // Brand bolt emblem: upright across the ring and larger than the band, so it
-  // stands proud of both edges like a raised badge riding the ring.
+  // The red sweep travels along the chrome band.
   float along=mod(ang-uPulse+PI,TAU)-PI;
   float bandScreen=max(baseR*(0.965-0.855),0.001);
   float X=along*baseR*0.91/bandScreen;
   float soft=max(0.006,aa/bandScreen*1.1);
-  float dBolt=1.0,boltA=0.0;
-  vec3 boltCol=vec3(0.0);
-  const float ca=0.954,sa=-0.300;
-  if(abs(along)<0.2){
-    float ab=max(baseR*profile(uPulse,mAng,mInf).x-innerR,0.001);
-    float Y=(r-innerR)/ab-0.5;
-    float s=1.24;                                  // bolt length = 1.7x band height
-    vec2 p=vec2(Y,-X)*s;
-    vec2 q=vec2(ca*p.x-sa*p.y,sa*p.x+ca*p.y)+vec2(0.017,-0.095);
-    float dq=boltDist(q);
-    dBolt=dq/s;
-    boltA=1.0-smoothstep(-soft,soft,dBolt);
-    if(boltA>0.0){
-      float be=0.012;
-      vec2 g=vec2(boltDist(q+vec2(be,0.0))-dq,boltDist(q+vec2(0.0,be))-dq)/be;
-      float gY=dot(g,vec2(ca,sa)),gX=dot(g,vec2(sa,-ca));
-      vec2 gs=gX*vec2(-sin(ang),cos(ang))+gY*vec2(cos(ang),sin(ang));
-      float bevel=1.0-smoothstep(0.0,0.08,-dq);
-      vec3 Nb=normalize(vec3(gs*bevel*1.3,1.0));
-      vec3 Rb=reflect(-normalize(vec3(-uv*0.45,1.0)),Nb);
-      float lumB=dot(studio(Rb,0.0),vec3(0.3,0.5,0.2));
-      boltCol=RED*mix(0.48,1.15,smoothstep(0.08,0.8,lumB));
-      float glint=pow(max(dot(Rb,normalize(vec3(-0.35,0.75,0.55))),0.0),36.0);
-      boltCol+=vec3(1.0,0.86,0.86)*glint*0.3;
-    }
-  }
-  if(mask<=0.0&&boltA<=0.0)return vec4(0.0);
+  if(mask<=0.0)return vec4(0.0);
   vec3 col=vec3(0.0);
   if(mask>0.0){
 
@@ -131,8 +87,7 @@ vec4 shade(vec2 fc){
 
     float red=0.0;
     if(along>-3.0&&along<0.1){
-      float gap=0.05;
-      float trail=(1.0-smoothstep(-soft,soft,X+0.05))*smoothstep(gap-soft,gap+soft,dBolt);
+      float trail=(1.0-smoothstep(-soft,soft,X+0.05));
       float behind=max(-along-0.02,0.0);
       float fade=exp(-behind*0.8)*(1.0-smoothstep(1.5,2.7,behind));
       red=trail*fade;
@@ -142,8 +97,7 @@ vec4 shade(vec2 fc){
     redMetal+=vec3(0.9,0.93,1.0)*spec*0.18;
     col=mix(col,redMetal,red);
   }
-  col=mix(col,boltCol,boltA);
-  return vec4(clamp(col,0.0,1.0),max(mask,boltA)*uRingAlpha);
+  return vec4(clamp(col,0.0,1.0),mask*uRingAlpha);
 }
 void main(){
   if(uSamples>1.5){

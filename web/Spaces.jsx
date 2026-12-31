@@ -65,7 +65,7 @@ export default function Spaces() {
       select(selected + (event.key === 'ArrowLeft' ? -1 : 1));
     }}
     onPointerDown={event => {
-      if (event.target.closest('button, a, details') || !event.isPrimary) return;
+      if (event.target.closest('button, a') || !event.isPrimary) return;
       swipe.current = { x: event.clientX, y: event.clientY };
       event.currentTarget.setPointerCapture(event.pointerId);
     }}
@@ -132,14 +132,6 @@ export default function Spaces() {
         </a>}
         {((!past && !registrationUrl) || next < 0) &&
           <a className="space-link space-reserve" href="https://www.instagram.com/lightning.space/">follow for the next run</a>}
-        <details className="space-more" key={space.id}>
-          <summary>read more</summary>
-          <div className="space-more-copy" data-month-only={space.startsAt.length === 7}>
-            <h3>{space.name}</h3>
-            {metadata.map(([value]) => <p key={value}>{value}</p>)}
-            {space.note && <p>{space.note}</p>}
-          </div>
-        </details>
       </div>}
     </div>
     {past && next >= 0 && <div className="space-below">

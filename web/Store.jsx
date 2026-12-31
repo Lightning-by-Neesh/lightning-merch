@@ -378,9 +378,10 @@ export default function Store() {
         <link itemProp="sameAs" href={`https://wa.me/${whatsappNumber}`} />
         <h1 id="kits-title" className="sr-only" tabIndex="-1">kits</h1>
         {receipt && <button className="receipt-return" type="button" onClick={() => open('order-confirmed')}>view order code</button>}
-        {view === 'kits' && <button className="kit-campaign" type="button" aria-label="shop tank" onClick={() => open(featured.slug)}>
+        {view === 'kits' && <button className="kit-campaign" type="button" aria-label="tank, tap to get" onClick={() => open(featured.slug)}>
           <img src={campaign.src} srcSet={campaign.srcSet} sizes="(orientation: portrait) 120svh, 65vw"
             alt={campaign.alt} fetchPriority="high" draggable="false" />
+          <span className="kit-invite">tank<span>tap to get</span></span>
         </button>}
       </div>
     </BoltSpace>

@@ -157,7 +157,7 @@ export default function BoltSpace({ view, navigate, beginEntry, prepareSound, un
           <p>
             you’ve alr seen us signs of us EVERYWHERE, a run club that
             hyper-scaled to a multi-format multi-purpose multi-city third space bcs the lightning bolts here PUT
-            THEMSELVES OUT THERE significantly increasing our chances for success, luck, oppurtunity, relationships,
+            THEMSELVES OUT THERE significantly increasing our chances for success, luck, oppurtunity, connections,
             experiences EVERYTHING
           </p>
         </div>
