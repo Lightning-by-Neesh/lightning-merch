@@ -1094,28 +1094,57 @@ html.bolt-document {
 
 .kit-invite {
   position: absolute;
-  bottom: clamp(22px, 6cqh, 64px);
-  left: clamp(20px, 5cqw, 76px);
-  text-align: left;
+  left: 15%;
+  right: 55%;
+  bottom: 24%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: white;
-  font-family: var(--type);
-  font-size: clamp(23px, 2.1vw, 34px);
-  font-weight: 700;
-  line-height: 1.15;
+  font: 700 clamp(21px, 1.8vw, 30px)/1.12 var(--type);
   letter-spacing: -.04em;
-  text-shadow: 0 1px 8px #000b;
+  text-align: left;
+  text-shadow: 0 1px 6px #000c;
 }
-.kit-invite span {
+.kit-invite small {
   display: block;
   margin-top: 4px;
-  font-size: clamp(12px, 1vw, 15px);
+  font-size: clamp(12px, .95vw, 15px);
   font-weight: 400;
   letter-spacing: normal;
-  opacity: .88;
+  white-space: nowrap;
 }
-.kit-campaign:is(:hover, :focus-visible) .kit-invite span {
-  text-decoration: underline;
-  text-underline-offset: .25em;
+.kit-invite svg {
+  flex: 1;
+  min-width: 0;
+  height: clamp(19px, 4cqh, 42px);
+  transform: translateY(-50%);
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px #0008);
+}
+.kit-invite path {
+  fill: none;
+  stroke: #ffffffcf;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.kit-invite::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: calc(50% - clamp(19px, 4cqh, 42px));
+  translate: 50% -50%;
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 4px #ffffff30;
+}
+.kit-campaign:is(:hover, :focus-visible) .kit-invite::after {
+  box-shadow: 0 0 0 6px #ffffff40;
+}
+@container (aspect-ratio < 5/4) {
+  .kit-invite { left: 5%; right: 61%; bottom: min(24cqh, 33cqw); gap: 8px; }
 }
 
 .spaces-timeline .space-event-status {

@@ -381,7 +381,12 @@ export default function Store() {
         {view === 'kits' && <button className="kit-campaign" type="button" aria-label="tank, tap to get" onClick={() => open(featured.slug)}>
           <img src={campaign.src} srcSet={campaign.srcSet} sizes="(orientation: portrait) 120svh, 65vw"
             alt={campaign.alt} fetchPriority="high" draggable="false" />
-          <span className="kit-invite">tank<span>tap to get</span></span>
+          <span className="kit-invite">
+            <span>tank<small>tap to get</small></span>
+            <svg aria-hidden="true" viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path d="M0 29 H72 L99 1" />
+            </svg>
+          </span>
         </button>}
       </div>
     </BoltSpace>

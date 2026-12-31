@@ -87,7 +87,12 @@ vec4 shade(vec2 fc){
 
     float red=0.0;
     if(along>-3.0&&along<0.1){
-      float trail=(1.0-smoothstep(-soft,soft,X+0.05));
+      // Three shallow points across the band's width, with no separate emblem.
+      float across=clamp((r-innerR)/max(outerR-innerR,aa),0.0,1.0);
+      float tooth=fract(3.0*across);
+      float point=min(tooth/0.72,(1.0-tooth)/0.28);
+      float edge=0.14*(point-0.5);
+      float trail=1.0-smoothstep(-soft,soft,X-edge);
       float behind=max(-along-0.02,0.0);
       float fade=exp(-behind*0.8)*(1.0-smoothstep(1.5,2.7,behind));
       red=trail*fade;
