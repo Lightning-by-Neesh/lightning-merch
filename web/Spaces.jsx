@@ -126,7 +126,7 @@ export default function Spaces() {
         </div>
       </div>
       {!titleOnly && <div className="space-event-actions">
-        {registrationUrl && <a className="space-link space-reserve space-reserve-primary" href={registrationUrl}>register</a>}
+        {registrationUrl && <a className="space-link space-reserve space-reserve-primary" href={registrationUrl}>register here</a>}
         {past && space.sourceUrl && <a className="space-link space-reserve" href={space.sourceUrl}>
           {space.category === 'Archive feature' ? 'read the feature' : space.category ? 'read about this event' : 'read about this run'}
         </a>}
